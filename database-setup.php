@@ -7,7 +7,10 @@ declare(strict_types=1);
  * as a private PHP config file. It is never written to GitHub or displayed.
  */
 $configPath = __DIR__ . '/api/db-config.php';
-$locked = is_file($configPath);
+$lockPath = __DIR__ . '/api/.db-setup-complete';
+// An older deployment may already have generated db-config.php from GitHub Secrets.
+// Allow the owner to replace it once; the separate marker locks future visits.
+$locked = is_file($lockPath);
 $message = '';
 $messageType = 'info';
 
@@ -77,21 +80,25 @@ if (!$locked && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     . "unset(\$values);\n";
 
                 // Exclusive create prevents a second request from replacing an existing config.
-                $handle = @fopen($configPath, 'x');
-                if ($handle === false) {
-                    throw new RuntimeException('Setup has already been completed or the server denied file creation.');
-                }
-
-                $written = fwrite($handle, $php);
-                fflush($handle);
-                fclose($handle);
-
+                $tempPath = $configPath . '.' . bin2hex(random_bytes(8)) . '.tmp';
+                $written = @file_put_contents($tempPath, $php, LOCK_EX);
                 if ($written === false || $written !== strlen($php)) {
-                    @unlink($configPath);
+                    @unlink($tempPath);
                     throw new RuntimeException('The server could not save the configuration file.');
                 }
+                @chmod($tempPath, 0600);
+                if (!@rename($tempPath, $configPath)) {
+                    @unlink($tempPath);
+                    throw new RuntimeException('The server could not activate the database configuration.');
+                }
 
-                @chmod($configPath, 0600);
+                // Persistent lock survives future deployments if the installer is re-uploaded.
+                $lockHandle = @fopen($lockPath, 'x');
+                if ($lockHandle !== false) {
+                    fwrite($lockHandle, 'completed');
+                    fclose($lockHandle);
+                    @chmod($lockPath, 0600);
+                }
                 $locked = true;
                 unset($password, $values, $php, $pdo);
                 $_SESSION = [];
@@ -116,7 +123,7 @@ if (!$locked && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if (is_file($configPath)) {
+if (is_file($lockPath)) {
     $locked = true;
 }
 ?><!doctype html>

@@ -34,4 +34,5 @@ jobs:
             **/.git*/**
             **/.github/**
             **/api/db-config.php
+            **/api/.db-setup-complete
             README.md

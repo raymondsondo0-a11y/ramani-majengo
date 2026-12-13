@@ -18,7 +18,7 @@ try {
  if (!preg_match('/^[a-f0-9]{64}$/',$token)) out(['ok'=>false,'error'=>'Kifaa hakijatambuliwa. Refresh ukurasa.'],400);
  $role=(string)($input['role'] ?? $_GET['role'] ?? '');
  if (!in_array($role,['driver','passenger'],true)) out(['ok'=>false,'error'=>'Role si sahihi.'],400);
- $phone='anon-'.($role==='driver'?'d-':'p-').substr(hash('sha256',$token),0,20);
+ $phone='anon-'.($role==='driver'?'d-':'p-').substr(hash('sha256',$token),0,18);
  $q=$db->prepare('SELECT id FROM users WHERE phone=? LIMIT 1'); $q->execute([$phone]); $user=$q->fetch();
  if (!$user) {
    $db->beginTransaction();

@@ -89,7 +89,10 @@ body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),rad
       <button class="btn-soft w-100 mt-3" id="locateDriver">⌖ Washa location yangu</button>
       
       <div class="stats"><div class="stat"><strong id="matchingCount">0</strong><span>Maombi yaliyopokelewa</span></div><div class="stat"><strong id="nearbyCount">0</strong><span>Madereva/abiria wanaoonekana</span></div></div>
-      <div class="d-flex align-items-center justify-content-between"><strong style="font-size:.85rem">Maombi ya safari</strong><span class="helper mt-0">Yamepangwa kwa ukaribu</span></div>
+      <label class="field-label" for="routeFilter">CHUJA KWA UNAKOENDA</label>
+      <input class="field" id="routeFilter" placeholder="Mfano: UDOM, Nzuguni, Area C" autocomplete="off">
+      <div class="helper">Onyesha maombi yanayoelekea eneo ulilochagua.</div>
+      <div class="d-flex align-items-center justify-content-between mt-3"><strong style="font-size:.85rem">Maombi ya safari</strong><span class="helper mt-0">Yanayoelekea route yako</span></div>
       <div class="request-list" id="driverRequests"><div class="request"><div class="request-name">Hakuna ombi bado</div><div class="request-route">Ombi halisi litaonekana hapa baada ya mteja kulituma.</div></div></div>
      </div>
      <div id="passengerPanel" hidden>
@@ -106,6 +109,7 @@ body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),rad
       <label class="field-label" for="passengerCount">Idadi ya abiria</label><select class="field" id="passengerCount"><option>1</option><option>2</option><option>3</option><option>4</option></select>
        
       <button class="btn-primaryx w-100 mt-3" id="sendRequest">Tuma ombi la bajaji →</button>
+      <div id="passengerRideStatus" class="mt-3"></div>
       
       
      </div>
@@ -165,16 +169,27 @@ body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),rad
  $('sendRequest').addEventListener('click',async()=>{if(!pickupCoords){toast('Kwanza tambua ulipo kwa GPS.');return}if(!destinationCoords){toast('Chagua destination kwa kutafuta au kugusa ramani.');return}const b=$('sendRequest');b.disabled=true;b.textContent='Inatuma ombi...';try{const j=await api({action:'request',role:'passenger',pickup_label:$('pickup').value,destination_label:$('destination').value,pickup_lat:pickupCoords.lat,pickup_lng:pickupCoords.lng,destination_lat:destinationCoords.lat,destination_lng:destinationCoords.lng,passenger_count:+$('passengerCount').value});toast('Ombi #'+j.request_id+' limetumwa. Dereva ataona kwenye ramani.');await refreshFeed();}catch(e){toast(e.message)}finally{b.disabled=false;b.textContent='Tuma ombi la bajaji →';}});
  function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  async function acceptRide(id){try{await api({action:'accept',role:'driver',request_id:id});toast('Umekubali safari #'+id);await refreshFeed();}catch(e){toast(e.message)}}
+ async function completeRide(id){if(!confirm('Unathibitisha kuwa umeshapanda bajaji?'))return;try{await api({action:'complete',role:'passenger',request_id:id});toast('Umeconfirm kupanda. Ombi limeondolewa kwa madereva wengine.');await refreshFeed();}catch(e){toast(e.message)}}
+ function renderPassengerRide(mine){
+  const box=$('passengerRideStatus');if(!mine){box.innerHTML='';return;}
+  if(mine.status==='pending'){box.innerHTML='<div class="request"><b>Ombi #'+mine.id+'</b><div class="request-route">Unasubiri dereva akubali ombi lako.</div><span class="request-distance">INASUBIRI</span></div>';return;}
+  if(mine.status==='accepted'){box.innerHTML='<div class="request"><b>Ombi #'+mine.id+' limekubaliwa</b><div class="request-route">Dereva amekubali. Ukishapanda bajaji, bonyeza Confirm.</div><button class="btn-primaryx w-100 mt-2" id="confirmBoarded">✓ Nimepanda · Confirm</button></div>';$('confirmBoarded').addEventListener('click',()=>completeRide(+mine.id));return;}
+  if(mine.status==='completed'){box.innerHTML='<div class="request"><b>Safari #'+mine.id+' imekamilika</b><div class="request-route">Asante kwa kutumia BajajiConnect.</div></div>';return;}
+  box.innerHTML='<div class="request"><div class="request-route">Ombi lako: '+esc(mine.status)+'</div></div>';
+ }
  async function refreshFeed(){if(feedBusy)return;feedBusy=true;try{const j=await api({action:'feed',role:currentRole});driverLayer.clearLayers();requestLayer.clearLayers();
  $('nearbyCount').textContent=j.drivers.length;$('matchingCount').textContent=j.requests.filter(x=>x.status==='pending').length;
  j.drivers.forEach(d=>{const m=L.marker([+d.latitude,+d.longitude],{icon:L.divIcon({className:'',html:'<div style="background:#35e0b1;border:3px solid white;border-radius:50%;width:20px;height:20px;box-shadow:0 0 18px #35e0b1"></div>',iconSize:[20,20],iconAnchor:[10,10]})}).addTo(driverLayer);m.bindPopup('<b>🛺 Dereva yuko Online</b><br>Location ya mwisho: '+esc(d.recorded_at)+' UTC');});
  const list=$('driverRequests');list.innerHTML='';
- const active=j.requests.filter(x=>x.status==='pending'||x.status==='accepted');
+ const routeNeedle=$('routeFilter').value.trim().toLocaleLowerCase();
+ const active=j.requests.filter(x=>x.status==='pending'&&(!routeNeedle||String(x.destination_label).toLocaleLowerCase().includes(routeNeedle)));
  if(!active.length){list.innerHTML='<div class="request"><div class="request-name">Hakuna ombi lililopo</div><div class="request-route">Maombi mapya yataonekana hapa.</div></div>';}
  active.forEach(x=>{const html='<b>Ombi #'+x.id+'</b><br>Pickup: '+esc(x.pickup_label)+'<br>Destination: '+esc(x.destination_label)+'<br>Abiria: '+x.passenger_count+'<br>Hali: '+esc(x.status);const marker=L.marker([+x.pickup_lat,+x.pickup_lng],{icon:L.divIcon({className:'',html:'<div style="background:#ffb454;border:3px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);width:19px;height:19px;box-shadow:0 0 16px #ffb454"></div>',iconSize:[19,19],iconAnchor:[9,19]})}).addTo(requestLayer);marker.bindPopup(html+(x.status==='pending'&&currentRole==='driver'?'<br><button class="btn btn-sm btn-success mt-2" data-accept="'+x.id+'">Kubali safari</button>':''));marker.on('popupopen',ev=>{const btn=ev.popup.getElement().querySelector('[data-accept]');if(btn)btn.addEventListener('click',()=>acceptRide(+btn.dataset.accept));});
  const card=document.createElement('div');card.className='request';const top=document.createElement('div');top.className='request-top';const name=document.createElement('div');name.className='request-name';name.textContent='Ombi #'+x.id;const badge=document.createElement('span');badge.className='request-distance';badge.textContent=x.status==='pending'?'MPYA':'LIMEKUBALIWA';top.append(name,badge);const route=document.createElement('div');route.className='request-route';route.textContent='Pickup: '+x.pickup_label+' → Kwenda: '+x.destination_label;const meta=document.createElement('div');meta.className='request-meta';meta.textContent='Abiria: '+x.passenger_count+' · Gusa alama kwenye ramani kuona maelezo';card.append(top,route,meta);if(x.status==='pending'&&currentRole==='driver'){const actions=document.createElement('div');actions.className='request-actions';const btn=document.createElement('button');btn.className='btn-primaryx';btn.textContent='Kubali safari';btn.onclick=()=>acceptRide(+x.id);actions.append(btn);card.append(actions);}list.append(card);});
+ if(currentRole==='passenger'){renderPassengerRide(j.mine);}
  if(j.mine){$('mapStatus').textContent='Ombi lako #'+j.mine.id+': '+j.mine.status;}
  }catch(e){console.warn(e);$('mapStatus').textContent='Dashboard inasubiri muunganisho wa database';}finally{feedBusy=false;}}
+ $('routeFilter').addEventListener('input',()=>refreshFeed());
  refreshFeed();setInterval(refreshFeed,4000);
  window.addEventListener('beforeunload',()=>{stopDriverGPS();});
 

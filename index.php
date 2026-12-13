@@ -58,12 +58,12 @@ body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),rad
   <a href="#app" class="btn-primaryx btn-sm">Fungua mfumo</a>
  </div>
 </nav>
-<header class="hero">
+<header class="hero" style="padding:18px 0 8px">
  <div class="container">
-  <div class="eyebrow"><span class="live-dot"></span> Dodoma • Safari zilizounganishwa kwa akili</div>
-  <h1>Usizunguke kutafuta abiria. <span>Waone kabla hujaondoka.</span></h1>
-  <p>BajajiConnect inaunganisha madereva na abiria kwa kuzingatia walipo na wanakoelekea. Punguza muda wa kusubiri stendi, pata safari zinazolingana na route yako, na msaidie abiria kupata usafiri kwa urahisi.</p>
-  <div class="hero-pills"><span class="pill">⌖ GPS location</span><span class="pill">↗ Route matching</span><span class="pill">◉ Booking requests</span><span class="pill">Dodoma kwanza</span></div>
+  <div class="eyebrow"><span class="live-dot"></span> DODOMA · LIVE</div>
+  <h1 style="font-size:clamp(1.5rem,3vw,2.3rem);margin:8px 0">Safari za bajaji <span>moja kwa moja.</span></h1>
+  
+  
  </div>
 </header>
 <main>
@@ -71,7 +71,7 @@ body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),rad
  <div class="container">
   <div class="app-card">
    <div class="app-head">
-    <div><div class="app-title">BAJAJICONNECT · COMMAND CENTER</div><div class="app-sub">Chagua nafasi yako na uanze kutumia ramani ya safari.</div></div>
+    <div><div class="app-title">BAJAJICONNECT</div><div class="app-sub">Chagua Dereva au Abiria.</div></div>
     <span class="demo-badge">GAMING UI · GPS MAP</span>
    </div>
    <div class="workspace">
@@ -84,10 +84,10 @@ body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),rad
       <div class="online-row"><div><div class="online-label">Niko tayari kupokea safari</div><div class="online-sub" id="onlineText">Uko Offline</div></div><input class="switch" id="onlineSwitch" type="checkbox" aria-label="Washa au zima hali ya online"></div>
       <div class="driver-gps-card">
        <div class="gps-orb">⌖</div>
-       <div><div class="online-label">GPS ya dereva</div><div class="online-sub">Washa Online na uruhusu location. Huhitaji kuchagua unakoelekea.</div></div>
+       <div><div class="online-label">GPS ya dereva</div><div class="online-sub">Washa GPS ili upokee safari.</div></div>
       </div>
       <button class="btn-soft w-100 mt-3" id="locateDriver">⌖ Washa location yangu</button>
-      <div class="helper">Location itasasishwa ukiwa Online pekee. Ukizima Online, mfumo utaacha kukutangaza kama dereva anayepatikana.</div>
+      
       <div class="stats"><div class="stat"><strong id="matchingCount">0</strong><span>Maombi yaliyopokelewa</span></div><div class="stat"><strong id="nearbyCount">0</strong><span>Madereva/abiria wanaoonekana</span></div></div>
       <div class="d-flex align-items-center justify-content-between"><strong style="font-size:.85rem">Maombi ya safari</strong><span class="helper mt-0">Yamepangwa kwa ukaribu</span></div>
       <div class="request-list" id="driverRequests"><div class="request"><div class="request-name">Hakuna ombi bado</div><div class="request-route">Ombi halisi litaonekana hapa baada ya mteja kulituma.</div></div></div>
@@ -99,17 +99,17 @@ body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),rad
       <button class="btn-soft w-100 mt-2" id="locatePassenger">⌖ Tambua nilipo kwa GPS</button>
       <label class="field-label" for="destination">UNAKOTAKA KWENDA · DESTINATION</label>
       <input class="field" id="destination" placeholder="Tafuta eneo, mfano UDOM au Area C" autocomplete="off">
-      <div class="helper">Andika jina la eneo au gusa sehemu unayotaka kufika kwenye ramani.</div>
+      
       <div id="destinationResults" class="destination-results"></div>
-      <div class="destination-selected" id="destinationSelected">Bado hujachagua destination.</div>
-      <button class="btn-outlinex w-100 mt-2" type="button" id="pickDestination">⌖ Chagua destination kwenye ramani</button>
+      <div class="destination-selected" id="destinationSelected">Destination haijachaguliwa.</div>
+      <button class="btn-outlinex w-100 mt-2" type="button" id="pickDestination">Chagua kwenye ramani</button>
       <label class="field-label" for="passengerCount">Idadi ya abiria</label><select class="field" id="passengerCount"><option>1</option><option>2</option><option>3</option><option>4</option></select>
        
       <button class="btn-primaryx w-100 mt-3" id="sendRequest">Tuma ombi la bajaji →</button>
-      <p class="helper">Tuma ombi baada ya kuruhusu GPS. Ombi litaonekana kwa dereva baada ya backend ya database kuunganishwa.</p>
+      
       
      </div>
-     <div class="helper mt-3">🔒 Eneo lako halitaonyeshwa hadharani. Location sahihi itashirikishwa kwa hatua zinazohitajika tu.</div>
+     
     </aside>
     <div class="map-panel">
      <div class="map-top"><div class="map-chip">📍 Ramani ya Dodoma<small id="mapStatus">Satellite imagery · GPS itatumika kwa ruhusa</small></div><div class="map-actions"><button id="mapLocate">⌖ Location</button><button id="zoomReset">↺ Reset</button></div></div>
@@ -120,7 +120,7 @@ body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),rad
   </div>
  </div>
 </section>
-<section class="section" id="faida"><div class="container">
+<section class="section d-none" id="faida"><div class="container">
  <div class="row align-items-end mb-4"><div class="col-lg-7"><div class="eyebrow">Kwa nini BajajiConnect?</div><h2 class="mt-2">Muda ni pesa. Tumia route yako vizuri.</h2></div><div class="col-lg-5"><p class="section-copy mb-0">Badala ya dereva kusubiri bila kujua kama kuna abiria, mfumo unaonyesha mahitaji ya safari kulingana na eneo na mwelekeo.</p></div></div>
  <div class="row g-3">
   <div class="col-md-6 col-lg-3"><div class="feature-card"><div class="feature-icon">⌖</div><h3>Location ya karibu</h3><p>Abiria na madereva wanaweza kushirikisha location yao kwa ruhusa ya mtumiaji.</p></div></div>
@@ -129,9 +129,9 @@ body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),rad
   <div class="col-md-6 col-lg-3"><div class="feature-card"><div class="feature-icon">✓</div><h3>Booking request</h3><p>Abiria anatuma ombi, dereva anakubali, kisha taarifa za safari zinathibitishwa.</p></div></div>
  </div>
 </div></section>
-<section class="section pt-0" id="jinsi"><div class="container"><div class="row g-5"><div class="col-lg-5"><div class="eyebrow">Hatua kwa hatua</div><h2 class="mt-2">Safari inaanza kabla ya kupanda bajaji.</h2><p class="section-copy">BajajiConnect inarahisisha mawasiliano kati ya dereva na abiria kwa kutumia taarifa za safari.</p></div><div class="col-lg-7"><div class="how-step"><span class="step-no">1</span><div><strong>Dereva anaweka online na destination</strong><p>Anaruhusu GPS na kuchagua anakokwenda.</p></div></div><div class="how-step"><span class="step-no">2</span><div><strong>Abiria anaweka pickup na destination</strong><p>Anatuma ombi la safari kwa taarifa sahihi.</p></div></div><div class="how-step"><span class="step-no">3</span><div><strong>System inatafuta route inayofanana</strong><p>Inapima umbali, mwelekeo na uwezekano wa kupita karibu na pickup.</p></div></div><div class="how-step"><span class="step-no">4</span><div><strong>Dereva anakubali booking</strong><p>Abiria anapata uthibitisho na mawasiliano ya safari.</p></div></div></div></div></div></section>
+<section class="section pt-0 d-none" id="jinsi"><div class="container"><div class="row g-5"><div class="col-lg-5"><div class="eyebrow">Hatua kwa hatua</div><h2 class="mt-2">Safari inaanza kabla ya kupanda bajaji.</h2><p class="section-copy">BajajiConnect inarahisisha mawasiliano kati ya dereva na abiria kwa kutumia taarifa za safari.</p></div><div class="col-lg-7"><div class="how-step"><span class="step-no">1</span><div><strong>Dereva anawasha Online</strong><p>GPS inatuma location yake.</p></div></div><div class="how-step"><span class="step-no">2</span><div><strong>Abiria anaweka pickup na destination</strong><p>Anatuma ombi la safari kwa taarifa sahihi.</p></div></div><div class="how-step"><span class="step-no">3</span><div><strong>System inatafuta route inayofanana</strong><p>Inapima umbali, mwelekeo na uwezekano wa kupita karibu na pickup.</p></div></div><div class="how-step"><span class="step-no">4</span><div><strong>Dereva anakubali booking</strong><p>Abiria anapata uthibitisho na mawasiliano ya safari.</p></div></div></div></div></div></section>
 </main>
-<footer class="footer"><div class="container d-flex flex-wrap justify-content-between gap-2"><span><b>BAJAJICONNECT</b> · Dodoma, Tanzania</span><span>Ramani ya satellite na GPS. Booking halisi inahitaji database kuunganishwa.</span></div></footer>
+<footer class="footer"><div class="container d-flex flex-wrap justify-content-between gap-2"><span><b>BAJAJICONNECT</b> · Dodoma, Tanzania</span><span>Dodoma · BajajiConnect</span></div></footer>
 <div class="toast-box" id="toast" role="status" aria-live="polite"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>

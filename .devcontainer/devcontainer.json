@@ -1,0 +1,25 @@
+{
+  "name": "BajajiConnect Laravel Cloud Workspace",
+  "image": "mcr.microsoft.com/devcontainers/php:1-8.3-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/php:1": {
+      "version": "8.3",
+      "installComposer": true,
+      "extensions": "mysqli,pdo_mysql,mbstring,xml,curl,zip,bcmath,intl,gd"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    }
+  },
+  "forwardPorts": [8000, 5173],
+  "portsAttributes": {
+    "8000": {
+      "label": "Laravel application",
+      "onAutoForward": "openBrowser"
+    },
+    "5173": {
+      "label": "Vite development server"
+    }
+  },
+  "postCreateCommand": "php --version && composer --version && node --version"
+}

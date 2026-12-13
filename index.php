@@ -42,7 +42,7 @@ declare(strict_types=1);
   <div class="app-card">
    <div class="app-head">
     <div><div class="app-title">Safari karibu nawe</div><div class="app-sub">Chagua aina ya akaunti na jaribu dashboard ya BajajiConnect.</div></div>
-    <span class="demo-badge">Prototype • Demo data</span>
+    <span class="demo-badge">Ramani ya satellite • GPS halisi</span>
    </div>
    <div class="workspace">
     <aside class="panel">
@@ -56,13 +56,9 @@ declare(strict_types=1);
       <select class="field" id="driverDestination"><option value="">Chagua destination yako</option><option>UDOM</option><option>Area C</option><option>Area D</option><option>Nkuhungu</option><option>Majengo</option><option>Stendi Kuu</option><option>Makole</option><option>Kikuyu</option><option>Mlimwa</option><option>Medeli</option><option>Other</option></select>
       <div class="helper">Weka unakoelekea ili mfumo ulinganishe maombi ya abiria yaliyo njiani au karibu na route yako.</div>
       <button class="btn-soft w-100 mt-3" id="locateDriver">⌖ Tumia location yangu</button>
-      <div class="stats"><div class="stat"><strong id="matchingCount">2</strong><span>Maombi yanayoweza kulingana</span></div><div class="stat"><strong id="nearbyCount">5</strong><span>Abiria karibu (demo)</span></div></div>
+      <div class="stats"><div class="stat"><strong id="matchingCount">0</strong><span>Maombi yaliyopokelewa</span></div><div class="stat"><strong id="nearbyCount">0</strong><span>Madereva/abiria wanaoonekana</span></div></div>
       <div class="d-flex align-items-center justify-content-between"><strong style="font-size:.85rem">Maombi ya safari</strong><span class="helper mt-0">Yamepangwa kwa ukaribu</span></div>
-      <div class="request-list" id="driverRequests">
-       <article class="request"><div class="request-top"><span class="request-name">Abiria A</span><span class="request-distance">0.8 km</span></div><div class="request-route">Area C <b>→</b> UDOM</div><div class="request-meta"><span>◷ Dakika 4</span><span>● Abiria 1</span></div><div class="request-actions"><button class="btn-primaryx" data-request="A">Kubali ombi</button><button class="btn-outlinex" data-detail="A">Maelezo</button></div></article>
-       <article class="request"><div class="request-top"><span class="request-name">Abiria B</span><span class="request-distance">1.6 km</span></div><div class="request-route">Area D <b>→</b> UDOM</div><div class="request-meta"><span>◷ Dakika 7</span><span>● Abiria 2</span></div><div class="request-actions"><button class="btn-primaryx" data-request="B">Kubali ombi</button><button class="btn-outlinex" data-detail="B">Maelezo</button></div></article>
-       <article class="request"><div class="request-top"><span class="request-name">Abiria C</span><span class="request-distance">2.1 km</span></div><div class="request-route">Area C <b>→</b> Nkuhungu</div><div class="request-meta"><span>◷ Dakika 9</span><span>● Abiria 1</span></div><div class="request-actions"><button class="btn-primaryx" data-request="C">Kubali ombi</button><button class="btn-outlinex" data-detail="C">Maelezo</button></div></article>
-      </div>
+      <div class="request-list" id="driverRequests"><div class="request"><div class="request-name">Hakuna ombi bado</div><div class="request-route">Ombi halisi litaonekana hapa baada ya mteja kulituma.</div></div></div>
      </div>
      <div id="passengerPanel" hidden>
       <div class="online-row"><div><div class="online-label">Tafuta bajaji iliyo karibu</div><div class="online-sub">Dodoma, Tanzania</div></div><span style="font-size:1.25rem">🛺</span></div>
@@ -72,15 +68,15 @@ declare(strict_types=1);
       <label class="field-label" for="passengerCount">Idadi ya abiria</label><select class="field" id="passengerCount"><option>1</option><option>2</option><option>3</option><option>4</option></select>
       <button class="btn-soft w-100 mt-3" id="locatePassenger">⌖ Tambua nilipo kwa GPS</button>
       <button class="btn-primaryx w-100 mt-3" id="sendRequest">Tuma ombi la bajaji →</button>
-      <p class="helper">Hii ni demo ya muonekano. Maombi hayajatumwa kwa dereva halisi bado.</p>
-      <div class="mt-4 p-3 rounded-4" style="background:#f6f9f6;border:1px solid #e8eee9"><strong style="font-size:.84rem">Madereva karibu nawe</strong><div class="d-flex align-items-center justify-content-between mt-2"><span class="helper mt-0">Madereva walio online (demo)</span><b style="color:var(--green)">3</b></div></div>
+      <p class="helper">Tuma ombi baada ya kuruhusu GPS. Ombi litaonekana kwa dereva baada ya backend ya database kuunganishwa.</p>
+      
      </div>
      <div class="helper mt-3">🔒 Eneo lako halitaonyeshwa hadharani. Location sahihi itashirikishwa kwa hatua zinazohitajika tu.</div>
     </aside>
     <div class="map-panel">
-     <div class="map-top"><div class="map-chip">📍 Ramani ya Dodoma<small id="mapStatus">Inaonyesha maeneo ya mfano</small></div><div class="map-actions"><button id="mapLocate">⌖ Location</button><button id="zoomReset">↺ Reset</button></div></div>
+     <div class="map-top"><div class="map-chip">📍 Ramani ya Dodoma<small id="mapStatus">Satellite imagery · GPS itatumika kwa ruhusa</small></div><div class="map-actions"><button id="mapLocate">⌖ Location</button><button id="zoomReset">↺ Reset</button></div></div>
      <div id="map" class="map-area" aria-label="Ramani ya Dodoma"></div>
-     <div class="map-legend"><div class="legend-item"><span class="legend-dot"></span> Dereva wa bajaji</div><div class="legend-item"><span class="legend-dot orange"></span> Abiria anayetafuta safari</div><div class="legend-item"><span class="legend-dot blue"></span> Eneo lako</div></div>
+     <div class="map-legend"><div class="legend-item"><span class="legend-dot blue"></span> GPS ya simu hii</div><div class="helper">Hakuna alama za watumiaji wengine mpaka data halisi ipatikane.</div></div>
     </div>
    </div>
   </div>
@@ -97,7 +93,7 @@ declare(strict_types=1);
 </div></section>
 <section class="section pt-0" id="jinsi"><div class="container"><div class="row g-5"><div class="col-lg-5"><div class="eyebrow">Hatua kwa hatua</div><h2 class="mt-2">Safari inaanza kabla ya kupanda bajaji.</h2><p class="section-copy">BajajiConnect inarahisisha mawasiliano kati ya dereva na abiria kwa kutumia taarifa za safari.</p></div><div class="col-lg-7"><div class="how-step"><span class="step-no">1</span><div><strong>Dereva anaweka online na destination</strong><p>Anaruhusu GPS na kuchagua anakokwenda.</p></div></div><div class="how-step"><span class="step-no">2</span><div><strong>Abiria anaweka pickup na destination</strong><p>Anatuma ombi la safari kwa taarifa sahihi.</p></div></div><div class="how-step"><span class="step-no">3</span><div><strong>System inatafuta route inayofanana</strong><p>Inapima umbali, mwelekeo na uwezekano wa kupita karibu na pickup.</p></div></div><div class="how-step"><span class="step-no">4</span><div><strong>Dereva anakubali booking</strong><p>Abiria anapata uthibitisho na mawasiliano ya safari.</p></div></div></div></div></div></section>
 </main>
-<footer class="footer"><div class="container d-flex flex-wrap justify-content-between gap-2"><span><b>BAJAJICONNECT</b> · Dodoma, Tanzania</span><span>Prototype ya majaribio — si huduma ya booking halisi bado.</span></div></footer>
+<footer class="footer"><div class="container d-flex flex-wrap justify-content-between gap-2"><span><b>BAJAJICONNECT</b> · Dodoma, Tanzania</span><span>Ramani ya satellite na GPS. Booking halisi inahitaji database kuunganishwa.</span></div></footer>
 <div class="toast-box" id="toast" role="status" aria-live="polite"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -106,24 +102,18 @@ declare(strict_types=1);
  const toast=(msg)=>{const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',3200)};
  const center=[-6.1630,35.7516];
  const map=L.map('map',{zoomControl:true}).setView(center,13);
- L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
- const drivers=[[-6.157,35.744],[-6.171,35.761],[-6.146,35.768]];
- const passengers=[[-6.164,35.739],[-6.151,35.755],[-6.178,35.747]];
- const driverIcon=L.divIcon({className:'',html:'<div style="width:32px;height:32px;border:3px solid #fff;border-radius:50%;background:#238a5a;box-shadow:0 3px 12px #0003;display:grid;place-items:center;color:#fff;font-size:15px">🛺</div>',iconSize:[32,32],iconAnchor:[16,16]});
- const passengerIcon=L.divIcon({className:'',html:'<div style="width:28px;height:28px;border:3px solid #fff;border-radius:50%;background:#f3a13b;box-shadow:0 3px 12px #0003"></div>',iconSize:[28,28],iconAnchor:[14,14]});
- drivers.forEach((p,i)=>L.marker(p,{icon:driverIcon}).addTo(map).bindPopup('<b>Dereva wa bajaji '+(i+1)+'</b><br>Online · Mfano wa eneo'));
- passengers.forEach((p,i)=>L.marker(p,{icon:passengerIcon}).addTo(map).bindPopup('<b>Ombi la abiria '+(i+1)+'</b><br>Pickup point · Demo data'));
+ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics'}).addTo(map);
+ const roadLabels=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:19,opacity:.78,attribution:'Labels © CARTO'}).addTo(map);
  let userMarker=null,userCircle=null;
  function showUser(pos){const p=[pos.coords.latitude,pos.coords.longitude];if(userMarker)map.removeLayer(userMarker);if(userCircle)map.removeLayer(userCircle);const blue=L.divIcon({className:'',html:'<div style="width:17px;height:17px;border:4px solid #fff;border-radius:50%;background:#3477b9;box-shadow:0 0 0 7px #3477b933"></div>',iconSize:[17,17],iconAnchor:[8,8]});userMarker=L.marker(p,{icon:blue}).addTo(map).bindPopup('Location yako');userCircle=L.circle(p,{radius:100,color:'#3477b9',weight:1,fillOpacity:.06}).addTo(map);map.setView(p,15);$('mapStatus').textContent='Location yako imepatikana';toast('Location imepatikana kwenye ramani.');}
  function locate(){if(!navigator.geolocation){toast('Browser yako haitumii GPS.');return} $('mapStatus').textContent='Inatafuta location...';navigator.geolocation.getCurrentPosition(showUser,err=>{ $('mapStatus').textContent='Location haikupatikana';toast(err.code===1?'Ruhusu location kwenye browser yako.':'Imeshindikana kupata location. Jaribu tena.');},{enableHighAccuracy:true,timeout:12000,maximumAge:30000});}
  $('locateDriver').addEventListener('click',locate);$('locatePassenger').addEventListener('click',locate);$('mapLocate').addEventListener('click',locate);$('zoomReset').addEventListener('click',()=>map.setView(center,13));
- $('onlineSwitch').addEventListener('change',e=>{$('onlineText').textContent=e.target.checked?'Uko Online — tayari kupokea maombi':'Uko Offline';toast(e.target.checked?'Demo: umeingia Online.':'Umezima hali ya Online.');});
+ $('onlineSwitch').addEventListener('change',e=>{$('onlineText').textContent=e.target.checked?'GPS inahitajika ili kuonekana online':'Uko Offline';toast(e.target.checked?'Washa GPS na database itahitajika ili kupokea maombi.':'Umezima hali ya Online.');});
  function setRole(role){const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;setTimeout(()=>map.invalidateSize(),100);}
  $('driverTab').addEventListener('click',()=>setRole('driver'));$('passengerTab').addEventListener('click',()=>setRole('passenger'));
  $('driverDestination').addEventListener('change',e=>{if(e.target.value){$('mapStatus').textContent='Route ya dereva: '+e.target.value;toast('Destination imewekwa: '+e.target.value);}});
- document.querySelectorAll('[data-request]').forEach(b=>b.addEventListener('click',()=>toast('Demo tu: booking ya Abiria '+b.dataset.request+' haijatumwa. Backend itaunganishwa hatua inayofuata.')));
- document.querySelectorAll('[data-detail]').forEach(b=>b.addEventListener('click',()=>toast('Ombi '+b.dataset.detail+': taarifa za mfano.')));
- $('sendRequest').addEventListener('click',()=>{const p=$('pickup').value.trim(),d=$('destination').value;if(!p||!d){toast('Jaza pickup location na destination kwanza.');return}toast('Demo: ombi la safari '+p+' → '+d+' limeandaliwa. Halijatumwa kwa dereva.');});
+ // Hakuna request za mfano zinazoonyeshwa. Maombi yatajazwa kutoka API ya database.
+ $('sendRequest').addEventListener('click',()=>{const p=$('pickup').value.trim(),d=$('destination').value;if(!p||!d){toast('Jaza pickup location na destination kwanza.');return}toast('Ombi halijatumwa bado: backend/database haijaunganishwa.');});
  window.addEventListener('resize',()=>map.invalidateSize());
  setTimeout(()=>map.invalidateSize(),300);
 })();

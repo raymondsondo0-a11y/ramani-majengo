@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 /**
  * Shared PDO connection for BajajiConnect.
- * Credentials are generated during GitHub Actions deployment and are never
- * committed to the repository.
+ * Credentials are entered once through the protected server-side setup page.
+ * The generated api/db-config.php is excluded from future FTP deployments.
  */
 function bajaji_db(): PDO {
     static $pdo = null;
@@ -12,7 +12,7 @@ function bajaji_db(): PDO {
 
     $config = __DIR__ . '/db-config.php';
     if (!is_file($config)) {
-        throw new RuntimeException('Database configuration is missing on the server.');
+        throw new RuntimeException('Database configuration is missing. Open the one-time database setup page.');
     }
 
     require $config;

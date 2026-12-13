@@ -69,12 +69,11 @@ if ($locked && !$schemaImported && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_P
                 if ($statement !== '') $pdo->exec($statement);
             }
             $required = ['users','driver_profiles','ride_requests','driver_locations','bookings','notifications'];
-            $check = $pdo->prepare('SHOW TABLES LIKE ?');
-            $missing = [];
-            foreach ($required as $table) {
-                $check->execute([$table]);
-                if (!$check->fetchColumn()) $missing[] = $table;
-            }
+            // SHOW TABLES is more compatible across shared-hosting MySQL/PDO versions
+            // than preparing SHOW TABLES LIKE ? with a bound parameter.
+            $existingTables = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN, 0);
+            $existingTables = array_map('strtolower', $existingTables);
+            $missing = array_values(array_diff($required, $existingTables));
             if ($missing) {
                 throw new RuntimeException('Schema import did not create every required table.');
             }

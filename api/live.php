@@ -68,10 +68,25 @@ try {
    $db->prepare("INSERT INTO bookings(ride_request_id,driver_id,passenger_id,status,accepted_at) VALUES(?,?,?,'accepted',UTC_TIMESTAMP())")->execute([$rid,$uid,(int)$rr['passenger_id']]);
    $db->commit(); out(['ok'=>true]);
  }
+ if($action==='complete') {
+   if($role!=='passenger') out(['ok'=>false,'error'=>'Abiria ndiye anayethibitisha kupanda.'],403);
+   $rid=(int)($input['request_id']??0); if($rid<1) out(['ok'=>false,'error'=>'Ombi si sahihi.'],422);
+   $db->beginTransaction();
+   $check=$db->prepare("SELECT id,status FROM ride_requests WHERE id=? AND passenger_id=? FOR UPDATE");
+   $check->execute([$rid,$uid]); $rr=$check->fetch();
+   if(!$rr || $rr['status']!=='accepted') { $db->rollBack(); out(['ok'=>false,'error'=>'Ombi halijakubaliwa au tayari limekamilika.'],409); }
+   $booking=$db->prepare("UPDATE bookings SET status='completed',completed_at=UTC_TIMESTAMP() WHERE ride_request_id=? AND passenger_id=? AND status IN ('accepted','driver_arriving','in_progress')");
+   $booking->execute([$rid,$uid]);
+   if($booking->rowCount()!==1) { $db->rollBack(); out(['ok'=>false,'error'=>'Booking haijapatikana. Wasiliana na dereva.'],409); }
+   $db->prepare("UPDATE ride_requests SET status='completed' WHERE id=? AND passenger_id=?")->execute([$rid,$uid]);
+   $db->commit(); out(['ok'=>true,'status'=>'completed']);
+ }
  if($action==='feed') {
    $drivers=$db->query("SELECT u.id,dl.latitude,dl.longitude,dl.recorded_at FROM driver_profiles dp JOIN users u ON u.id=dp.user_id JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=u.id) WHERE dp.is_online=1 AND dl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE)")->fetchAll();
-   $requests=$db->query("SELECT r.id,r.pickup_label,r.pickup_lat,r.pickup_lng,r.destination_label,r.destination_lat,r.destination_lng,r.passenger_count,r.status,r.created_at FROM ride_requests r WHERE r.status IN ('pending','accepted') AND (r.expires_at IS NULL OR r.expires_at>UTC_TIMESTAMP()) ORDER BY r.created_at DESC LIMIT 100")->fetchAll();
-   $mine=$db->prepare("SELECT r.id,r.status,r.pickup_label,r.destination_label,b.driver_id FROM ride_requests r LEFT JOIN bookings b ON b.ride_request_id=r.id WHERE r.passenger_id=? ORDER BY r.id DESC LIMIT 1");$mine->execute([$uid]);
+   $requests=$role==='driver'
+     ? $db->query("SELECT r.id,r.pickup_label,r.pickup_lat,r.pickup_lng,r.destination_label,r.destination_lat,r.destination_lng,r.passenger_count,r.status,r.created_at FROM ride_requests r WHERE r.status='pending' AND (r.expires_at IS NULL OR r.expires_at>UTC_TIMESTAMP()) ORDER BY r.created_at DESC LIMIT 100")->fetchAll()
+     : [];
+   $mine=$db->prepare("SELECT r.id,r.status,r.pickup_label,r.destination_label,b.driver_id,b.status AS booking_status FROM ride_requests r LEFT JOIN bookings b ON b.ride_request_id=r.id WHERE r.passenger_id=? ORDER BY r.id DESC LIMIT 1");$mine->execute([$uid]);
    out(['ok'=>true,'drivers'=>$drivers,'requests'=>$requests,'mine'=>$mine->fetch()?:null,'server_time'=>gmdate('c')]);
  }
  out(['ok'=>false,'error'=>'Action haijulikani.'],404);

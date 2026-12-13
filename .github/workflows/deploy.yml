@@ -32,7 +32,7 @@ jobs:
           NAME_B64="$(printf '%s' 'if0_41484679_bajajiconnect' | base64 -w 0)"
           USER_B64="$(printf '%s' 'if0_41484679' | base64 -w 0)"
           PASS_B64="$(printf '%s' "$DB_PASSWORD" | base64 -w 0)"
-          printf "<?php\\n\\$DB_HOST = base64_decode('%s');\\n\\$DB_NAME = base64_decode('%s');\\n\\$DB_USER = base64_decode('%s');\\n\\$DB_PASSWORD = base64_decode('%s');\\n" "$HOST_B64" "$NAME_B64" "$USER_B64" "$PASS_B64" > api/db-config.php
+          printf "<?php\n\\$DB_HOST = base64_decode('%s');\n\\$DB_NAME = base64_decode('%s');\n\\$DB_USER = base64_decode('%s');\n\\$DB_PASSWORD = base64_decode('%s');\n" "$HOST_B64" "$NAME_B64" "$USER_B64" "$PASS_B64" > api/db-config.php
 
       - name: Deploy to InfinityFree
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5

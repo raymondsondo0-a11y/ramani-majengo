@@ -38,12 +38,14 @@ if ($locked && !$schemaImported && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_P
         $message = 'Ombi halijathibitishwa. Refresh ukurasa ujaribu tena.';
         $messageType = 'error';
     } else {
+        $importStage = 'kuangalia faili za setup';
         try {
             $config = __DIR__ . '/api/db-config.php';
             $sqlFile = __DIR__ . '/database/bajajiconnect.sql';
             if (!is_file($config) || !is_file($sqlFile)) {
                 throw new RuntimeException('Required setup files are missing.');
             }
+            $importStage = 'kusoma taarifa za database';
             require $config;
             $host = (string)($DB_HOST ?? '');
             $name = (string)($DB_NAME ?? '');
@@ -52,22 +54,30 @@ if ($locked && !$schemaImported && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_P
             if ($host === '' || $name === '' || $user === '') {
                 throw new RuntimeException('Database configuration is incomplete.');
             }
+            $importStage = 'kuunganisha database kwa ajili ya import';
             $pdo = new PDO("mysql:host={$host};dbname={$name};charset=utf8mb4", $user, $pass, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_TIMEOUT => 15,
                 PDO::ATTR_EMULATE_PREPARES => false,
             ]);
+            $importStage = 'kusoma database/bajajiconnect.sql';
+            if (!is_readable($sqlFile)) {
+                throw new RuntimeException('SQL schema file is not readable.');
+            }
             $sql = file_get_contents($sqlFile);
             if ($sql === false || trim($sql) === '') {
                 throw new RuntimeException('SQL schema file is empty or unreadable.');
             }
             // This project schema contains ordinary CREATE TABLE statements only.
             // Remove whole-line SQL comments, then execute each statement separately.
+            $importStage = 'kuandaa SQL statements';
             $sql = preg_replace('/^\\s*--.*$/m', '', $sql);
             $statements = array_filter(array_map('trim', explode(';', (string)$sql)));
+            $importStage = 'kutengeneza tables kwenye database';
             foreach ($statements as $statement) {
                 if ($statement !== '') $pdo->exec($statement);
             }
+            $importStage = 'kuhakiki tables sita';
             $required = ['users','driver_profiles','ride_requests','driver_locations','bookings','notifications'];
             // SHOW TABLES is more compatible across shared-hosting MySQL/PDO versions
             // than preparing SHOW TABLES LIKE ? with a bound parameter.
@@ -77,6 +87,7 @@ if ($locked && !$schemaImported && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_P
             if ($missing) {
                 throw new RuntimeException('Schema import did not create every required table.');
             }
+            $importStage = 'kufunga import ya mara moja';
             $handle = @fopen($schemaLockPath, 'x');
             if ($handle === false) {
                 if (!is_file($schemaLockPath)) throw new RuntimeException('Could not lock schema installer.');
@@ -90,7 +101,9 @@ if ($locked && !$schemaImported && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_P
             $message = 'Imefanikiwa! Tables zote sita za BajajiConnect zimetengenezwa kwenye database.';
             $messageType = 'success';
         } catch (Throwable $e) {
-            $message = 'Import imeshindikana. Hakuna ujumbe wenye taarifa za siri ulioonyeshwa. Hakiki kuwa database/bajajiconnect.sql ipo na ujaribu tena.';
+            // Show only a safe stage label and exception type; never expose SQL text or credentials.
+            $errorType = (new ReflectionClass($e))->getShortName();
+            $message = 'Import imeshindikana wakati wa hatua: ' . $importStage . '. Aina ya hitilafu: ' . $errorType . '. Tuma ujumbe huu ili turekebishe chanzo.';
             $messageType = 'error';
         }
     }

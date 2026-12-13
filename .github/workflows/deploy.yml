@@ -19,6 +19,21 @@ jobs:
           KEY_B64="$(printf '%s' "${{ secrets.OPENAI_API_KEY }}" | base64 -w 0)"
           printf "<?php\n\$OPENAI_API_KEY = base64_decode('%s');\n" "$KEY_B64" > api/openai-config.php
 
+      - name: Prepare private database configuration
+        shell: bash
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          if [ -z "$DB_PASSWORD" ]; then
+            echo "DB_PASSWORD secret is missing."
+            exit 1
+          fi
+          HOST_B64="$(printf '%s' 'sql102.infinityfree.com' | base64 -w 0)"
+          NAME_B64="$(printf '%s' 'if0_41484679_bajajiconnect' | base64 -w 0)"
+          USER_B64="$(printf '%s' 'if0_41484679' | base64 -w 0)"
+          PASS_B64="$(printf '%s' "$DB_PASSWORD" | base64 -w 0)"
+          printf "<?php\\n\\$DB_HOST = base64_decode('%s');\\n\\$DB_NAME = base64_decode('%s');\\n\\$DB_USER = base64_decode('%s');\\n\\$DB_PASSWORD = base64_decode('%s');\\n" "$HOST_B64" "$NAME_B64" "$USER_B64" "$PASS_B64" > api/db-config.php
+
       - name: Deploy to InfinityFree
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:

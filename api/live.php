@@ -74,10 +74,10 @@ try {
    $db->beginTransaction();
    $check=$db->prepare("SELECT id,status FROM ride_requests WHERE id=? AND passenger_id=? FOR UPDATE");
    $check->execute([$rid,$uid]); $rr=$check->fetch();
-   if(!$rr || $rr['status']!=='accepted') { $db->rollBack(); out(['ok'=>false,'error'=>'Ombi halijakubaliwa au tayari limekamilika.'],409); }
+   if(!$rr || !in_array($rr['status'],['pending','accepted'],true)) { $db->rollBack(); out(['ok'=>false,'error'=>'Ombi halipo au tayari limekamilika.'],409); }
+   // A ride request can be completed directly by the passenger; driver approval is not required.
    $booking=$db->prepare("UPDATE bookings SET status='completed',completed_at=UTC_TIMESTAMP() WHERE ride_request_id=? AND passenger_id=? AND status IN ('accepted','driver_arriving','in_progress')");
    $booking->execute([$rid,$uid]);
-   if($booking->rowCount()!==1) { $db->rollBack(); out(['ok'=>false,'error'=>'Booking haijapatikana. Wasiliana na dereva.'],409); }
    $db->prepare("UPDATE ride_requests SET status='completed' WHERE id=? AND passenger_id=?")->execute([$rid,$uid]);
    $db->commit(); out(['ok'=>true,'status'=>'completed']);
  }

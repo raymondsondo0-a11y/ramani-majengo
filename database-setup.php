@@ -29,6 +29,74 @@ if (empty($_SESSION['bajaji_setup_token'])) {
     $_SESSION['bajaji_setup_token'] = bin2hex(random_bytes(32));
 }
 
+// One-time schema import: uses the private DB config saved by the first setup.
+$schemaLockPath = __DIR__ . '/api/.schema-import-complete';
+$schemaImported = is_file($schemaLockPath);
+if ($locked && !$schemaImported && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'import_schema') {
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    if (!$https || !hash_equals($_SESSION['bajaji_setup_token'], (string)($_POST['setup_token'] ?? ''))) {
+        $message = 'Ombi halijathibitishwa. Refresh ukurasa ujaribu tena.';
+        $messageType = 'error';
+    } else {
+        try {
+            $config = __DIR__ . '/api/db-config.php';
+            $sqlFile = __DIR__ . '/database/bajajiconnect.sql';
+            if (!is_file($config) || !is_file($sqlFile)) {
+                throw new RuntimeException('Required setup files are missing.');
+            }
+            require $config;
+            $host = (string)($DB_HOST ?? '');
+            $name = (string)($DB_NAME ?? '');
+            $user = (string)($DB_USER ?? '');
+            $pass = (string)($DB_PASSWORD ?? '');
+            if ($host === '' || $name === '' || $user === '') {
+                throw new RuntimeException('Database configuration is incomplete.');
+            }
+            $pdo = new PDO("mysql:host={$host};dbname={$name};charset=utf8mb4", $user, $pass, [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_TIMEOUT => 15,
+                PDO::ATTR_EMULATE_PREPARES => false,
+            ]);
+            $sql = file_get_contents($sqlFile);
+            if ($sql === false || trim($sql) === '') {
+                throw new RuntimeException('SQL schema file is empty or unreadable.');
+            }
+            // This project schema contains ordinary CREATE TABLE statements only.
+            // Remove whole-line SQL comments, then execute each statement separately.
+            $sql = preg_replace('/^\\s*--.*$/m', '', $sql);
+            $statements = array_filter(array_map('trim', explode(';', (string)$sql)));
+            foreach ($statements as $statement) {
+                if ($statement !== '') $pdo->exec($statement);
+            }
+            $required = ['users','driver_profiles','ride_requests','driver_locations','bookings','notifications'];
+            $check = $pdo->prepare('SHOW TABLES LIKE ?');
+            $missing = [];
+            foreach ($required as $table) {
+                $check->execute([$table]);
+                if (!$check->fetchColumn()) $missing[] = $table;
+            }
+            if ($missing) {
+                throw new RuntimeException('Schema import did not create every required table.');
+            }
+            $handle = @fopen($schemaLockPath, 'x');
+            if ($handle === false) {
+                if (!is_file($schemaLockPath)) throw new RuntimeException('Could not lock schema installer.');
+            } else {
+                fwrite($handle, 'completed');
+                fclose($handle);
+                @chmod($schemaLockPath, 0600);
+            }
+            $schemaImported = true;
+            unset($pass, $DB_PASSWORD, $pdo, $sql);
+            $message = 'Imefanikiwa! Tables zote sita za BajajiConnect zimetengenezwa kwenye database.';
+            $messageType = 'success';
+        } catch (Throwable $e) {
+            $message = 'Import imeshindikana. Hakuna ujumbe wenye taarifa za siri ulioonyeshwa. Hakiki kuwa database/bajajiconnect.sql ipo na ujaribu tena.';
+            $messageType = 'error';
+        }
+    }
+}
+
 if (!$locked && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
     if (!$https) {
@@ -157,7 +225,17 @@ small{display:block;color:#7b8792;line-height:1.5;margin-top:18px}
 <div class="notice <?= htmlspecialchars($messageType, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></div>
 <?php endif; ?>
 <?php if ($locked): ?>
-<div class="notice success">Database setup tayari imekamilika. Ukurasa huu umefungwa kwa matumizi mengine.</div>
+<div class="notice success">Database connection imekamilika.</div>
+<?php if (!$schemaImported): ?>
+<p>Hatua ya mwisho: bonyeza hapa kutengeneza tables sita za BajajiConnect moja kwa moja. Hakuna taarifa za mfano zitakazoingizwa.</p>
+<form method="post" action="" autocomplete="off">
+<input type="hidden" name="action" value="import_schema">
+<input type="hidden" name="setup_token" value="<?= htmlspecialchars($_SESSION['bajaji_setup_token'], ENT_QUOTES, 'UTF-8') ?>">
+<button type="submit">Import database tables automatically</button>
+</form>
+<?php else: ?>
+<div class="notice success">Schema tayari imewekwa. Tables zote sita zimethibitishwa; import imefungwa.</div>
+<?php endif; ?>
 <?php else: ?>
 <form method="post" action="" autocomplete="off">
 <input type="hidden" name="setup_token" value="<?= htmlspecialchars($_SESSION['bajaji_setup_token'], ENT_QUOTES, 'UTF-8') ?>">

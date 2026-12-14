@@ -17,10 +17,11 @@ jobs:
         with:
           php-version: '8.2'
           extensions: curl, openssl, mbstring
+
       - name: Install PHP dependencies
         run: composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
 
-      - name: Prepare server-only OpenAI configuration
+      - name: Prepare protected server configuration
         shell: bash
         run: |
           mkdir -p api
@@ -28,6 +29,7 @@ jobs:
           VAPID_PUBLIC_B64="$(printf '%s' "${{ secrets.BAJAJICONNECT_VAPID_PUBLIC_KEY }}" | base64 -w 0)"
           VAPID_PRIVATE_B64="$(printf '%s' "${{ secrets.BAJAJICONNECT_VAPID_PRIVATE_KEY }}" | base64 -w 0)"
           printf "<?php\n\$OPENAI_API_KEY = base64_decode('%s');\n" "$KEY_B64" > api/openai-config.php
+          printf "<?php\nputenv('BAJAJICONNECT_VAPID_PUBLIC_KEY=' . base64_decode('%s'));\nputenv('BAJAJICONNECT_VAPID_PRIVATE_KEY=' . base64_decode('%s'));\n" "$VAPID_PUBLIC_B64" "$VAPID_PRIVATE_B64" > api/push-config.php
 
       - name: Deploy to InfinityFree
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -44,6 +46,5 @@ jobs:
             **/.git*/**
             **/.github/**
             **/api/db-config.php
-            **/api/push-config.php
             **/api/.db-setup-complete
             README.md

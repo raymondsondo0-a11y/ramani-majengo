@@ -51,39 +51,20 @@ declare(strict_types=1);
 @media(max-width:900px){.workspace{grid-template-columns:320px minmax(0,1fr)}}
 @media(max-width:720px){.navbar{height:65px}.hero{padding:42px 0 22px}.hero p{font-size:.92rem}.app-head{padding:15px;align-items:flex-start}.workspace{grid-template-columns:1fr}.panel{border-right:0;border-bottom:1px solid var(--line)}.map-panel{min-height:440px}.map-area{min-height:440px}.map-top{top:10px;left:10px;right:10px}.map-chip{padding:8px 10px}.map-actions button{padding:8px}.app-card{border-radius:17px}.section{padding:48px 0}.stats{margin:13px 0}.map-legend{bottom:10px;left:10px}}
 
-/* Gaming-inspired night interface */
-:root{--ink:#eaf3f5;--muted:#9aabb6;--paper:#080e18;--card:#101a29;--line:#223447;--green:#35e0b1;--green2:#102f32;--lime:#b9ff63;--orange:#ffb454;--shadow:0 18px 55px rgba(0,0,0,.38)}
-body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),radial-gradient(ellipse at 90% 8%,#102e30 0,transparent 32%),#080e18;color:var(--ink)}
-.navbar{background:rgba(8,14,24,.88);border-color:#223447}.brand-icon{background:linear-gradient(135deg,#35e0b1,#75ffcc);color:#07131a;box-shadow:0 0 22px #35e0b155}.nav-link{color:#a9bac5}
-.btn-primaryx{background:linear-gradient(135deg,#25cfa3,#6affd0);color:#06151a;box-shadow:0 0 22px #35e0b333}.btn-primaryx:hover{background:#8affdc;color:#06151a}
-.btn-soft{background:#102e32;color:#63f2c8;border-color:#1c625a}.btn-outlinex{background:#111d2c;color:#dcebf1;border-color:#2b4054}
-.hero{background:radial-gradient(circle at 82% 20%,#153a3c 0,transparent 30%),linear-gradient(180deg,#0c1725,#080e18)}.hero h1 span{color:#55f0c5}.hero p,.section-copy{color:#9aabb6}
-.eyebrow{color:#63f2c8}.live-dot{background:#54f0b8;box-shadow:0 0 0 4px #54f0b822,0 0 15px #54f0b8}
-.pill{background:#111e2d;border-color:#2a4053;color:#c7d7df}
-.app-card,.feature-card{background:rgba(15,26,41,.96);border-color:#263b50;box-shadow:0 18px 55px #0005}
-.app-head,.panel{background:#101a29;border-color:#263b50}.app-sub,.helper,.online-sub{color:#91a5b3}
-.demo-badge{background:#132e35;color:#64f3ca;border-color:#236258}
-.role-switch{background:#09131f;border:1px solid #24394c}.role-btn{color:#8ea4b2}.role-btn.active{background:#183b3c;color:#69f5cf;box-shadow:0 0 18px #35e0b122}
-.field{background:#0a1421;color:#e7f4f5;border-color:#2a4054}.field::placeholder{color:#718694}.field:focus{border-color:#35e0b1;box-shadow:0 0 0 3px #35e0b122}
-.field-label{color:#8cebd0;letter-spacing:.07em}.online-row{border-color:#263b50}.switch:checked{background:#28d5a6}
-.stat{background:#0b1725;border-color:#263b50}.stat strong{color:#61f2c8}.stat span{color:#8ea3b1}
-.request{background:#0c1725;border-color:#263b50}.request-route,.request-meta{color:#9aabb6}.request-distance{background:#123b36;color:#65f2c8}
-.map-panel{background:#0b1725}.map-chip,.map-actions button,.map-legend{background:rgba(10,20,32,.94);border-color:#294256;color:#e5f3f5}.map-chip small,.map-legend .helper{color:#94a9b7}
-.feature-icon,.step-no{background:#123a37;color:#63f2c8}.feature-card p,.how-step p{color:#9aabb6}.how-step{border-color:#263b50}.footer{border-color:#263b50;color:#8fa3b1}
-.toast-box{background:#d9fff4;color:#071a1c;box-shadow:0 0 30px #35e0b144}
-.driver-gps-card{display:flex;align-items:center;gap:13px;padding:16px;margin-top:18px;background:linear-gradient(120deg,#102e32,#102033);border:1px solid #236258;border-radius:15px}
-.gps-orb{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:#061b1b;font-size:23px;background:radial-gradient(circle,#a7ffdd,#35dcb0);box-shadow:0 0 0 7px #35e0b11c,0 0 25px #35e0b155}
-.destination-selected{font-size:.76rem;color:#62edc7;margin-top:9px;padding:9px 11px;background:#102c30;border:1px solid #20544e;border-radius:10px}
-.destination-results{display:none;max-height:180px;overflow:auto;background:#0b1725;border:1px solid #2a4054;border-radius:10px;margin-top:6px}
-.destination-results button{display:block;width:100%;text-align:left;padding:10px 12px;background:transparent;color:#d8e8ed;border:0;border-bottom:1px solid #213448;font-size:.78rem}
-.destination-results button:hover{background:#143337;color:#69f5cf}
+/* BajajiConnect light, minimal interface */
+.driver-gps-card{display:flex;align-items:center;gap:13px;padding:16px;margin-top:18px;background:linear-gradient(120deg,#f0f8f2,#f5f8fb);border:1px solid #dcebe0;border-radius:15px}
+.gps-orb{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:23px;background:radial-gradient(circle,#4caa7a,#176b4b);box-shadow:0 0 0 7px #176b4b12}
+.destination-selected{font-size:.76rem;color:#176b4b;margin-top:9px;padding:9px 11px;background:#edf7f0;border:1px solid #d6eadc;border-radius:10px}
+.destination-results{display:none;max-height:180px;overflow:auto;background:#fff;border:1px solid #dfe8e1;border-radius:10px;margin-top:6px;box-shadow:0 8px 24px rgba(20,44,31,.08)}
+.destination-results button{display:block;width:100%;text-align:left;padding:10px 12px;background:transparent;color:#26382e;border:0;border-bottom:1px solid #edf1ed;font-size:.78rem}
+.destination-results button:hover{background:#edf7f0;color:#176b4b}
 .destination-suggestions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.destination-suggestions button{border:1px solid #2b4856;background:#102331;color:#b9d5dc;border-radius:999px;padding:7px 10px;font-size:.7rem;font-weight:800;cursor:pointer;transition:.18s}
-.destination-suggestions button:hover,.destination-suggestions button:focus{background:#123c3b;border-color:#35e0b1;color:#70f5d0;outline:none}
+.destination-suggestions button{border:1px solid #dce8df;background:#f6faf7;color:#52675a;border-radius:999px;padding:7px 10px;font-size:.7rem;font-weight:800;cursor:pointer;transition:.18s}
+.destination-suggestions button:hover,.destination-suggestions button:focus{background:#e8f4ed;border-color:#9bc9aa;color:#176b4b;outline:none}
 .destination-suggestions button:active{transform:scale(.97)}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#102033;color:#eaf3f5}.leaflet-control-zoom a{background:#102033!important;color:#6bf3cd!important;border-color:#294256!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#fff;color:#17231e}
+.leaflet-control-zoom a{background:#fff!important;color:#176b4b!important;border-color:#e1e9e2!important}
 @media(max-width:720px){.hero{padding-top:34px}.app-shell{padding-top:10px}.panel{padding:17px}.map-panel,.map-area{min-height:420px}.map-chip{font-size:.69rem}.map-actions button{font-size:.68rem}}
-
 </style>
 </head>
 <body>
@@ -108,7 +89,7 @@ body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),rad
   <div class="app-card">
    <div class="app-head">
     <div><div class="app-title">BAJAJICONNECT</div><div class="app-sub">Chagua Dereva au Abiria.</div></div>
-    <span class="demo-badge">GAMING UI · GPS MAP</span>
+    <span class="demo-badge">RAMANI YA DODOMA</span>
    </div>
    <div class="workspace">
     <aside class="panel">

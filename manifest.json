@@ -1,0 +1,11 @@
+{
+  "name": "BajajiConnect",
+  "short_name": "BajajiConnect",
+  "description": "Pata bajaji kwa haraka Dodoma, Tanzania.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080e18",
+  "theme_color": "#080e18",
+  "icons": []
+}

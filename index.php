@@ -279,7 +279,7 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
      $('mapStatus').textContent='GPS imerudisha coordinates zisizo sahihi';toast('GPS imerudisha taarifa zisizo sahihi. Jaribu tena.');return false;
     }
     if(age>60000){$('mapStatus').textContent='Taarifa za GPS zimepitwa na wakati. Tafuta upya.';return false;}
-    if(accuracy>50){$('mapStatus').textContent='GPS bado si sahihi vya kutosha (±'+accuracy+'m). Alama haijawekwa ili kuepuka kuonyesha eneo lisilo sahihi. Subiri GPS iboreke au chagua sehemu kwenye ramani.';toast('Location haijakubaliwa: usahihi ni ±'+accuracy+'m. Tunahitaji mita 50 au chini.');return false;}
+    if(accuracy>100){$('mapStatus').textContent='GPS bado si sahihi vya kutosha (±'+accuracy+'m). Alama haijawekwa ili kuepuka kuonyesha eneo lisilo sahihi. Subiri GPS iboreke au chagua sehemu kwenye ramani.';toast('Location haijakubaliwa: usahihi ni ±'+accuracy+'m. Tunahitaji mita 100 au chini.');return false;}
     const p=[lat,lng],color=accuracy<=35?'#198754':'#d97706';
     if(userMarker)map.removeLayer(userMarker);if(userCircle)map.removeLayer(userCircle);
     userMarker=L.marker(p,{icon:blue}).addTo(map).bindPopup((role==='driver'?'GPS ya dereva':'Sehemu ya kupandia')+' · Usahihi unaokadiriwa ±'+accuracy+'m');
@@ -288,7 +288,7 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
     $('mapStatus').textContent=accuracy>100?'GPS imepatikana, lakini bado si sahihi · ±'+accuracy+'m':'GPS imepatikana · Usahihi ±'+accuracy+'m';
     if(role==='passenger')setPickup(lat,lng,'GPS yangu · usahihi ±'+accuracy+'m');
     if(role==='driver'&&$('onlineSwitch').checked){
-     if(accuracy<=50)api({action:'location',role:'driver',online:true,lat,lng,accuracy:pos.coords.accuracy,heading:pos.coords.heading}).catch(e=>toast(e.message));
+     if(accuracy<=100)api({action:'location',role:'driver',online:true,lat,lng,accuracy:pos.coords.accuracy,heading:pos.coords.heading}).catch(e=>toast(e.message));
     }
     
     return true;
@@ -309,29 +309,23 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
      if(finished)return;finished=true;
      if(timer)clearTimeout(timer);
      if(watchId!==null)navigator.geolocation.clearWatch(watchId);
-     if(pos)success(pos);else failure({code:2});
+     if(pos&&Number(pos.coords.accuracy)<=100)success(pos);
+     else failure({code:3});
     };
     const collect=pos=>{
      if(finished||!pos||!pos.coords)return;
      const a=Number(pos.coords.accuracy)||99999;
      if(!best||a<Number(best.coords.accuracy||99999))best=pos;
-     $('mapStatus').textContent='Inaboresha GPS... usahihi bora hadi sasa ±'+Math.round(Number(best.coords.accuracy)||0)+'m';
-     if(a<=25)finish(pos);
+     $('mapStatus').textContent='Inatafuta GPS sahihi... usahihi bora ±'+Math.round(Number(best.coords.accuracy)||0)+'m (lengo ±100m)';
+     if(a<=100)finish(pos);
     };
-    navigator.geolocation.getCurrentPosition(pos=>{
-     collect(pos);
-     if(finished)return;
-     watchId=navigator.geolocation.watchPosition(collect,()=>{},{
-      enableHighAccuracy:true,maximumAge:0,timeout:20000
-     });
-     timer=setTimeout(()=>finish(best),12000);
-    },err=>{
-     if(err.code===1){finish(null);return;}
-     $('mapStatus').textContent='GPS sahihi haijapatikana; inajaribu location ya mtandao...';
-     navigator.geolocation.getCurrentPosition(pos=>finish(pos),failure,{
-      enableHighAccuracy:false,timeout:20000,maximumAge:0
-     });
-    },{enableHighAccuracy:true,timeout:30000,maximumAge:0});
+    watchId=navigator.geolocation.watchPosition(collect,err=>{
+     if(err.code===1)finish(null);
+    },{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+    navigator.geolocation.getCurrentPosition(collect,err=>{
+     if(err.code===1)finish(null);
+    },{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+    timer=setTimeout(()=>finish(best),30000);
    }
   function locate(role){
    if(!navigator.geolocation){toast('Browser hii haitoi huduma ya GPS. Fungua BajajiConnect kwa Chrome kupitia HTTPS.');return;}

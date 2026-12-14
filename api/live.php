@@ -9,6 +9,31 @@ require_once __DIR__ . '/db.php';
 
 function out(array $data, int $code=200): never { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES); exit; }
 function body(): array { $v=json_decode(file_get_contents('php://input'),true); return is_array($v)?$v:[]; }
+
+function send_driver_pushes(PDO $db, int $requestId, string $pickup, string $destination): void {
+ $public=(string)(getenv('BAJAJICONNECT_VAPID_PUBLIC_KEY') ?: '');
+ $private=(string)(getenv('BAJAJICONNECT_VAPID_PRIVATE_KEY') ?: '');
+ if($public==='' || $private==='' || !is_file(__DIR__.'/../vendor/autoload.php')) return;
+ try {
+  require_once __DIR__.'/../vendor/autoload.php';
+  $rows=$db->query("SELECT s.id,s.endpoint,s.public_key,s.auth_token FROM driver_push_subscriptions s JOIN driver_profiles dp ON dp.user_id=s.user_id WHERE dp.is_online=1")->fetchAll();
+  if(!$rows) return;
+  $webPush=new \Minishlink\WebPush\WebPush(['VAPID'=>['subject'=>'mailto:admin@aicah.kesug.com','publicKey'=>$public,'privateKey'=>$private]],['TTL'=>90,'urgency'=>'high']);
+  foreach($rows as $row) {
+   $sub=\Minishlink\WebPush\Subscription::create(['endpoint'=>$row['endpoint'],'publicKey'=>$row['public_key'],'authToken'=>$row['auth_token']]);
+   $payload=json_encode(['title'=>'Ombi jipya la BajajiConnect','body'=>'Pickup: '.$pickup.' · Kwenda: '.$destination,'url'=>'/?ride_id='.$requestId,'request_id'=>$requestId],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+   $webPush->queueNotification($sub,$payload);
+  }
+  foreach($webPush->flush() as $report) {
+   if($report->isSubscriptionExpired()) {
+    $endpoint=(string)$report->getEndpoint();
+    $del=$db->prepare('DELETE FROM driver_push_subscriptions WHERE endpoint_hash=?');
+    $del->execute([hash('sha256',$endpoint)]);
+   }
+  }
+ } catch(Throwable $e) { error_log('BajajiConnect Web Push: '.$e->getMessage()); }
+}
+
 function coords(mixed $v, float $min, float $max): bool { return is_numeric($v) && (float)$v >= $min && (float)$v <= $max; }
 
 try {
@@ -20,6 +45,8 @@ try {
    $db->exec("DELETE FROM driver_locations WHERE recorded_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 24 HOUR)");
    $db->exec("DELETE FROM notifications WHERE created_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY)");
  }
+
+ $db->exec("CREATE TABLE IF NOT EXISTS driver_push_subscriptions (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, user_id BIGINT UNSIGNED NOT NULL, endpoint TEXT NOT NULL, endpoint_hash CHAR(64) NOT NULL, public_key VARCHAR(255) NOT NULL, auth_token VARCHAR(255) NOT NULL, created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, PRIMARY KEY(id), UNIQUE KEY uq_push_endpoint_hash(endpoint_hash), KEY idx_push_user(user_id), CONSTRAINT fk_push_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
  $input=body();
  $token=(string)($input['device_token'] ?? $_GET['device_token'] ?? '');
  if (!preg_match('/^[a-f0-9]{64}$/',$token)) out(['ok'=>false,'error'=>'Kifaa hakijatambuliwa. Refresh ukurasa.'],400);
@@ -38,6 +65,24 @@ try {
  $uid=(int)$user['id'];
  $action=(string)($input['action'] ?? $_GET['action'] ?? 'feed');
 
+
+ if($action==='push_subscribe') {
+   if($role!=='driver') out(['ok'=>false,'error'=>'Dereva pekee anaweza kusajili notifications.'],403);
+   $sub=$input['subscription']??[];
+   $endpoint=(string)($sub['endpoint']??'');
+   $keys=is_array($sub['keys']??null)?$sub['keys']:[];
+   $p256dh=(string)($keys['p256dh']??''); $auth=(string)($keys['auth']??'');
+   if(!filter_var($endpoint,FILTER_VALIDATE_URL)||!str_starts_with($endpoint,'https://')||$p256dh===''||$auth==='') out(['ok'=>false,'error'=>'Taarifa za Web Push hazijakamilika.'],422);
+   $st=$db->prepare('INSERT INTO driver_push_subscriptions(user_id,endpoint,endpoint_hash,public_key,auth_token) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE user_id=VALUES(user_id),endpoint=VALUES(endpoint),public_key=VALUES(public_key),auth_token=VALUES(auth_token),updated_at=CURRENT_TIMESTAMP');
+   $st->execute([$uid,$endpoint,hash('sha256',$endpoint),$p256dh,$auth]);
+   out(['ok'=>true,'push'=>'subscribed']);
+ }
+ if($action==='push_unsubscribe') {
+   if($role!=='driver') out(['ok'=>false,'error'=>'Dereva pekee.'],403);
+   $endpoint=(string)($input['endpoint']??'');
+   if($endpoint!=='') {$st=$db->prepare('DELETE FROM driver_push_subscriptions WHERE user_id=? AND endpoint_hash=?');$st->execute([$uid,hash('sha256',$endpoint)]);}
+   out(['ok'=>true,'push'=>'unsubscribed']);
+ }
  if($action==='location') {
    if($role!=='driver') out(['ok'=>false,'error'=>'Dereva pekee anaweza kutuma GPS.'],403);
    if(!coords($input['lat']??null,-90,90)||!coords($input['lng']??null,-180,180)) out(['ok'=>false,'error'=>'GPS si sahihi.'],422);
@@ -66,7 +111,9 @@ try {
    $count=max(1,min(4,(int)($input['passenger_count']??1)));
    $st=$db->prepare("INSERT INTO ride_requests(passenger_id,pickup_label,pickup_lat,pickup_lng,destination_label,destination_lat,destination_lng,passenger_count,status,expires_at) VALUES(?,?,?,?,?,?,?,?, 'pending', DATE_ADD(UTC_TIMESTAMP(),INTERVAL 30 MINUTE))");
    $st->execute([$uid,mb_substr($pickup,0,180),$input['pickup_lat'],$input['pickup_lng'],mb_substr($dest,0,180),$input['destination_lat'],$input['destination_lng'],$count]);
-   out(['ok'=>true,'request_id'=>(int)$db->lastInsertId()]);
+   $newRequestId=(int)$db->lastInsertId();
+   send_driver_pushes($db,$newRequestId,$pickup,$dest);
+   out(['ok'=>true,'request_id'=>$newRequestId]);
  }
  if($action==='accept') {
    if($role!=='driver') out(['ok'=>false,'error'=>'Dereva pekee anaweza kukubali safari.'],403);

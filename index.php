@@ -319,6 +319,7 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
       enableHighAccuracy:false,timeout:20000,maximumAge:0
      });
     },{enableHighAccuracy:true,timeout:30000,maximumAge:0});
+   }
   function locate(role){
    if(!navigator.geolocation){toast('Browser hii haitoi huduma ya GPS. Fungua BajajiConnect kwa Chrome kupitia HTTPS.');return;}
    $('mapStatus').textContent='Inatafuta location ya simu... subiri kidogo.';

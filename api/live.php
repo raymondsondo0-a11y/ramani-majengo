@@ -98,7 +98,7 @@ try {
    if($role!=='driver') out(['ok'=>false,'error'=>'Dereva pekee anaweza kutuma GPS.'],403);
    if(!coords($input['lat']??null,-90,90)||!coords($input['lng']??null,-180,180)) out(['ok'=>false,'error'=>'GPS coordinates si sahihi.'],422);
    $accuracy=$input['accuracy']??null;
-   if(!coords($accuracy,0.1,50)) out(['ok'=>false,'error'=>'GPS haijathibitisha eneo. Usahihi lazima uwe mita 50 au chini.'],422);
+   if(!coords($accuracy,0.1,100)) out(['ok'=>false,'error'=>'GPS haijathibitisha eneo. Usahihi lazima uwe mita 100 au chini.'],422);
    $online=!empty($input['online'])?1:0;
    if($online) {
      $st=$db->prepare('INSERT INTO driver_locations(driver_id,latitude,longitude,heading,accuracy_m,recorded_at) VALUES(?,?,?,?,?,UTC_TIMESTAMP())');
@@ -160,7 +160,7 @@ try {
    $presence=$db->prepare("INSERT INTO user_presence(user_id,role,last_seen) VALUES(?,?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE role=VALUES(role),last_seen=UTC_TIMESTAMP()");
    $presence->execute([$uid,$role]);
    $liveCounts=$db->query("SELECT
-     SUM(CASE WHEN p.role='driver' AND dp.is_online=1 AND dl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m IS NOT NULL AND dl.accuracy_m <= 50 THEN 1 ELSE 0 END) AS drivers,
+     SUM(CASE WHEN p.role='driver' AND dp.is_online=1 AND dl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m IS NOT NULL AND dl.accuracy_m <= 100 THEN 1 ELSE 0 END) AS drivers,
      SUM(CASE WHEN p.role='passenger' THEN 1 ELSE 0 END) AS passengers
      FROM user_presence p
      LEFT JOIN driver_profiles dp ON dp.user_id=p.user_id

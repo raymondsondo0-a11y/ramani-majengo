@@ -6,8 +6,39 @@ declare(strict_types=1);
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7f8f6">
-<title>BajajiConnect — Pata safari, okoa muda</title>
-<meta name="description" content="BajajiConnect inaunganisha madereva wa bajaji na abiria Dodoma kwa kuzingatia eneo na wanakoelekea.">
+<title>BajajiConnect | Pata Bajaji kwa Haraka Dodoma, Tanzania</title>
+<meta name="description" content="BajajiConnect ni jukwaa la kuunganisha abiria na madereva wa bajaji Dodoma, Tanzania. Omba safari, pata dereva na fuatilia safari yako kupitia ramani.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://aicah.kesug.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BajajiConnect">
+<meta property="og:title" content="BajajiConnect | Pata Bajaji kwa Haraka Dodoma">
+<meta property="og:description" content="Unganisha na madereva wa bajaji Dodoma. Omba safari na fuatilia safari yako kwenye ramani.">
+<meta property="og:url" content="https://aicah.kesug.com/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="BajajiConnect | Pata Bajaji Dodoma">
+<meta name="twitter:description" content="Jukwaa la kuunganisha abiria na madereva wa bajaji Dodoma, Tanzania.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "BajajiConnect",
+  "alternateName": "Bajaji Connect Tanzania",
+  "url": "https://aicah.kesug.com/",
+  "description": "Jukwaa la kuunganisha abiria na madereva wa bajaji Dodoma, Tanzania."
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "BajajiConnect",
+  "url": "https://aicah.kesug.com/",
+  "applicationCategory": "TravelApplication",
+  "operatingSystem": "Any",
+  "description": "Huduma ya mtandaoni inayowaunganisha abiria na madereva wa bajaji Dodoma, Tanzania."
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">

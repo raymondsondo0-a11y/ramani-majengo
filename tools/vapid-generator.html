@@ -38,7 +38,11 @@ If you generate another pair later, replace both secrets together.</p>
 const toB64Url = bytes => {
   let binary = "";
   for (const b of bytes) binary += String.fromCharCode(b);
-  return btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+  return btoa(binary).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
+};
+const fromB64Url = value => {
+  const base64 = value.replaceAll("-","+").replaceAll("_","/");
+  return Uint8Array.from(atob(base64 + "=".repeat((4 - base64.length % 4) % 4)), c => c.charCodeAt(0));
 };
 document.getElementById("generate").addEventListener("click", async () => {
   const status = document.getElementById("status");
@@ -47,9 +51,10 @@ document.getElementById("generate").addEventListener("click", async () => {
     if (!window.isSecureContext || !crypto.subtle) throw new Error("Open this page using HTTPS in a modern browser.");
     const pair = await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"}, true, ["sign","verify"]);
     const jwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
-    const x = Uint8Array.from(atob(jwk.x.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
-    const y = Uint8Array.from(atob(jwk.y.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
-    const d = Uint8Array.from(atob(jwk.d.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+    const x = fromB64Url(jwk.x);
+    const y = fromB64Url(jwk.y);
+    const d = fromB64Url(jwk.d);
+    if (x.length !== 32 || y.length !== 32 || d.length !== 32) throw new Error("Unexpected P-256 key length. Please try again.");
     const pub = new Uint8Array(65); pub[0] = 4; pub.set(x,1); pub.set(y,33);
     document.getElementById("publicKey").value = toB64Url(pub);
     document.getElementById("privateKey").value = toB64Url(d);

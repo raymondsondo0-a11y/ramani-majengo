@@ -171,7 +171,15 @@ try {
      ? $db->query("SELECT r.id,r.pickup_label,r.pickup_lat,r.pickup_lng,r.destination_label,r.destination_lat,r.destination_lng,r.passenger_count,r.status,r.created_at FROM ride_requests r WHERE r.status='pending' AND (r.expires_at IS NULL OR r.expires_at>UTC_TIMESTAMP()) ORDER BY r.created_at DESC LIMIT 100")->fetchAll()
      : [];
    $mine=$db->prepare("SELECT r.id,r.status,r.pickup_label,r.pickup_lat,r.pickup_lng,r.destination_label,r.destination_lat,r.destination_lng,r.passenger_count,b.driver_id,b.status AS booking_status FROM ride_requests r LEFT JOIN bookings b ON b.ride_request_id=r.id WHERE r.passenger_id=? ORDER BY r.id DESC LIMIT 1");$mine->execute([$uid]);
-   out(['ok'=>true,'drivers'=>$drivers,'requests'=>$requests,'mine'=>$mine->fetch()?:null,'live_counts'=>['drivers'=>(int)($liveCounts['drivers']??0),'passengers'=>(int)($liveCounts['passengers']??0)],'server_time'=>gmdate('c')]);
+   $myRide=$mine->fetch()?:null;
+   if($role==='passenger' && $myRide && $myRide['status']==='accepted' && !empty($myRide['driver_id'])) {
+     $loc=$db->prepare('SELECT latitude,longitude,accuracy_m,recorded_at FROM driver_locations WHERE driver_id=? AND recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) ORDER BY id DESC LIMIT 1');
+     $loc->execute([(int)$myRide['driver_id']]);
+     $myRide['driver_location']=$loc->fetch()?:null;
+     $driver=$db->prepare('SELECT full_name FROM users WHERE id=? LIMIT 1');$driver->execute([(int)$myRide['driver_id']]);
+     $myRide['driver_name']=(string)($driver->fetchColumn()?:'Dereva wa BajajiConnect');
+   }
+   out(['ok'=>true,'drivers'=>$drivers,'requests'=>$requests,'mine'=>$myRide,'live_counts'=>['drivers'=>(int)($liveCounts['drivers']??0),'passengers'=>(int)($liveCounts['passengers']??0)],'server_time'=>gmdate('c')]);
  }
  out(['ok'=>false,'error'=>'Action haijulikani.'],404);
 } catch(Throwable $e) {

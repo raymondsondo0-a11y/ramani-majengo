@@ -76,6 +76,10 @@ body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),rad
 .destination-results{display:none;max-height:180px;overflow:auto;background:#0b1725;border:1px solid #2a4054;border-radius:10px;margin-top:6px}
 .destination-results button{display:block;width:100%;text-align:left;padding:10px 12px;background:transparent;color:#d8e8ed;border:0;border-bottom:1px solid #213448;font-size:.78rem}
 .destination-results button:hover{background:#143337;color:#69f5cf}
+.destination-suggestions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.destination-suggestions button{border:1px solid #2b4856;background:#102331;color:#b9d5dc;border-radius:999px;padding:7px 10px;font-size:.7rem;font-weight:800;cursor:pointer;transition:.18s}
+.destination-suggestions button:hover,.destination-suggestions button:focus{background:#123c3b;border-color:#35e0b1;color:#70f5d0;outline:none}
+.destination-suggestions button:active{transform:scale(.97)}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#102033;color:#eaf3f5}.leaflet-control-zoom a{background:#102033!important;color:#6bf3cd!important;border-color:#294256!important}
 @media(max-width:720px){.hero{padding-top:34px}.app-shell{padding-top:10px}.panel{padding:17px}.map-panel,.map-area{min-height:420px}.map-chip{font-size:.69rem}.map-actions button{font-size:.68rem}}
 
@@ -133,9 +137,22 @@ body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),rad
       <input class="field" id="pickup" placeholder="Bonyeza Tambua location yangu" readonly>
       <button class="btn-soft w-100 mt-2" id="locatePassenger">⌖ Tambua nilipo kwa GPS</button>
       <label class="field-label" for="destination">UNAKOTAKA KWENDA · DESTINATION</label>
-      <input class="field" id="destination" placeholder="Tafuta eneo, mfano UDOM au Area C" autocomplete="off">
-      
-      <div id="destinationResults" class="destination-results"></div>
+      <input class="field" id="destination" placeholder="Tafuta eneo, mfano UDOM au Area C" autocomplete="off" aria-label="Tafuta eneo la kwenda Dodoma">
+      <div class="helper mt-2">Andika jina la eneo au chagua pendekezo hapa chini.</div>
+      <div class="destination-suggestions" id="destinationSuggestions" aria-label="Maeneo maarufu Dodoma">
+       <button type="button" data-place="University of Dodoma">UDOM</button>
+       <button type="button" data-place="Area C Dodoma">Area C</button>
+       <button type="button" data-place="Area D Dodoma">Area D</button>
+       <button type="button" data-place="Kisasa Dodoma">Kisasa</button>
+       <button type="button" data-place="Nkuhungu Dodoma">Nkuhungu</button>
+       <button type="button" data-place="Makole Dodoma">Makole</button>
+       <button type="button" data-place="Majengo Dodoma">Majengo</button>
+       <button type="button" data-place="Soko Kuu Dodoma">Soko Kuu</button>
+       <button type="button" data-place="Nyerere Square Dodoma">Nyerere Square</button>
+       <button type="button" data-place="Dodoma Bus Terminal">Stendi Kuu</button>
+       <button type="button" data-place="Benjamin Mkapa Hospital Dodoma">Hospitali ya Mkapa</button>
+      </div>
+      <div id="destinationResults" class="destination-results" role="listbox" aria-label="Matokeo ya maeneo"></div>
       <div class="destination-selected" id="destinationSelected">Destination haijachaguliwa.</div>
       <button class="btn-outlinex w-100 mt-2" type="button" id="pickDestination">Chagua kwenye ramani</button>
       <label class="field-label" for="passengerCount">Idadi ya abiria</label><select class="field" id="passengerCount"><option>1</option><option>2</option><option>3</option><option>4</option></select>
@@ -198,7 +215,9 @@ body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),rad
  function setDestination(lat,lng,label){destinationCoords={lat:+lat,lng:+lng};if(destinationMarker)map.removeLayer(destinationMarker);destinationMarker=L.marker([lat,lng],{icon:L.divIcon({className:'',html:'<div style="width:22px;height:22px;border:3px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#ffb454;box-shadow:0 0 18px #ffb454aa"></div>',iconSize:[22,22],iconAnchor:[11,22]})}).addTo(map).bindPopup('Destination: '+label);$('destination').value=label;$('destinationSelected').textContent='✓ Utaenda: '+label+' · '+(+lat).toFixed(5)+', '+(+lng).toFixed(5);$('destinationResults').style.display='none';map.panTo([lat,lng]);}
  map.on('click',async e=>{if(currentRole!=='passenger')return;const label=await reverseName(e.latlng.lat,e.latlng.lng);setDestination(e.latlng.lat,e.latlng.lng,label);toast('Destination imechaguliwa kwenye ramani.');});
  $('pickDestination').addEventListener('click',()=>{toast('Gusa sehemu unayotaka kufika kwenye ramani.');$('mapStatus').textContent='Chagua destination kwa kugusa ramani';map.getContainer().scrollIntoView({behavior:'smooth',block:'center'});});
- $('destination').addEventListener('input',()=>{clearTimeout(searchTimer);const q=$('destination').value.trim();if(q.length<3){$('destinationResults').style.display='none';return}searchTimer=setTimeout(async()=>{try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=tz&q='+encodeURIComponent(q+', Dodoma'));const items=await r.json();const box=$('destinationResults');box.innerHTML='';items.forEach(item=>{const b=document.createElement('button');b.type='button';b.textContent=item.display_name;b.onclick=()=>setDestination(+item.lat,+item.lon,item.name||item.display_name.split(',')[0]);box.appendChild(b)});box.style.display=items.length?'block':'none';}catch(e){}} ,550);});
+ async function searchDestination(q){const box=$('destinationResults');box.innerHTML='';box.style.display='block';const loading=document.createElement('div');loading.className='p-3 helper';loading.textContent='Inatafuta maeneo Dodoma...';box.appendChild(loading);try{const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=tz&q='+encodeURIComponent(q+', Dodoma, Tanzania');const r=await fetch(url,{headers:{'Accept-Language':'sw,en'}});if(!r.ok)throw new Error('Search failed');const items=await r.json();box.innerHTML='';if(!items.length){const empty=document.createElement('div');empty.className='p-3 helper';empty.textContent='Hakuna eneo lililopatikana. Jaribu jina jingine au gusa eneo kwenye ramani.';box.appendChild(empty);return}items.forEach(item=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.textContent=item.name?item.name+' · '+item.display_name.split(',').slice(1,3).join(','):item.display_name;b.onclick=()=>setDestination(+item.lat,+item.lon,item.name||item.display_name.split(',')[0]);box.appendChild(b)});}catch(e){box.innerHTML='';const err=document.createElement('div');err.className='p-3 helper';err.textContent='Imeshindikana kutafuta kwa sasa. Jaribu tena au chagua kwenye ramani.';box.appendChild(err);}}
+ $('destination').addEventListener('input',()=>{clearTimeout(searchTimer);const q=$('destination').value.trim();if(q.length<2){$('destinationResults').style.display='none';return}searchTimer=setTimeout(()=>searchDestination(q),400);});
+ $('destinationSuggestions').addEventListener('click',e=>{const button=e.target.closest('button[data-place]');if(!button)return;const place=button.dataset.place;$('destination').value=place;searchDestination(place);});
  $('sendRequest').addEventListener('click',async()=>{if(!pickupCoords){toast('Kwanza tambua ulipo kwa GPS.');return}if(!destinationCoords){toast('Chagua destination kwa kutafuta au kugusa ramani.');return}const b=$('sendRequest');b.disabled=true;b.textContent='Inatuma ombi...';try{const j=await api({action:'request',role:'passenger',pickup_label:$('pickup').value,destination_label:$('destination').value,pickup_lat:pickupCoords.lat,pickup_lng:pickupCoords.lng,destination_lat:destinationCoords.lat,destination_lng:destinationCoords.lng,passenger_count:+$('passengerCount').value});toast('Ombi #'+j.request_id+' limetumwa. Dereva ataona kwenye ramani.');await refreshFeed();}catch(e){toast(e.message)}finally{b.disabled=false;b.textContent='Tuma ombi la bajaji →';}});
  function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  async function completeRide(id){if(!confirm('Unathibitisha kuwa umeshapata bajaji na umepanda?'))return;try{await api({action:'complete',role:'passenger',request_id:id});toast('Safari imethibitishwa. Request na booking zimefutwa; utambulisho wa kifaa umehifadhiwa.');$('passengerRideStatus').innerHTML='';await refreshFeed();}catch(e){toast(e.message)}}

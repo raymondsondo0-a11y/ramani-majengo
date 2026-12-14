@@ -6,6 +6,8 @@ header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 require_once __DIR__ . '/db.php';
+$pushConfig = __DIR__ . '/push-config.php';
+if (is_file($pushConfig)) require_once $pushConfig;
 
 function out(array $data, int $code=200): never { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES); exit; }
 function body(): array { $v=json_decode(file_get_contents('php://input'),true); return is_array($v)?$v:[]; }

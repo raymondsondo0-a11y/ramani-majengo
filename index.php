@@ -69,7 +69,7 @@ declare(strict_types=1);
 /* Bajaji-triggered navigation drawer */
 .menu-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #dce8df;border-radius:14px;background:#edf7f0;color:#176b4b;cursor:pointer;flex:none}
 .menu-toggle .bajaj-icon{display:block;font-size:25px;line-height:1;transition:transform .28s ease}
-.menu-toggle[aria-expanded="true"] .bajaj-icon{transform:rotate(-12deg) scale(1.08)}
+.menu-toggle[aria-expanded="true"]{position:fixed;left:min(272px,calc(86vw - 58px));top:17px;z-index:3003;background:#fff}\n.menu-toggle[aria-expanded="true"] .bajaj-icon{transform:rotate(-12deg) scale(1.08)}
 .sidebar-backdrop{position:fixed;inset:0;background:rgba(17,35,25,.34);z-index:3000;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .sidebar-drawer{position:fixed;z-index:3001;top:0;bottom:0;left:0;width:min(330px,86vw);padding:22px 18px;background:#fff;border-right:1px solid #e2eae4;box-shadow:18px 0 55px rgba(20,44,31,.13);transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.75,.25,1);display:flex;flex-direction:column;overflow-y:auto}
 body.sidebar-open{overflow:hidden}

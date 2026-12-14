@@ -240,11 +240,11 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
 (function(){
  const $=id=>document.getElementById(id);
  const toast=(msg)=>{const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',3200)};
- const center=[-6.1630,35.7516];
- const map=L.map('map',{zoomControl:true}).setView(center,13);
+ const center=[0,0];
+ const map=L.map('map',{zoomControl:true}).setView(center,2);
  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics'}).addTo(map);
  const roadLabels=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:19,opacity:.78,attribution:'Labels © CARTO'}).addTo(map);
- let userMarker=null,userCircle=null,driverWatch=null,destinationMarker=null,pickupMarker=null;
+ let userMarker=null,userCircle=null,driverWatch=null,passengerWatch=null,destinationMarker=null,pickupMarker=null;
  let pickupCoords=null,destinationCoords=null,currentRole='driver',searchTimer=null;
  const deviceToken=(()=>{let t=localStorage.getItem('bc_device_token');if(!t){const a=new Uint8Array(32);crypto.getRandomValues(a);t=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('bc_device_token',t);}return t;})();
  if($('deviceIdentity'))$('deviceIdentity').textContent='BC-'+deviceToken.slice(0,8).toUpperCase();
@@ -327,7 +327,25 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
     },{enableHighAccuracy:true,maximumAge:0,timeout:30000});
     timer=setTimeout(()=>finish(best),30000);
    }
+  function stopPassengerGPS(){
+   if(passengerWatch!==null){navigator.geolocation.clearWatch(passengerWatch);passengerWatch=null;}
+  }
+  function startPassengerGPS(){
+   if(!navigator.geolocation){gpsError({code:2});return;}
+   stopPassengerGPS();
+   $('mapStatus').textContent='Inatafuta location yako halisi kwa GPS live...';
+   passengerWatch=navigator.geolocation.watchPosition(pos=>{
+    if(currentRole!=='passenger')return;
+    if(paintLocation(pos,'passenger')){
+     $('mapStatus').textContent='Unafuatiliwa live · GPS ±'+Math.round(pos.coords.accuracy||0)+'m';
+    }
+   },err=>{
+    if(err.code===1){stopPassengerGPS();gpsError(err);}
+    else $('mapStatus').textContent='Inaendelea kutafuta GPS live. Hakikisha Location ya simu imewashwa.';
+   },{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  }
   function locate(role){
+   if(role==='passenger'){startPassengerGPS();return;}
    if(!navigator.geolocation){toast('Browser hii haitoi huduma ya GPS. Fungua BajajiConnect kwa Chrome kupitia HTTPS.');return;}
    $('mapStatus').textContent='Inatafuta location ya simu... subiri kidogo.';
    getPositionWithFallback(pos=>{
@@ -362,7 +380,7 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
    stopDriverGPS();$('onlineText').textContent='Uko Offline';
    try{await api({action:'location',role:'driver',online:false});}catch(e){toast('Hali ya Offline haikuhifadhiwa: '+e.message);}
   });
- function setRole(role){currentRole=role;const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;if(!d&&driverWatch!==null){stopDriverGPS();$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';}setTimeout(()=>map.invalidateSize(),100);}
+ function setRole(role){currentRole=role;const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;if(d){stopPassengerGPS();}else{stopDriverGPS();$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';startPassengerGPS();}setTimeout(()=>map.invalidateSize(),100);}
  $('driverTab').addEventListener('click',()=>setRole('driver'));$('passengerTab').addEventListener('click',()=>setRole('passenger'));
  async function reverseName(lat,lng){try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lng);const j=await r.json();return j.name||j.display_name?.split(',').slice(0,2).join(',')||'Destination iliyochaguliwa';}catch(e){return 'Destination iliyochaguliwa';}}
  function setPickup(lat,lng,label){
@@ -427,7 +445,7 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
  }catch(e){console.warn(e);$('mapStatus').textContent='Dashboard inasubiri muunganisho wa database';}finally{feedBusy=false;}}
  $('routeFilter').addEventListener('input',()=>refreshFeed());
  refreshFeed();setInterval(refreshFeed,4000);
- window.addEventListener('beforeunload',()=>{stopDriverGPS();});
+ window.addEventListener('beforeunload',()=>{stopDriverGPS();stopPassengerGPS();});
 
 
  

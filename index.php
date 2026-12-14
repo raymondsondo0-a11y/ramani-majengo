@@ -40,9 +40,9 @@ declare(strict_types=1);
   "description": "Huduma ya mtandaoni inayowaunganisha abiria na madereva wa bajaji Dodoma, Tanzania."
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+
+
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -87,29 +87,79 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
 .sidebar-note{margin-top:auto;padding:14px;border:1px solid #e2ece4;border-radius:14px;background:#f6faf7;color:#65736a;font-size:.73rem;line-height:1.6}
 @media(max-width:720px){.menu-toggle{width:42px;height:42px}.sidebar-drawer{padding:18px 15px}}
 
+
+/* Professional Bootstrap-first application layout */
+:root{--ink:#17211c;--muted:#68756e;--line:#e3e8e4;--paper:#f4f6f4;--green:#176b4b;--green2:#eaf3ed;--shadow:0 8px 28px rgba(19,39,27,.055)}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--paper);color:var(--ink);font-size:15px;-webkit-font-smoothing:antialiased}
+.navbar{height:68px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(19,39,27,.035)}
+.brand{font-size:1.03rem}.brand-icon{width:36px;height:36px;border-radius:9px;font-size:.78rem}
+.btn-primaryx,.btn-soft,.btn-outlinex{border-radius:8px;padding:10px 14px;font-size:.83rem;box-shadow:none}
+.btn-primaryx{background:var(--green);border:1px solid var(--green)}
+.btn-primaryx:hover{background:#10553b;color:#fff}
+.btn-soft{background:var(--green2);border:1px solid #d7e7dc}
+.btn-outlinex{border:1px solid #d7dfd9}
+.hero{padding:22px 0 6px;background:var(--paper)}
+.hero h1{font-size:clamp(1.35rem,2.5vw,1.85rem);font-weight:750;letter-spacing:-.045em}
+.app-shell{padding:14px 0 48px}
+.app-card{border-radius:12px;box-shadow:var(--shadow);border-color:#dfe5e0}
+.app-head{min-height:62px;padding:13px 18px}
+.workspace{min-height:650px}
+.panel{padding:18px 17px;border-right:1px solid var(--line)}
+.role-switch{gap:4px;padding:4px;border:1px solid #e8ece8;border-radius:8px;background:#f1f4f1}
+.role-btn{min-height:38px;border-radius:6px;font-size:.8rem}
+.role-btn.active{color:var(--green);box-shadow:0 1px 4px #14281b1f}
+.online-row{padding:12px 0;margin-top:12px}
+.online-label{font-size:.83rem}.online-sub{font-size:.71rem}
+.driver-gps-card{padding:12px;margin-top:13px;border-radius:8px;background:#f7faf7}
+.gps-orb{width:34px;height:34px;border-radius:7px;background:var(--green2);box-shadow:none;color:var(--green)}
+.field-label{margin:15px 0 6px;font-size:.66rem;letter-spacing:.05em}
+.field{min-height:42px;border-radius:7px;padding:10px 11px;font-size:.84rem}
+.stats{gap:8px;margin:13px 0}
+.stat{padding:10px 11px;border-radius:7px}
+.stat strong{font-size:1.2rem}.stat span{font-size:.65rem}
+.request{padding:10px;border-radius:7px}
+.request-distance{border-radius:5px}
+.map-panel{min-height:650px;background:#e9eeea}
+.map-area{min-height:650px}
+.map-chip,.map-legend{border-radius:7px;box-shadow:0 2px 8px #14281b14}
+.map-actions button{border-radius:6px}
+.section{padding:48px 0}
+.feature-card{padding:17px;border-radius:8px}
+.feature-icon{width:34px;height:34px;border-radius:7px}
+.footer{background:#fff}
+.menu-toggle{width:40px;height:40px;border:1px solid #dfe6e0;border-radius:8px;background:#f7faf7}
+.menu-toggle[aria-expanded="true"]{left:min(270px,calc(86vw - 54px));top:14px}
+.sidebar-drawer{width:min(320px,86vw);padding:20px 16px;border-radius:0}
+.sidebar-link{border-radius:7px;padding:11px 10px;font:650 .82rem Inter,ui-sans-serif,system-ui,sans-serif}
+.sidebar-link:hover,.sidebar-link:focus,.sidebar-link.active{background:#edf5ef;color:var(--green)}
+.sidebar-brand-icon{width:34px;height:34px;border-radius:8px}
+.sidebar-note{border-radius:8px}
+@media(max-width:991.98px){.workspace{min-height:0}.panel{border-right:0;border-bottom:1px solid var(--line)}.map-panel,.map-area{min-height:470px}}
+@media(max-width:575.98px){.navbar{height:62px}.hero{padding:18px 0 4px}.app-shell{padding:9px 0 30px}.app-head{padding:12px 14px}.panel{padding:14px}.map-panel,.map-area{min-height:390px}.map-top{top:9px;left:9px;right:9px}.map-chip{font-size:.68rem;padding:8px 9px}.map-actions button{font-size:.65rem;padding:7px 8px}.map-legend{left:9px;bottom:9px}.section{padding:36px 0}}
+
 </style>
 </head>
 <body>
 <nav class="navbar sticky-top">
  <div class="container d-flex align-items-center justify-content-between">
-  <button class="menu-toggle me-2" id="menuToggle" type="button" aria-label="Fungua menyu ya kurasa" aria-controls="pageSidebar" aria-expanded="false"><span class="bajaj-icon" aria-hidden="true">🛺</span></button>
-  <a class="brand" href="#"><span class="brand-icon">↗</span><span>BAJAJI<span style="color:var(--green)">CONNECT</span></span></a>
+  <button class="menu-toggle me-2" id="menuToggle" type="button" aria-label="Fungua menyu ya kurasa" aria-controls="pageSidebar" aria-expanded="false"><span class="bajaj-icon" aria-hidden="true">▤</span></button>
+  <a class="brand" href="#"><span class="brand-icon">BC</span><span>BAJAJI<span style="color:var(--green)">CONNECT</span></span></a>
   <div class="d-none d-md-flex align-items-center gap-4"><a class="nav-link" href="#jinsi">Jinsi inavyofanya kazi</a><a class="nav-link" href="#faida">Faida</a><a class="nav-link" href="#app">Jaribu mfumo</a></div>
-  <a href="#app" class="btn-primaryx btn-sm">Fungua mfumo</a>
+  <a href="#app" class="btn-primaryx btn-sm d-none d-sm-inline-flex">Fungua mfumo</a>
  </div>
 </nav>
 <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
 <aside class="sidebar-drawer" id="pageSidebar" aria-label="Menyu kuu" aria-hidden="true">
  <div class="sidebar-top">
-  <div class="sidebar-brand"><span class="sidebar-brand-icon">🛺</span><span>BAJAJI<span style="color:var(--green)">CONNECT</span></span></div>
+  <div class="sidebar-brand"><span class="sidebar-brand-icon">BC</span><span>BAJAJI<span style="color:var(--green)">CONNECT</span></span></div>
   <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Funga menyu">×</button>
  </div>
  <div class="sidebar-label">Kurasa kuu</div>
  <button class="sidebar-link active" type="button" data-page="home"><span class="side-icon">⌂</span> Mwanzo</button>
- <button class="sidebar-link" type="button" data-page="dashboard"><span class="side-icon">🗺️</span> Ramani na dashboard</button>
+ <button class="sidebar-link" type="button" data-page="dashboard"><span class="side-icon">⌖</span> Ramani na dashboard</button>
  <div class="sidebar-label">Huduma</div>
- <button class="sidebar-link" type="button" data-page="passenger"><span class="side-icon">👤</span> Omba bajaji · Abiria</button>
- <button class="sidebar-link" type="button" data-page="driver"><span class="side-icon">🛺</span> Dashboard ya dereva</button>
+ <button class="sidebar-link" type="button" data-page="passenger"><span class="side-icon">○</span> Omba bajaji · Abiria</button>
+ <button class="sidebar-link" type="button" data-page="driver"><span class="side-icon">▣</span> Dashboard ya dereva</button>
  <div class="sidebar-label">Taarifa</div>
  <button class="sidebar-link" type="button" data-page="benefits"><span class="side-icon">✦</span> Faida za mfumo</button>
  <button class="sidebar-link" type="button" data-page="how"><span class="side-icon">ⓘ</span> Jinsi inavyofanya kazi</button>
@@ -118,7 +168,7 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
 <header class="hero" style="padding:18px 0 8px">
  <div class="container">
   <div class="eyebrow"><span class="live-dot"></span> DODOMA · LIVE</div>
-  <h1 style="font-size:clamp(1.5rem,3vw,2.3rem);margin:8px 0">Safari za bajaji <span>moja kwa moja.</span></h1>
+  <h1>Safari za bajaji <span>kwa uhakika.</span></h1>
   
   
  </div>
@@ -131,11 +181,11 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
     <div><div class="app-title">BAJAJICONNECT</div><div class="app-sub">Chagua Dereva au Abiria.</div></div>
     <span class="demo-badge">RAMANI YA DODOMA</span>
    </div>
-   <div class="workspace">
-    <aside class="panel">
+   <div class="workspace row g-0">
+    <aside class="panel col-lg-4 col-xl-3">
      <div class="role-switch" role="tablist" aria-label="Aina ya mtumiaji">
-      <button class="role-btn active" id="driverTab" type="button">🛺 Dereva</button>
-      <button class="role-btn" id="passengerTab" type="button">👤 Abiria</button>
+      <button class="role-btn active" id="driverTab" type="button">Dereva</button>
+      <button class="role-btn" id="passengerTab" type="button">Abiria</button>
      </div>
      <div id="driverPanel">
       <div class="online-row"><div><div class="online-label">Niko tayari kupokea safari</div><div class="online-sub" id="onlineText">Uko Offline</div></div><input class="switch" id="onlineSwitch" type="checkbox" aria-label="Washa au zima hali ya online"></div>
@@ -144,7 +194,7 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
        <div><div class="online-label">GPS ya dereva</div><div class="online-sub">Washa GPS ili upokee safari.</div></div>
       </div>
       <button class="btn-soft w-100 mt-3" id="locateDriver">⌖ Washa location yangu</button>
-      <button class="btn-outlinex w-100 mt-2" id="enableDriverNotifications">🔔 Washa notifications za safari</button>
+      <button class="btn-outlinex w-100 mt-2" id="enableDriverNotifications">Washa notifications za safari</button>
       <div class="helper" id="notificationStatus">Ruhusu notifications ili upate taarifa za maombi mapya wakati BajajiConnect iko wazi.</div>
       
       <div class="stats"><div class="stat"><strong id="matchingCount">0</strong><span>Maombi yaliyopokelewa</span></div><div class="stat"><strong id="nearbyCount">0</strong><span>Madereva/abiria wanaoonekana</span></div></div>
@@ -199,8 +249,8 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
      </div>
      
     </aside>
-    <div class="map-panel">
-     <div class="map-top"><div class="map-chip">📍 Ramani ya Dodoma<small id="mapStatus">Satellite imagery · GPS itatumika kwa ruhusa</small></div><div class="map-actions"><button id="mapLocate">⌖ Location</button><button id="zoomReset">↺ Reset</button></div></div>
+    <div class="map-panel col-lg-8 col-xl-9">
+     <div class="map-top"><div class="map-chip">Ramani ya Dodoma<small id="mapStatus">Ramani ya barabara · Dodoma, Tanzania</small></div><div class="map-actions"><button id="mapLocate">⌖ Location</button><button id="zoomReset">↺ Reset</button></div></div>
      <div id="map" class="map-area" aria-label="Ramani ya Dodoma"></div>
      <div class="map-legend"><div class="legend-item"><span class="legend-dot blue"></span> GPS ya simu hii</div><div class="helper">Hakuna alama za watumiaji wengine mpaka data halisi ipatikane.</div></div>
     </div>
@@ -227,9 +277,9 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
  const $=id=>document.getElementById(id);
  const toast=(msg)=>{const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',3200)};
  const center=[-6.1630,35.7516];
- const map=L.map('map',{zoomControl:true}).setView(center,13);
- L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics'}).addTo(map);
- const roadLabels=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:19,opacity:.78,attribution:'Labels © CARTO'}).addTo(map);
+ const map=L.map('map',{zoomControl:true,preferCanvas:true}).setView(center,13);
+ L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors © CARTO'}).addTo(map);
+ 
  let userMarker=null,userCircle=null,driverWatch=null,destinationMarker=null,pickupMarker=null;
  let pickupCoords=null,destinationCoords=null,currentRole='driver',searchTimer=null;
  const deviceToken=(()=>{let t=localStorage.getItem('bc_device_token');if(!t){const a=new Uint8Array(32);crypto.getRandomValues(a);t=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('bc_device_token',t);}return t;})();
@@ -239,7 +289,7 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
  let feedBusy=false;
  let knownRequestIds=new Set();
  let feedInitialized=false;
- function updateNotificationStatus(){const el=$('notificationStatus');const btn=$('enableDriverNotifications');if(!el||!btn)return;if(!('Notification' in window)){el.textContent='Browser hii haitumii notifications.';btn.disabled=true;return;}if(Notification.permission==='granted'){el.textContent='✓ Notifications zimeruhusiwa kwenye browser hii.';btn.textContent='✓ Notifications zimewashwa';}else if(Notification.permission==='denied'){el.textContent='Notifications zimezuiwa. Ruhusu kupitia Site settings za browser.';btn.textContent='Notifications zimezuiwa';}else{el.textContent='Bonyeza hapa na uruhusu notifications kwenye simu.';btn.textContent='🔔 Ruhusu notifications';}}
+ function updateNotificationStatus(){const el=$('notificationStatus');const btn=$('enableDriverNotifications');if(!el||!btn)return;if(!('Notification' in window)){el.textContent='Browser hii haitumii notifications.';btn.disabled=true;return;}if(Notification.permission==='granted'){el.textContent='✓ Notifications zimeruhusiwa kwenye browser hii.';btn.textContent='✓ Notifications zimewashwa';}else if(Notification.permission==='denied'){el.textContent='Notifications zimezuiwa. Ruhusu kupitia Site settings za browser.';btn.textContent='Notifications zimezuiwa';}else{el.textContent='Bonyeza hapa na uruhusu notifications kwenye simu.';btn.textContent='Ruhusu notifications';}}
 
  const VAPID_PUBLIC_KEY='BBuwvfqponDIKUzE9hagwCxjzbvWIepQ-kHLm3fewhN58b8-rkhQn8_exjeo7QnIjbTJ_BwvQWQjo0kP8zyhKNY';
  function urlBase64ToUint8Array(base64String){const padding='='.repeat((4-base64String.length%4)%4);const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(base64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));}

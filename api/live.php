@@ -87,14 +87,16 @@ try {
  }
  if($action==='location') {
    if($role!=='driver') out(['ok'=>false,'error'=>'Dereva pekee anaweza kutuma GPS.'],403);
-   if(!coords($input['lat']??null,-90,90)||!coords($input['lng']??null,-180,180)) out(['ok'=>false,'error'=>'GPS si sahihi.'],422);
+   if(!coords($input['lat']??null,-90,90)||!coords($input['lng']??null,-180,180)) out(['ok'=>false,'error'=>'GPS coordinates si sahihi.'],422);
+   $accuracy=$input['accuracy']??null;
+   if(!coords($accuracy,0.1,50)) out(['ok'=>false,'error'=>'GPS haijathibitisha eneo. Usahihi lazima uwe mita 50 au chini.'],422);
    $online=!empty($input['online'])?1:0;
-   $db->prepare('UPDATE driver_profiles SET is_online=? WHERE user_id=?')->execute([$online,$uid]);
    if($online) {
      $st=$db->prepare('INSERT INTO driver_locations(driver_id,latitude,longitude,heading,accuracy_m,recorded_at) VALUES(?,?,?,?,?,UTC_TIMESTAMP())');
-     $st->execute([$uid,$input['lat'],$input['lng'],isset($input['heading'])?(int)$input['heading']:null,isset($input['accuracy'])?(float)$input['accuracy']:null]);
+     $st->execute([$uid,$input['lat'],$input['lng'],isset($input['heading'])?(int)$input['heading']:null,(float)$accuracy]);
    }
-   out(['ok'=>true,'online'=>(bool)$online]);
+   $db->prepare('UPDATE driver_profiles SET is_online=? WHERE user_id=?')->execute([$online,$uid]);
+   out(['ok'=>true,'online'=>(bool)$online,'accuracy_m'=>(float)$accuracy]);
  }
  if($action==='offline') {
    if($role!=='driver') out(['ok'=>false,'error'=>'Dereva pekee.'],403);
@@ -145,7 +147,7 @@ try {
    $db->commit(); out(['ok'=>true,'status'=>'deleted']);
  }
  if($action==='feed') {
-   $drivers=$db->query("SELECT u.id,dl.latitude,dl.longitude,dl.recorded_at FROM driver_profiles dp JOIN users u ON u.id=dp.user_id JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=u.id) WHERE dp.is_online=1 AND dl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE)")->fetchAll();
+   $drivers=$db->query("SELECT u.id,dl.latitude,dl.longitude,dl.recorded_at FROM driver_profiles dp JOIN users u ON u.id=dp.user_id JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=u.id) WHERE dp.is_online=1 AND dl.accuracy_m IS NOT NULL AND dl.accuracy_m <= 50 AND dl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE)")->fetchAll();
    $requests=$role==='driver'
      ? $db->query("SELECT r.id,r.pickup_label,r.pickup_lat,r.pickup_lng,r.destination_label,r.destination_lat,r.destination_lng,r.passenger_count,r.status,r.created_at FROM ride_requests r WHERE r.status='pending' AND (r.expires_at IS NULL OR r.expires_at>UTC_TIMESTAMP()) ORDER BY r.created_at DESC LIMIT 100")->fetchAll()
      : [];

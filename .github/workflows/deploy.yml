@@ -12,11 +12,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup PHP and install Web Push library
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: curl, openssl, mbstring
+      - name: Install PHP dependencies
+        run: composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+
       - name: Prepare server-only OpenAI configuration
         shell: bash
         run: |
           mkdir -p api
           KEY_B64="$(printf '%s' "${{ secrets.OPENAI_API_KEY }}" | base64 -w 0)"
+          VAPID_PUBLIC_B64="$(printf '%s' "${{ secrets.BAJAJICONNECT_VAPID_PUBLIC_KEY }}" | base64 -w 0)"
+          VAPID_PRIVATE_B64="$(printf '%s' "${{ secrets.BAJAJICONNECT_VAPID_PRIVATE_KEY }}" | base64 -w 0)"
           printf "<?php\n\$OPENAI_API_KEY = base64_decode('%s');\n" "$KEY_B64" > api/openai-config.php
 
       - name: Deploy to InfinityFree
@@ -34,5 +44,6 @@ jobs:
             **/.git*/**
             **/.github/**
             **/api/db-config.php
+            **/api/push-config.php
             **/api/.db-setup-complete
             README.md

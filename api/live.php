@@ -58,6 +58,11 @@ try {
    if($role!=='passenger') out(['ok'=>false,'error'=>'Chagua Abiria kutuma ombi.'],403);
    $pickup=trim((string)($input['pickup_label']??'')); $dest=trim((string)($input['destination_label']??''));
    if($pickup===''||$dest===''||!coords($input['pickup_lat']??null,-90,90)||!coords($input['pickup_lng']??null,-180,180)||!coords($input['destination_lat']??null,-90,90)||!coords($input['destination_lng']??null,-180,180)) out(['ok'=>false,'error'=>'Weka pickup na destination sahihi.'],422);
+   // One active request per passenger/device at a time. After boarding confirmation
+   // the previous row is deleted, so the same device can create a fresh request.
+   $active=$db->prepare("SELECT id FROM ride_requests WHERE passenger_id=? AND status IN ('pending','accepted') AND (expires_at IS NULL OR expires_at>UTC_TIMESTAMP()) ORDER BY id DESC LIMIT 1");
+   $active->execute([$uid]); $existing=$active->fetch();
+   if($existing) out(['ok'=>true,'request_id'=>(int)$existing['id'],'existing'=>true]);
    $count=max(1,min(4,(int)($input['passenger_count']??1)));
    $st=$db->prepare("INSERT INTO ride_requests(passenger_id,pickup_label,pickup_lat,pickup_lng,destination_label,destination_lat,destination_lng,passenger_count,status,expires_at) VALUES(?,?,?,?,?,?,?,?, 'pending', DATE_ADD(UTC_TIMESTAMP(),INTERVAL 30 MINUTE))");
    $st->execute([$uid,mb_substr($pickup,0,180),$input['pickup_lat'],$input['pickup_lng'],mb_substr($dest,0,180),$input['destination_lat'],$input['destination_lng'],$count]);

@@ -97,6 +97,7 @@ body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),rad
      </div>
      <div id="passengerPanel" hidden>
       <div class="online-row"><div><div class="online-label">Tafuta bajaji iliyo karibu</div><div class="online-sub">Dodoma, Tanzania</div></div><span style="font-size:1.25rem">🛺</span></div>
+      <div class="helper mt-2">Utambulisho wa browser hii: <b id="deviceIdentity" style="color:#63f2c8"></b>. Utabaki hata simu ikizimwa, mradi data za browser hazijafutwa.</div>
       <label class="field-label" for="pickup">ULIPO SASA · PICKUP</label>
       <input class="field" id="pickup" placeholder="Bonyeza Tambua location yangu" readonly>
       <button class="btn-soft w-100 mt-2" id="locatePassenger">⌖ Tambua nilipo kwa GPS</button>
@@ -149,6 +150,7 @@ body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),rad
  let userMarker=null,userCircle=null,driverWatch=null,destinationMarker=null;
  let pickupCoords=null,destinationCoords=null,currentRole='driver',searchTimer=null;
  const deviceToken=(()=>{let t=localStorage.getItem('bc_device_token');if(!t){const a=new Uint8Array(32);crypto.getRandomValues(a);t=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('bc_device_token',t);}return t;})();
+ if($('deviceIdentity'))$('deviceIdentity').textContent='BC-'+deviceToken.slice(0,8).toUpperCase();
  const api=async(data)=>{const r=await fetch('api/live.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,device_token:deviceToken})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'Ombi halijafanikiwa');return j;};
  const driverLayer=L.layerGroup().addTo(map),requestLayer=L.layerGroup().addTo(map);
  let feedBusy=false;

@@ -231,7 +231,7 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics'}).addTo(map);
  const roadLabels=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:19,opacity:.78,attribution:'Labels © CARTO'}).addTo(map);
  let userMarker=null,userCircle=null,driverWatch=null,destinationMarker=null,pickupMarker=null;
- let pickupCoords=null,destinationCoords=null,currentRole='driver',searchTimer=null,lastDisplayedAccuracy=Infinity;
+ let pickupCoords=null,destinationCoords=null,currentRole='driver',searchTimer=null;
  const deviceToken=(()=>{let t=localStorage.getItem('bc_device_token');if(!t){const a=new Uint8Array(32);crypto.getRandomValues(a);t=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('bc_device_token',t);}return t;})();
  if($('deviceIdentity'))$('deviceIdentity').textContent='BC-'+deviceToken.slice(0,8).toUpperCase();
  const api=async(data)=>{const r=await fetch('api/live.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,device_token:deviceToken})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'Ombi halijafanikiwa');return j;};
@@ -265,12 +265,11 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
      $('mapStatus').textContent='GPS imerudisha coordinates zisizo sahihi';toast('GPS imerudisha taarifa zisizo sahihi. Jaribu tena.');return false;
     }
     if(age>60000){$('mapStatus').textContent='Taarifa za GPS zimepitwa na wakati. Tafuta upya.';return false;}
-    if(userMarker&&accuracy>lastDisplayedAccuracy+75){$('mapStatus').textContent='GPS imeleta eneo lisilo sahihi zaidi; tunahifadhi kipimo bora cha awali.';return false;}
+    if(userMarker&&accuracy>250){$('mapStatus').textContent='GPS si sahihi vya kutosha; tunasubiri kipimo bora kabla ya kuhamisha alama.';return false;}
     const p=[lat,lng],color=accuracy<=35?'#198754':'#d97706';
     if(userMarker)map.removeLayer(userMarker);if(userCircle)map.removeLayer(userCircle);
     userMarker=L.marker(p,{icon:blue}).addTo(map).bindPopup((role==='driver'?'GPS ya dereva':'Sehemu ya kupandia')+' · Usahihi unaokadiriwa ±'+accuracy+'m');
     userCircle=L.circle(p,{radius:Math.max(8,Math.min(accuracy,2000)),color,weight:2,fillColor:color,fillOpacity:.10}).addTo(map);
-    lastDisplayedAccuracy=accuracy;
     map.setView(p,Math.max(map.getZoom(),17));
     $('mapStatus').textContent=accuracy>100?'GPS imepatikana, lakini bado si sahihi · ±'+accuracy+'m':'GPS imepatikana · Usahihi ±'+accuracy+'m';
     if(role==='passenger')setPickup(lat,lng,'GPS yangu · usahihi ±'+accuracy+'m');
@@ -320,8 +319,6 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
       enableHighAccuracy:false,timeout:20000,maximumAge:0
      });
     },{enableHighAccuracy:true,timeout:30000,maximumAge:0});
-   },{enableHighAccuracy:true,timeout:25000,maximumAge:30000});
-  }
   function locate(role){
    if(!navigator.geolocation){toast('Browser hii haitoi huduma ya GPS. Fungua BajajiConnect kwa Chrome kupitia HTTPS.');return;}
    $('mapStatus').textContent='Inatafuta location ya simu... subiri kidogo.';

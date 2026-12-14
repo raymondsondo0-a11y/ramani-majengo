@@ -13,6 +13,13 @@ function coords(mixed $v, float $min, float $max): bool { return is_numeric($v) 
 
 try {
  $db=bajaji_db();
+ // Remove expired requests (and their linked bookings via ON DELETE CASCADE).
+ $db->exec("DELETE FROM ride_requests WHERE expires_at IS NOT NULL AND expires_at <= UTC_TIMESTAMP()");
+ // Keep GPS history bounded; only recent positions are useful for live matching.
+ if (random_int(1,40) === 1) {
+   $db->exec("DELETE FROM driver_locations WHERE recorded_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 24 HOUR)");
+   $db->exec("DELETE FROM notifications WHERE created_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY)");
+ }
  $input=body();
  $token=(string)($input['device_token'] ?? $_GET['device_token'] ?? '');
  if (!preg_match('/^[a-f0-9]{64}$/',$token)) out(['ok'=>false,'error'=>'Kifaa hakijatambuliwa. Refresh ukurasa.'],400);
@@ -75,18 +82,20 @@ try {
    $check=$db->prepare("SELECT id,status FROM ride_requests WHERE id=? AND passenger_id=? FOR UPDATE");
    $check->execute([$rid,$uid]); $rr=$check->fetch();
    if(!$rr || !in_array($rr['status'],['pending','accepted'],true)) { $db->rollBack(); out(['ok'=>false,'error'=>'Ombi halipo au tayari limekamilika.'],409); }
-   // A ride request can be completed directly by the passenger; driver approval is not required.
-   $booking=$db->prepare("UPDATE bookings SET status='completed',completed_at=UTC_TIMESTAMP() WHERE ride_request_id=? AND passenger_id=? AND status IN ('accepted','driver_arriving','in_progress')");
-   $booking->execute([$rid,$uid]);
-   $db->prepare("UPDATE ride_requests SET status='completed' WHERE id=? AND passenger_id=?")->execute([$rid,$uid]);
-   $db->commit(); out(['ok'=>true,'status'=>'completed']);
+   // Passenger confirms boarding: delete the ride request immediately.
+   // bookings.ride_request_id has ON DELETE CASCADE, so its booking row is
+   // removed in the same transaction. The device-linked users row is retained.
+   $delete=$db->prepare('DELETE FROM ride_requests WHERE id=? AND passenger_id=?');
+   $delete->execute([$rid,$uid]);
+   if($delete->rowCount()!==1) { $db->rollBack(); out(['ok'=>false,'error'=>'Ombi halipo tena.'],404); }
+   $db->commit(); out(['ok'=>true,'status'=>'deleted']);
  }
  if($action==='feed') {
    $drivers=$db->query("SELECT u.id,dl.latitude,dl.longitude,dl.recorded_at FROM driver_profiles dp JOIN users u ON u.id=dp.user_id JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=u.id) WHERE dp.is_online=1 AND dl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE)")->fetchAll();
    $requests=$role==='driver'
      ? $db->query("SELECT r.id,r.pickup_label,r.pickup_lat,r.pickup_lng,r.destination_label,r.destination_lat,r.destination_lng,r.passenger_count,r.status,r.created_at FROM ride_requests r WHERE r.status='pending' AND (r.expires_at IS NULL OR r.expires_at>UTC_TIMESTAMP()) ORDER BY r.created_at DESC LIMIT 100")->fetchAll()
      : [];
-   $mine=$db->prepare("SELECT r.id,r.status,r.pickup_label,r.destination_label,b.driver_id,b.status AS booking_status FROM ride_requests r LEFT JOIN bookings b ON b.ride_request_id=r.id WHERE r.passenger_id=? ORDER BY r.id DESC LIMIT 1");$mine->execute([$uid]);
+   $mine=$db->prepare("SELECT r.id,r.status,r.pickup_label,r.pickup_lat,r.pickup_lng,r.destination_label,r.destination_lat,r.destination_lng,r.passenger_count,b.driver_id,b.status AS booking_status FROM ride_requests r LEFT JOIN bookings b ON b.ride_request_id=r.id WHERE r.passenger_id=? ORDER BY r.id DESC LIMIT 1");$mine->execute([$uid]);
    out(['ok'=>true,'drivers'=>$drivers,'requests'=>$requests,'mine'=>$mine->fetch()?:null,'server_time'=>gmdate('c')]);
  }
  out(['ok'=>false,'error'=>'Action haijulikani.'],404);

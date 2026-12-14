@@ -48,6 +48,15 @@ try {
    $db->exec("DELETE FROM notifications WHERE created_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY)");
  }
 
+ $db->exec("CREATE TABLE IF NOT EXISTS user_presence (
+   user_id BIGINT UNSIGNED NOT NULL,
+   role ENUM('driver','passenger') NOT NULL,
+   last_seen DATETIME NOT NULL,
+   PRIMARY KEY(user_id),
+   KEY idx_presence_role_seen(role,last_seen),
+   CONSTRAINT fk_presence_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+ $db->exec("DELETE FROM user_presence WHERE last_seen < DATE_SUB(UTC_TIMESTAMP(),INTERVAL 1 DAY)");
  $db->exec("CREATE TABLE IF NOT EXISTS driver_push_subscriptions (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, user_id BIGINT UNSIGNED NOT NULL, endpoint TEXT NOT NULL, endpoint_hash CHAR(64) NOT NULL, public_key VARCHAR(255) NOT NULL, auth_token VARCHAR(255) NOT NULL, created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, PRIMARY KEY(id), UNIQUE KEY uq_push_endpoint_hash(endpoint_hash), KEY idx_push_user(user_id), CONSTRAINT fk_push_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
  $input=body();
  $token=(string)($input['device_token'] ?? $_GET['device_token'] ?? '');
@@ -147,12 +156,22 @@ try {
    $db->commit(); out(['ok'=>true,'status'=>'deleted']);
  }
  if($action==='feed') {
+   // Presence is refreshed by the existing 4-second dashboard poll.
+   $presence=$db->prepare("INSERT INTO user_presence(user_id,role,last_seen) VALUES(?,?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE role=VALUES(role),last_seen=UTC_TIMESTAMP()");
+   $presence->execute([$uid,$role]);
+   $liveCounts=$db->query("SELECT
+     SUM(CASE WHEN p.role='driver' AND dp.is_online=1 AND dl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m IS NOT NULL AND dl.accuracy_m <= 50 THEN 1 ELSE 0 END) AS drivers,
+     SUM(CASE WHEN p.role='passenger' THEN 1 ELSE 0 END) AS passengers
+     FROM user_presence p
+     LEFT JOIN driver_profiles dp ON dp.user_id=p.user_id
+     LEFT JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=p.user_id)
+     WHERE p.last_seen >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 90 SECOND)")->fetch() ?: ['drivers'=>0,'passengers'=>0];
    $drivers=$db->query("SELECT u.id,dl.latitude,dl.longitude,dl.recorded_at FROM driver_profiles dp JOIN users u ON u.id=dp.user_id JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=u.id) WHERE dp.is_online=1 AND dl.accuracy_m IS NOT NULL AND dl.accuracy_m <= 50 AND dl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE)")->fetchAll();
    $requests=$role==='driver'
      ? $db->query("SELECT r.id,r.pickup_label,r.pickup_lat,r.pickup_lng,r.destination_label,r.destination_lat,r.destination_lng,r.passenger_count,r.status,r.created_at FROM ride_requests r WHERE r.status='pending' AND (r.expires_at IS NULL OR r.expires_at>UTC_TIMESTAMP()) ORDER BY r.created_at DESC LIMIT 100")->fetchAll()
      : [];
    $mine=$db->prepare("SELECT r.id,r.status,r.pickup_label,r.pickup_lat,r.pickup_lng,r.destination_label,r.destination_lat,r.destination_lng,r.passenger_count,b.driver_id,b.status AS booking_status FROM ride_requests r LEFT JOIN bookings b ON b.ride_request_id=r.id WHERE r.passenger_id=? ORDER BY r.id DESC LIMIT 1");$mine->execute([$uid]);
-   out(['ok'=>true,'drivers'=>$drivers,'requests'=>$requests,'mine'=>$mine->fetch()?:null,'server_time'=>gmdate('c')]);
+   out(['ok'=>true,'drivers'=>$drivers,'requests'=>$requests,'mine'=>$mine->fetch()?:null,'live_counts'=>['drivers'=>(int)($liveCounts['drivers']??0),'passengers'=>(int)($liveCounts['passengers']??0)],'server_time'=>gmdate('c')]);
  }
  out(['ok'=>false,'error'=>'Action haijulikani.'],404);
 } catch(Throwable $e) {

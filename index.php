@@ -265,7 +265,7 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
      $('mapStatus').textContent='GPS imerudisha coordinates zisizo sahihi';toast('GPS imerudisha taarifa zisizo sahihi. Jaribu tena.');return false;
     }
     if(age>60000){$('mapStatus').textContent='Taarifa za GPS zimepitwa na wakati. Tafuta upya.';return false;}
-    if(userMarker&&accuracy>250){$('mapStatus').textContent='GPS si sahihi vya kutosha; tunasubiri kipimo bora kabla ya kuhamisha alama.';return false;}
+    if(accuracy>50){$('mapStatus').textContent='GPS bado si sahihi vya kutosha (±'+accuracy+'m). Alama haijawekwa ili kuepuka kuonyesha eneo lisilo sahihi. Subiri GPS iboreke au chagua sehemu kwenye ramani.';toast('Location haijakubaliwa: usahihi ni ±'+accuracy+'m. Tunahitaji mita 50 au chini.');return false;}
     const p=[lat,lng],color=accuracy<=35?'#198754':'#d97706';
     if(userMarker)map.removeLayer(userMarker);if(userCircle)map.removeLayer(userCircle);
     userMarker=L.marker(p,{icon:blue}).addTo(map).bindPopup((role==='driver'?'GPS ya dereva':'Sehemu ya kupandia')+' · Usahihi unaokadiriwa ±'+accuracy+'m');
@@ -274,10 +274,9 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
     $('mapStatus').textContent=accuracy>100?'GPS imepatikana, lakini bado si sahihi · ±'+accuracy+'m':'GPS imepatikana · Usahihi ±'+accuracy+'m';
     if(role==='passenger')setPickup(lat,lng,'GPS yangu · usahihi ±'+accuracy+'m');
     if(role==='driver'&&$('onlineSwitch').checked){
-     if(accuracy<=100)api({action:'location',role:'driver',online:true,lat,lng,accuracy:pos.coords.accuracy,heading:pos.coords.heading}).catch(e=>toast(e.message));
-     else $('mapStatus').textContent='Eneo linaonekana, lakini halitatumwa kwa madereva wengine mpaka GPS iwe sahihi zaidi (±100m au chini).';
+     if(accuracy<=50)api({action:'location',role:'driver',online:true,lat,lng,accuracy:pos.coords.accuracy,heading:pos.coords.heading}).catch(e=>toast(e.message));
     }
-    if(accuracy>100)toast('GPS bado haijawa sahihi (±'+accuracy+'m). Subiri kipimo bora au nenda sehemu ya wazi.');
+    
     return true;
    }
    function gpsError(err){

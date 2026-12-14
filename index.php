@@ -237,12 +237,42 @@ body{background:radial-gradient(ellipse at 15% 0%,#14253b 0,transparent 38%),rad
  updateNotificationStatus();
  if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').then(async reg=>{const sub=await reg.pushManager.getSubscription();if(sub&&Notification.permission==='granted'){$('notificationStatus').textContent='✓ Simu hii imesajiliwa kupokea Web Push hata browser ikiwa imefungwa.';$('enableDriverNotifications').textContent='✓ Web Push imeunganishwa';}}).catch(()=>{});}
  const blue=L.divIcon({className:'',html:'<div style="width:18px;height:18px;border:4px solid #fff;border-radius:50%;background:#35e0b1;box-shadow:0 0 0 8px #35e0b133,0 0 20px #35e0b1"></div>',iconSize:[18,18],iconAnchor:[9,9]});
- function paintLocation(pos,role){const p=[pos.coords.latitude,pos.coords.longitude],accuracy=Math.round(pos.coords.accuracy||9999);if(accuracy>100){$('mapStatus').textContent='GPS bado si sahihi · ±'+accuracy+'m';toast('GPS bado haijapata usahihi wa kutosha. Nenda sehemu ya wazi na ujaribu tena.');return false;}if(userMarker)map.removeLayer(userMarker);if(userCircle)map.removeLayer(userCircle);userMarker=L.marker(p,{icon:blue}).addTo(map).bindPopup((role==='driver'?'GPS ya dereva':'Sehemu ya kupandia')+' · Usahihi ±'+accuracy+'m');userCircle=L.circle(p,{radius:Math.max(8,accuracy),color:accuracy<=25?'#35e0b1':'#ffb454',weight:2,fillColor:accuracy<=25?'#35e0b1':'#ffb454',fillOpacity:.10}).addTo(map);map.setView(p,Math.max(map.getZoom(),18));$('mapStatus').textContent='GPS imepatikana · Usahihi ±'+accuracy+'m';if(role==='passenger'){setPickup(p[0],p[1], 'GPS yangu halisi · ±'+accuracy+'m');}if(role==='driver'&&$('onlineSwitch').checked){api({action:'location',role:'driver',online:true,lat:p[0],lng:p[1],accuracy:pos.coords.accuracy,heading:pos.coords.heading}).catch(e=>toast(e.message));}return true;}
- function locate(role){if(!navigator.geolocation){toast('Browser yako haitumii GPS.');return} $('mapStatus').textContent='Inatafuta GPS sahihi...';navigator.geolocation.getCurrentPosition(pos=>{if(paintLocation(pos,role))toast('GPS imepatikana · ±'+Math.round(pos.coords.accuracy)+'m');},err=>{ $('mapStatus').textContent='GPS haikupatikana';toast(err.code===1?'Ruhusu location kwenye browser.':'Imeshindikana kupata location. Jaribu tena.');},{enableHighAccuracy:true,timeout:30000,maximumAge:0});}
- function stopDriverGPS(){if(driverWatch!==null){navigator.geolocation.clearWatch(driverWatch);driverWatch=null;}}
- function startDriverGPS(){if(!navigator.geolocation){toast('GPS haipatikani kwenye simu hii.');$('onlineSwitch').checked=false;return}$('onlineText').textContent='Inatafuta GPS sahihi...';navigator.geolocation.getCurrentPosition(pos=>{if(!paintLocation(pos,'driver')){$('onlineSwitch').checked=false;$('onlineText').textContent='GPS si sahihi';return}driverWatch=navigator.geolocation.watchPosition(p=>paintLocation(p,'driver'),()=>{$('onlineText').textContent='GPS imekatika';},{enableHighAccuracy:true,maximumAge:0,timeout:30000});$('onlineText').textContent='GPS inafuatiliwa · Online';toast('GPS imewashwa · ±'+Math.round(pos.coords.accuracy)+'m');},()=>{$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';toast('Ruhusu location ili uweze kuwasha Online.');},{enableHighAccuracy:true,timeout:30000,maximumAge:0});}
- $('locateDriver').addEventListener('click',()=>locate('driver'));$('locatePassenger').addEventListener('click',()=>locate('passenger'));$('mapLocate').addEventListener('click',()=>locate(currentRole));$('zoomReset').addEventListener('click',()=>map.setView(center,13));
- $('onlineSwitch').addEventListener('change',e=>{if(e.target.checked){startDriverGPS();}else{stopDriverGPS();api({action:'offline',role:'driver'}).catch(()=>{});$('onlineText').textContent='Uko Offline';$('mapStatus').textContent='Dereva yuko Offline';toast('Umezima Online.');}});
+  function paintLocation(pos,role){
+   const lat=Number(pos.coords.latitude),lng=Number(pos.coords.longitude),accuracy=Math.round(Number(pos.coords.accuracy)||9999);
+   if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180){$('mapStatus').textContent='GPS imerudisha coordinates zisizo sahihi';toast('GPS imerudisha taarifa zisizo sahihi. Jaribu tena.');return false;}
+   const p=[lat,lng],color=accuracy<=35?'#35e0b1':'#ffb454';
+   if(userMarker)map.removeLayer(userMarker);if(userCircle)map.removeLayer(userCircle);
+   userMarker=L.marker(p,{icon:blue}).addTo(map).bindPopup((role==='driver'?'GPS ya dereva':'Sehemu ya kupandia')+' · Usahihi unaokadiriwa ±'+accuracy+'m');
+   userCircle=L.circle(p,{radius:Math.max(8,Math.min(accuracy,2000)),color,weight:2,fillColor:color,fillOpacity:.10}).addTo(map);
+   map.setView(p,Math.max(map.getZoom(),17));
+   $('mapStatus').textContent=accuracy>100?'GPS imepatikana, lakini usahihi ni wa chini · ±'+accuracy+'m':'GPS imepatikana · Usahihi ±'+accuracy+'m';
+   if(role==='passenger')setPickup(lat,lng,'GPS yangu · usahihi ±'+accuracy+'m');
+   if(role==='driver'&&$('onlineSwitch').checked)api({action:'location',role:'driver',online:true,lat,lng,accuracy:pos.coords.accuracy,heading:pos.coords.heading}).catch(e=>toast(e.message));
+   if(accuracy>100)toast('GPS imepata eneo, lakini usahihi ni ±'+accuracy+'m. Nenda sehemu ya wazi ili iboreke.');
+   return true;
+  }
+  function gpsError(err){
+   $('mapStatus').textContent='GPS haikupatikana';
+   if(err.code===1)toast('Ruhusa ya location imekataliwa. Washa Location permission kwa Chrome na ruhusu site hii.');
+   else if(err.code===2)toast('Simu haijaweza kupata location. Washa Location/GPS ya simu na ujaribu nje au karibu na dirisha.');
+   else if(err.code===3)toast('GPS imechukua muda mrefu. Hakikisha Location imewashwa, kisha bonyeza tena.');
+   else toast('Imeshindikana kupata GPS. Hakikisha unatumia HTTPS na Location imewashwa.');
+  }
+  function locate(role){
+   if(!navigator.geolocation){toast('Browser hii haitoi huduma ya GPS. Fungua tovuti kwa Chrome kupitia HTTPS.');return;}
+   $('mapStatus').textContent='Inatafuta GPS ya simu...';
+   navigator.geolocation.getCurrentPosition(pos=>{if(paintLocation(pos,role))toast('GPS imepatikana · ±'+Math.round(pos.coords.accuracy||0)+'m');},gpsError,{enableHighAccuracy:true,timeout:60000,maximumAge:10000});
+  }
+  function stopDriverGPS(){if(driverWatch!==null){navigator.geolocation.clearWatch(driverWatch);driverWatch=null;}}
+  function startDriverGPS(){
+   if(!navigator.geolocation){toast('GPS haipatikani kwenye browser hii.');$('onlineSwitch').checked=false;return;}
+   $('onlineText').textContent='Inatafuta GPS...';
+   navigator.geolocation.getCurrentPosition(pos=>{
+    if(!paintLocation(pos,'driver')){$('onlineSwitch').checked=false;$('onlineText').textContent='GPS haijapatikana';return;}
+    driverWatch=navigator.geolocation.watchPosition(p=>paintLocation(p,'driver'),gpsError,{enableHighAccuracy:true,maximumAge:5000,timeout:60000});
+    $('onlineText').textContent='GPS inafuatiliwa · Online';toast('GPS imewashwa · ±'+Math.round(pos.coords.accuracy||0)+'m');
+   },err=>{$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';gpsError(err);},{enableHighAccuracy:true,timeout:60000,maximumAge:10000});
+  }
  function setRole(role){currentRole=role;const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;if(!d&&driverWatch!==null){stopDriverGPS();$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';}setTimeout(()=>map.invalidateSize(),100);}
  $('driverTab').addEventListener('click',()=>setRole('driver'));$('passengerTab').addEventListener('click',()=>setRole('passenger'));
  async function reverseName(lat,lng){try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lng);const j=await r.json();return j.name||j.display_name?.split(',').slice(0,2).join(',')||'Destination iliyochaguliwa';}catch(e){return 'Destination iliyochaguliwa';}}

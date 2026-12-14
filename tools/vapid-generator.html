@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BajajiConnect VAPID Key Generator</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+body{max-width:760px;margin:0 auto;padding:24px;line-height:1.55}
+main{border:1px solid #8886;border-radius:18px;padding:22px}
+h1{font-size:1.5rem;margin-top:0}.muted{opacity:.75}
+button{border:0;border-radius:10px;padding:12px 16px;font-weight:650;cursor:pointer;margin:6px 6px 6px 0}
+.primary{background:#1769e0;color:white}.copy{background:#7773;color:inherit}
+label{display:block;font-weight:700;margin-top:18px}
+textarea{box-sizing:border-box;width:100%;min-height:90px;margin-top:7px;padding:12px;border-radius:10px;border:1px solid #888;background:transparent;overflow-wrap:anywhere}
+.notice{padding:12px;border-radius:10px;background:#d977061a}
+#status{min-height:1.5em}
+</style>
+</head>
+<body>
+<main>
+<h1>BajajiConnect VAPID Key Generator</h1>
+<p class="muted">Creates a VAPID key pair locally in this browser using Web Crypto. The keys are not uploaded or sent to any server.</p>
+<div class="notice"><strong>Security:</strong> Keep the Private Key secret. Do not send it in chat, email, screenshots, or commit it to GitHub.</div>
+<button class="primary" id="generate">Generate new key pair</button>
+<p id="status" role="status" aria-live="polite"></p>
+<label for="publicKey">VAPID Public Key</label>
+<textarea id="publicKey" readonly placeholder="Generate keys first"></textarea>
+<button class="copy" data-copy="publicKey">Copy public key</button>
+<label for="privateKey">VAPID Private Key — SECRET</label>
+<textarea id="privateKey" readonly placeholder="Generate keys first"></textarea>
+<button class="copy" data-copy="privateKey">Copy private key</button>
+<p class="muted">After generating, add these GitHub Actions secrets in your repository:
+<code>BAJAJICONNECT_VAPID_PUBLIC_KEY</code> and <code>BAJAJICONNECT_VAPID_PRIVATE_KEY</code>.
+If you generate another pair later, replace both secrets together.</p>
+</main>
+<script>
+const toB64Url = bytes => {
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+};
+document.getElementById("generate").addEventListener("click", async () => {
+  const status = document.getElementById("status");
+  status.textContent = "Generating…";
+  try {
+    if (!window.isSecureContext || !crypto.subtle) throw new Error("Open this page using HTTPS in a modern browser.");
+    const pair = await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"}, true, ["sign","verify"]);
+    const jwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
+    const x = Uint8Array.from(atob(jwk.x.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+    const y = Uint8Array.from(atob(jwk.y.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+    const d = Uint8Array.from(atob(jwk.d.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+    const pub = new Uint8Array(65); pub[0] = 4; pub.set(x,1); pub.set(y,33);
+    document.getElementById("publicKey").value = toB64Url(pub);
+    document.getElementById("privateKey").value = toB64Url(d);
+    status.textContent = "Key pair generated locally. Save both keys securely.";
+  } catch (e) {
+    status.textContent = "Could not generate keys: " + e.message;
+  }
+});
+document.querySelectorAll("[data-copy]").forEach(btn => btn.addEventListener("click", async () => {
+  const field = document.getElementById(btn.dataset.copy);
+  if (!field.value) return;
+  try { await navigator.clipboard.writeText(field.value); btn.textContent = "Copied"; }
+  catch (_) { field.select(); document.execCommand("copy"); btn.textContent = "Copied"; }
+  setTimeout(() => btn.textContent = btn.dataset.copy === "publicKey" ? "Copy public key" : "Copy private key", 1800);
+}));
+</script>
+</body>
+</html>

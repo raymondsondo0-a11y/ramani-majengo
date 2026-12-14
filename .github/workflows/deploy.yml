@@ -51,3 +51,5 @@ jobs:
             **/api/db-config.php
             **/api/.db-setup-complete
             README.md
+
+# Deployment workflow retained to publish the latest validated GPS safeguards.

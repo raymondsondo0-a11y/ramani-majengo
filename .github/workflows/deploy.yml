@@ -18,6 +18,9 @@ jobs:
           php-version: '8.2'
           extensions: curl, openssl, mbstring
 
+      - name: Check PHP syntax
+        run: php -l api/live.php && php -l index.php
+
       - name: Install PHP dependencies
         run: composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
 

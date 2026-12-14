@@ -65,16 +65,56 @@ declare(strict_types=1);
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#fff;color:#17231e}
 .leaflet-control-zoom a{background:#fff!important;color:#176b4b!important;border-color:#e1e9e2!important}
 @media(max-width:720px){.hero{padding-top:34px}.app-shell{padding-top:10px}.panel{padding:17px}.map-panel,.map-area{min-height:420px}.map-chip{font-size:.69rem}.map-actions button{font-size:.68rem}}
+
+/* Bajaji-triggered navigation drawer */
+.menu-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #dce8df;border-radius:14px;background:#edf7f0;color:#176b4b;cursor:pointer;flex:none}
+.menu-toggle .bajaj-icon{display:block;font-size:25px;line-height:1;transition:transform .28s ease}
+.menu-toggle[aria-expanded="true"] .bajaj-icon{transform:rotate(-12deg) scale(1.08)}
+.sidebar-backdrop{position:fixed;inset:0;background:rgba(17,35,25,.34);z-index:3000;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.sidebar-drawer{position:fixed;z-index:3001;top:0;bottom:0;left:0;width:min(330px,86vw);padding:22px 18px;background:#fff;border-right:1px solid #e2eae4;box-shadow:18px 0 55px rgba(20,44,31,.13);transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.75,.25,1);display:flex;flex-direction:column;overflow-y:auto}
+body.sidebar-open{overflow:hidden}
+body.sidebar-open .sidebar-backdrop{opacity:1;visibility:visible}
+body.sidebar-open .sidebar-drawer{transform:translateX(0)}
+.sidebar-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid #e8eee9}
+.sidebar-brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.04em}
+.sidebar-brand-icon{width:40px;height:40px;border-radius:13px;background:#176b4b;color:#fff;display:grid;place-items:center;font-size:22px}
+.sidebar-close{width:38px;height:38px;border:1px solid #e4ebe5;border-radius:12px;background:#f7faf7;color:#526159;font-size:22px;line-height:1}
+.sidebar-label{margin:22px 10px 9px;color:#8a968e;font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.sidebar-link{display:flex;align-items:center;gap:13px;width:100%;padding:13px 12px;margin:3px 0;border:0;border-radius:12px;background:transparent;color:#405047;text-align:left;font:700 .88rem 'DM Sans',sans-serif;cursor:pointer;transition:background .18s,color .18s}
+.sidebar-link:hover,.sidebar-link:focus{background:#edf7f0;color:#176b4b;outline:none}
+.sidebar-link .side-icon{width:28px;text-align:center;font-size:19px}
+.sidebar-link.active{background:#e8f4ed;color:#176b4b}
+.sidebar-note{margin-top:auto;padding:14px;border:1px solid #e2ece4;border-radius:14px;background:#f6faf7;color:#65736a;font-size:.73rem;line-height:1.6}
+@media(max-width:720px){.menu-toggle{width:42px;height:42px}.sidebar-drawer{padding:18px 15px}}
+
 </style>
 </head>
 <body>
 <nav class="navbar sticky-top">
  <div class="container d-flex align-items-center justify-content-between">
+  <button class="menu-toggle me-2" id="menuToggle" type="button" aria-label="Fungua menyu ya kurasa" aria-controls="pageSidebar" aria-expanded="false"><span class="bajaj-icon" aria-hidden="true">🛺</span></button>
   <a class="brand" href="#"><span class="brand-icon">↗</span><span>BAJAJI<span style="color:var(--green)">CONNECT</span></span></a>
   <div class="d-none d-md-flex align-items-center gap-4"><a class="nav-link" href="#jinsi">Jinsi inavyofanya kazi</a><a class="nav-link" href="#faida">Faida</a><a class="nav-link" href="#app">Jaribu mfumo</a></div>
   <a href="#app" class="btn-primaryx btn-sm">Fungua mfumo</a>
  </div>
 </nav>
+<div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+<aside class="sidebar-drawer" id="pageSidebar" aria-label="Menyu kuu" aria-hidden="true">
+ <div class="sidebar-top">
+  <div class="sidebar-brand"><span class="sidebar-brand-icon">🛺</span><span>BAJAJI<span style="color:var(--green)">CONNECT</span></span></div>
+  <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Funga menyu">×</button>
+ </div>
+ <div class="sidebar-label">Kurasa kuu</div>
+ <button class="sidebar-link active" type="button" data-page="home"><span class="side-icon">⌂</span> Mwanzo</button>
+ <button class="sidebar-link" type="button" data-page="dashboard"><span class="side-icon">🗺️</span> Ramani na dashboard</button>
+ <div class="sidebar-label">Huduma</div>
+ <button class="sidebar-link" type="button" data-page="passenger"><span class="side-icon">👤</span> Omba bajaji · Abiria</button>
+ <button class="sidebar-link" type="button" data-page="driver"><span class="side-icon">🛺</span> Dashboard ya dereva</button>
+ <div class="sidebar-label">Taarifa</div>
+ <button class="sidebar-link" type="button" data-page="benefits"><span class="side-icon">✦</span> Faida za mfumo</button>
+ <button class="sidebar-link" type="button" data-page="how"><span class="side-icon">ⓘ</span> Jinsi inavyofanya kazi</button>
+ <div class="sidebar-note">BajajiConnect inaunganisha abiria na madereva wa bajaji Dodoma. Chagua sehemu unayotaka kwenda.</div>
+</aside>
 <header class="hero" style="padding:18px 0 8px">
  <div class="container">
   <div class="eyebrow"><span class="live-dot"></span> DODOMA · LIVE</div>
@@ -168,7 +208,7 @@ declare(strict_types=1);
   </div>
  </div>
 </section>
-<section class="section d-none" id="faida"><div class="container">
+<section class="section" id="faida"><div class="container">
  <div class="row align-items-end mb-4"><div class="col-lg-7"><div class="eyebrow">Kwa nini BajajiConnect?</div><h2 class="mt-2">Muda ni pesa. Tumia route yako vizuri.</h2></div><div class="col-lg-5"><p class="section-copy mb-0">Badala ya dereva kusubiri bila kujua kama kuna abiria, mfumo unaonyesha mahitaji ya safari kulingana na eneo na mwelekeo.</p></div></div>
  <div class="row g-3">
   <div class="col-md-6 col-lg-3"><div class="feature-card"><div class="feature-icon">⌖</div><h3>Location ya karibu</h3><p>Abiria na madereva wanaweza kushirikisha location yao kwa ruhusa ya mtumiaji.</p></div></div>
@@ -177,7 +217,7 @@ declare(strict_types=1);
   <div class="col-md-6 col-lg-3"><div class="feature-card"><div class="feature-icon">✓</div><h3>Booking request</h3><p>Abiria anatuma ombi, dereva anakubali, kisha taarifa za safari zinathibitishwa.</p></div></div>
  </div>
 </div></section>
-<section class="section pt-0 d-none" id="jinsi"><div class="container"><div class="row g-5"><div class="col-lg-5"><div class="eyebrow">Hatua kwa hatua</div><h2 class="mt-2">Safari inaanza kabla ya kupanda bajaji.</h2><p class="section-copy">BajajiConnect inarahisisha mawasiliano kati ya dereva na abiria kwa kutumia taarifa za safari.</p></div><div class="col-lg-7"><div class="how-step"><span class="step-no">1</span><div><strong>Dereva anawasha Online</strong><p>GPS inatuma location yake.</p></div></div><div class="how-step"><span class="step-no">2</span><div><strong>Abiria anaweka pickup na destination</strong><p>Anatuma ombi la safari kwa taarifa sahihi.</p></div></div><div class="how-step"><span class="step-no">3</span><div><strong>System inatafuta route inayofanana</strong><p>Inapima umbali, mwelekeo na uwezekano wa kupita karibu na pickup.</p></div></div><div class="how-step"><span class="step-no">4</span><div><strong>Dereva anakubali booking</strong><p>Abiria anapata uthibitisho na mawasiliano ya safari.</p></div></div></div></div></div></section>
+<section class="section pt-0" id="jinsi"><div class="container"><div class="row g-5"><div class="col-lg-5"><div class="eyebrow">Hatua kwa hatua</div><h2 class="mt-2">Safari inaanza kabla ya kupanda bajaji.</h2><p class="section-copy">BajajiConnect inarahisisha mawasiliano kati ya dereva na abiria kwa kutumia taarifa za safari.</p></div><div class="col-lg-7"><div class="how-step"><span class="step-no">1</span><div><strong>Dereva anawasha Online</strong><p>GPS inatuma location yake.</p></div></div><div class="how-step"><span class="step-no">2</span><div><strong>Abiria anaweka pickup na destination</strong><p>Anatuma ombi la safari kwa taarifa sahihi.</p></div></div><div class="how-step"><span class="step-no">3</span><div><strong>System inatafuta route inayofanana</strong><p>Inapima umbali, mwelekeo na uwezekano wa kupita karibu na pickup.</p></div></div><div class="how-step"><span class="step-no">4</span><div><strong>Dereva anakubali booking</strong><p>Abiria anapata uthibitisho na mawasiliano ya safari.</p></div></div></div></div></div></section>
 </main>
 <footer class="footer"><div class="container d-flex flex-wrap justify-content-between gap-2"><span><b>BAJAJICONNECT</b> · Dodoma, Tanzania</span><span>Dodoma · BajajiConnect</span></div></footer>
 <div class="toast-box" id="toast" role="status" aria-live="polite"></div>
@@ -350,7 +390,33 @@ declare(strict_types=1);
  window.addEventListener('beforeunload',()=>{stopDriverGPS();});
 
 
- window.addEventListener('resize',()=>map.invalidateSize());
+ 
+  // Toggle the navigation drawer with the bajaji button.
+  const menuToggle=$('menuToggle'),sidebar=$('pageSidebar'),backdrop=$('sidebarBackdrop');
+  function setSidebar(open){
+   document.body.classList.toggle('sidebar-open',open);
+   menuToggle.setAttribute('aria-expanded',open?'true':'false');
+   menuToggle.setAttribute('aria-label',open?'Funga menyu ya kurasa':'Fungua menyu ya kurasa');
+   sidebar.setAttribute('aria-hidden',open?'false':'true');
+   backdrop.hidden=!open;
+   if(open){$('sidebarClose').focus();}else{menuToggle.focus();}
+  }
+  menuToggle.addEventListener('click',()=>setSidebar(menuToggle.getAttribute('aria-expanded')!=='true'));
+  $('sidebarClose').addEventListener('click',()=>setSidebar(false));
+  backdrop.addEventListener('click',()=>setSidebar(false));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuToggle.getAttribute('aria-expanded')==='true')setSidebar(false);});
+  document.querySelectorAll('.sidebar-link').forEach(link=>link.addEventListener('click',()=>{
+   const page=link.dataset.page;
+   document.querySelectorAll('.sidebar-link').forEach(item=>item.classList.toggle('active',item===link));
+   if(page==='passenger'||page==='driver'){setRole(page);$('app').scrollIntoView({behavior:'smooth',block:'start'});}
+   else if(page==='dashboard'){$('app').scrollIntoView({behavior:'smooth',block:'start'});}
+   else if(page==='benefits'){$('faida').scrollIntoView({behavior:'smooth',block:'start'});}
+   else if(page==='how'){$('jinsi').scrollIntoView({behavior:'smooth',block:'start'});}
+   else{window.scrollTo({top:0,behavior:'smooth'});}
+   setSidebar(false);
+  }));
+
+  window.addEventListener('resize',()=>map.invalidateSize());
  setTimeout(()=>map.invalidateSize(),300);
 })();
 </script>

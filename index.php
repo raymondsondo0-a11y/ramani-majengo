@@ -634,12 +634,12 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
     return true;
    }
    function gpsError(err){
-   $('mapStatus').textContent='GPS haikupatikana';
-   if(err.code===1)toast('Ruhusa ya location imekataliwa. Washa Location permission kwa Chrome na ruhusu site hii.');
-   else if(err.code===2)toast('Simu haijaweza kupata location. Washa Location/GPS ya simu na ujaribu nje au karibu na dirisha.');
-   else if(err.code===3)toast('GPS bado inatafutwa. Hakikisha Location imewashwa na ujaribu sehemu iliyo wazi.');
-   else if(err.code===4)toast(err.accuracy?'GPS imepatikana lakini usahihi ni ±'+err.accuracy+'m. Tunahitaji mita 100 au chini.':'GPS haijapata signal. Washa Location na ujaribu sehemu iliyo wazi.');
-   else toast('Imeshindikana kupata GPS. Hakikisha unatumia HTTPS na Location imewashwa.');
+   $('mapStatus').textContent='Location haijapatikana';
+   if(err.code===1)toast('Ruhusa ya location haijatolewa kwa BajajiConnect. Hakuna ombi jipya linaloweza kuonekana mpaka ruhusa ya tovuti hii iruhusiwe kwenye mipangilio yake.');
+   else if(err.code===2)toast('Simu haijatoa taarifa ya eneo bado. Hakikisha huduma ya Location imewashwa kisha jaribu tena.');
+   else if(err.code===3)toast('GPS inahitaji muda zaidi. Jaribu sehemu yenye mwonekano wazi wa anga.');
+   else if(err.code===4)toast(err.accuracy?'Eneo limepatikana lakini usahihi ni ±'+err.accuracy+'m. Tunahitaji mita 100 au chini.':'Bado hatujapata signal ya eneo. Jaribu sehemu iliyo wazi.');
+   else toast('Imeshindikana kuomba location. Hakikisha tovuti imefunguliwa kwa HTTPS na ujaribu tena.');
   }
   // Browsers sometimes fail to return a fix with high-accuracy GPS indoors.
   // Try high accuracy first, then fall back to Android/network-assisted location.
@@ -698,7 +698,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   function locate(role){
    if(role==='passenger'){startPassengerGPS();return;}
    if(!navigator.geolocation){toast('Browser hii haitoi huduma ya GPS. Fungua BajajiConnect kwa Chrome kupitia HTTPS.');return;}
-   $('mapStatus').textContent='Inatafuta location ya simu... subiri kidogo.';
+   $('mapStatus').textContent='Inaomba ruhusa ya location na kuanza kutafuta GPS...';
    getPositionWithFallback(pos=>{
     if(paintLocation(pos,role))toast('Location imepatikana · usahihi unaokadiriwa ±'+Math.round(pos.coords.accuracy||0)+'m');
    },gpsError);

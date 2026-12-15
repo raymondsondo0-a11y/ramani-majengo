@@ -96,6 +96,21 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
 @media(max-width:720px){.menu-toggle{width:42px;height:42px}.sidebar-drawer{padding:18px 15px}}
 
 </style>
+<style id="bajajiconnect-gaming-mode">
+:root{--game-cyan:#35e0ff;--game-lime:#b8ff42;--game-violet:#a879ff}
+.btn-primaryx,.btn-soft,.btn-outlinex,.role-btn,.map-actions button,.request-actions button{transition:transform .16s ease,box-shadow .2s ease,filter .2s ease}
+button:active,.btn-primaryx:active,.btn-soft:active,.btn-outlinex:active{transform:translateY(1px) scale(.97);filter:brightness(1.12)}
+.online-row:has(#onlineSwitch:checked){background:linear-gradient(100deg,#102d31,#153c35);border:1px solid #35e0ff88;border-radius:15px;padding:14px;margin-top:12px;box-shadow:0 0 0 1px #35e0ff22,0 0 22px #35e0ff30}
+.online-row:has(#onlineSwitch:checked) .online-label{color:#dfffff}
+.online-row:has(#onlineSwitch:checked) .online-sub{color:#8fffe8}
+.online-row:has(#onlineSwitch:checked) .switch{background:#35e0ff;box-shadow:0 0 16px #35e0ff88}
+.driver-gps-card:has(+button) .gps-orb{transition:box-shadow .25s ease}
+body:has(#onlineSwitch:checked) .driver-gps-card .gps-orb{background:radial-gradient(circle,#35e0ff,#087b83);box-shadow:0 0 0 7px #35e0ff22,0 0 25px #35e0ff77;animation:driverPulse 1.8s ease-in-out infinite}
+body:has(#onlineSwitch:checked) .app-card{box-shadow:0 18px 55px #35e0ff18,0 0 0 1px #35e0ff22}
+body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;border-color:#9df8e8}
+@keyframes driverPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.07);filter:brightness(1.25)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 <nav class="navbar sticky-top">

@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
+import android.content.Context;
 import android.location.Location;
 import android.os.Build;
 import android.os.IBinder;
@@ -121,4 +122,11 @@ public class DriverLocationService extends Service {
     @Override public void onTaskRemoved(Intent rootIntent){super.onTaskRemoved(rootIntent);}
     @Override public void onDestroy(){stopUpdates();network.shutdown();super.onDestroy();}
     @Override public IBinder onBind(Intent intent){return null;}
+
+    public static void stop(Context context,String token){
+        Intent intent=new Intent(context,DriverLocationService.class);
+        intent.setAction(ACTION_STOP);
+        intent.putExtra(EXTRA_DEVICE_TOKEN,token);
+        context.startService(intent);
+    }
 }

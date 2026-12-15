@@ -647,7 +647,10 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
    }
    function gpsError(err){
    $('mapStatus').textContent='GPS haikupatikana';
-   if(err.code===1)toast('Ruhusa ya location imekataliwa. Washa Location permission kwa Chrome na ruhusu site hii.');
+   if(err.code===1){
+    $('mapStatus').textContent='Chrome imezuia ruhusa ya location. Fungua ruhusa za tovuti hii kwenye Chrome, weka Location kuwa Allow, kisha refresh ukurasa.';
+    toast('Chrome haijaonyesha popup kwa sababu ruhusa ya location imezuiwa au ilikataliwa awali. Kwenye Chrome gusa alama ya tovuti karibu na anwani → Permissions/Ruhusa → Location → Allow, kisha refresh BajajiConnect.');
+   }
    else if(err.code===2)toast('Simu haijaweza kupata location. Washa Location/GPS ya simu na ujaribu nje au karibu na dirisha.');
    else if(err.code===3)toast('GPS imechukua muda mrefu. Hakikisha Location imewashwa, kisha bonyeza tena.');
    else toast('Imeshindikana kupata GPS. Hakikisha unatumia HTTPS na Location imewashwa.');

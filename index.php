@@ -404,11 +404,14 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-head{min-height:60px;padding:8px 15px}
  body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-head{top:0;min-height:58px;z-index:1100}
  body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .workspace{
-  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(260px,44dvh) minmax(48vh,1fr);
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(420px,60vh);
   gap:12px;padding:12px;height:auto;min-height:calc(100dvh - 60px);
  }
  body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .panel{
-  grid-row:1;max-height:44dvh;overflow-y:auto;padding:0;border:0;
+  grid-row:1;max-height:none;overflow:visible;padding:0;border:0;
+ }
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .map-panel{
+  grid-row:2;height:60vh;min-height:420px;border-radius:19px;
  }
  body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel{padding:15px;border-radius:19px}
  body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .field{min-height:43px;padding:10px 12px;font-size:.88rem}

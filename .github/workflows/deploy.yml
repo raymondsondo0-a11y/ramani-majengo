@@ -56,6 +56,7 @@ jobs:
             package.json
             package-lock.json
             capacitor.config.ts
+            capacitor.config.json
             **/api/db-config.php
             **/api/.db-setup-complete
             README.md

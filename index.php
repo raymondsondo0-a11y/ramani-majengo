@@ -164,6 +164,7 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
  <button class="sidebar-link active" type="button" data-page="home"><span class="side-icon">⌂</span> Mwanzo</button>
  <button class="sidebar-link" type="button" data-page="dashboard"><span class="side-icon">🗺️</span> Ramani na dashboard</button>
  <div class="sidebar-label">Huduma</div>
+ <a class="sidebar-link" href="/admin.php"><span class="side-icon">⚙️</span> Admin dashboard</a>
  <button class="sidebar-link" type="button" data-page="passenger"><span class="side-icon">👤</span> Omba bajaji · Abiria</button>
  <button class="sidebar-link" type="button" data-page="driver"><span class="side-icon">🛺</span> Dashboard ya dereva</button>
  <div class="sidebar-label">Taarifa</div>
@@ -330,7 +331,7 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
     $('mapStatus').textContent=accuracy>100?'GPS imepatikana, lakini bado si sahihi · ±'+accuracy+'m':'GPS imepatikana · Usahihi ±'+accuracy+'m';
     if(role==='passenger')setPickup(lat,lng,'GPS yangu · usahihi ±'+accuracy+'m');
     if(role==='driver'&&$('onlineSwitch').checked){
-     if(accuracy<=100)api({action:'location',role:'driver',online:true,lat,lng,accuracy:pos.coords.accuracy,heading:pos.coords.heading}).catch(e=>toast(e.message));
+     if(accuracy<=100)api({action:'location',role:'driver',online:true,lat,lng,accuracy:pos.coords.accuracy,heading:pos.coords.heading}).catch(e=>{toast(e.message);if(e.message.includes('Work Mode')){stopDriverGPS();$('onlineSwitch').checked=false;$('onlineText').textContent='Work Mode imeisha';}});
     }
     
     return true;
@@ -422,7 +423,7 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
    stopDriverGPS();$('onlineText').textContent='Uko Offline';
    try{await api({action:'location',role:'driver',online:false});}catch(e){toast('Hali ya Offline haikuhifadhiwa: '+e.message);}
   });
- function setRole(role){currentRole=role;const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;if(d){stopPassengerGPS();}else{stopDriverGPS();$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';startPassengerGPS();}setTimeout(()=>map.invalidateSize(),100);refreshFeed();}
+ function setRole(role){const previous=currentRole;currentRole=role;const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;if(d){stopPassengerGPS();}else{stopDriverGPS();if(previous==='driver'&&$('onlineSwitch').checked)api({action:'offline',role:'driver'}).catch(e=>toast(e.message));$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';startPassengerGPS();}setTimeout(()=>map.invalidateSize(),100);refreshFeed();}
  $('driverTab').addEventListener('click',()=>setRole('driver'));$('passengerTab').addEventListener('click',()=>setRole('passenger'));
  async function reverseName(lat,lng){try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lng);const j=await r.json();return j.name||j.display_name?.split(',').slice(0,2).join(',')||'Destination iliyochaguliwa';}catch(e){return 'Destination iliyochaguliwa';}}
  function setPickup(lat,lng,label){
@@ -475,7 +476,7 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
  $('nearbyCount').textContent=j.drivers.length;$('matchingCount').textContent=j.requests.filter(x=>x.status==='pending').length;
  $('liveDrivers').textContent=Number(j.live_counts?.drivers||0).toLocaleString('en');
  $('livePassengers').textContent=Number(j.live_counts?.passengers||0).toLocaleString('en');
- j.drivers.forEach(d=>{const m=L.marker([+d.latitude,+d.longitude],{icon:L.divIcon({className:'',html:'<div style="background:#35e0b1;border:3px solid white;border-radius:50%;width:20px;height:20px;box-shadow:0 0 18px #35e0b1"></div>',iconSize:[20,20],iconAnchor:[10,10]})}).addTo(driverLayer);m.bindPopup('<b>🛺 Dereva yuko Online</b><br>Location ya mwisho: '+esc(d.recorded_at)+' UTC');});
+ j.drivers.forEach(d=>{const m=L.marker([+d.latitude,+d.longitude],{icon:L.divIcon({className:'',html:'<div style="background:#35e0b1;border:3px solid white;border-radius:50%;width:20px;height:20px;box-shadow:0 0 18px #35e0b1;animation:driverPulse 1.8s ease-in-out infinite"></div>',iconSize:[20,20],iconAnchor:[10,10]})}).addTo(driverLayer);m.bindPopup('<b>🛺 Dereva yuko Online</b><br>Location ya mwisho: '+esc(d.recorded_at)+' UTC');});
  const list=$('driverRequests');list.innerHTML='';
  const routeNeedle=$('routeFilter').value.trim().toLocaleLowerCase();
  const active=j.requests.filter(x=>x.status==='pending'&&(!routeNeedle||String(x.destination_label).toLocaleLowerCase().includes(routeNeedle)));

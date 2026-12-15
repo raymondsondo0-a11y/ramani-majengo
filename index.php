@@ -575,8 +575,15 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  const toast=(msg)=>{const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',3200)};
  const center=[0,0];
  const map=L.map('map',{zoomControl:true}).setView(center,2);
- L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics'}).addTo(map);
- const roadLabels=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:19,opacity:.78,attribution:'Labels © CARTO'}).addTo(map);
+ // Ramani hupakia tiles pale tu mtumiaji anapoingia kwenye huduma; labels huongezwa wakati simu/kompyuta iko idle.
+ const baseTiles=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri, Maxar, Earthstar Geographics'});
+ const roadLabels=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:19,opacity:.78,attribution:'Labels © CARTO'});
+ let mapTilesLoaded=false,labelsLoaded=false;
+ function ensureMapTiles(){
+  if(mapTilesLoaded)return;mapTilesLoaded=true;baseTiles.addTo(map);
+  const addLabels=()=>{if(labelsLoaded)return;labelsLoaded=true;roadLabels.addTo(map);};
+  if('requestIdleCallback' in window)requestIdleCallback(addLabels,{timeout:5000});else setTimeout(addLabels,1800);
+ }
  let userMarker=null,userCircle=null,driverWatch=null,passengerWatch=null,destinationMarker=null,pickupMarker=null,passengerDriverMarker=null;
  let pickupCoords=null,destinationCoords=null,livePassengerCoords=null,currentRole=null,searchTimer=null;
  const deviceToken=(()=>{let t=localStorage.getItem('bc_device_token');if(!t){const a=new Uint8Array(32);crypto.getRandomValues(a);t=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('bc_device_token',t);}return t;})();
@@ -644,13 +651,13 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   // Try high accuracy first, then fall back to Android/network-assisted location.
   function getPositionWithFallback(success,failure){
     if(!navigator.geolocation){failure({code:2});return;}
-    let watchId=null,finished=false,best=null,timer=null;
-    const finish=pos=>{
+    let watchId=null,finished=false,best=null,timer=null,watchFailed=false,currentFailed=false,permissionError=false;
+    const finish=(pos,errorCode)=>{
      if(finished)return;finished=true;
      if(timer)clearTimeout(timer);
      if(watchId!==null)navigator.geolocation.clearWatch(watchId);
      if(pos&&Number(pos.coords.accuracy)<=100)success(pos);
-     else failure({code:3});
+     else failure({code:errorCode||3});
     };
     const collect=pos=>{
      if(finished||!pos||!pos.coords)return;
@@ -659,13 +666,16 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
      $('mapStatus').textContent='Inatafuta GPS sahihi... usahihi bora ±'+Math.round(Number(best.coords.accuracy)||0)+'m (lengo ±100m)';
      if(a<=100)finish(pos);
     };
-    watchId=navigator.geolocation.watchPosition(collect,err=>{
-     if(err.code===1)finish(null);
-    },{enableHighAccuracy:true,maximumAge:0,timeout:30000});
-    navigator.geolocation.getCurrentPosition(collect,err=>{
-     if(err.code===1)finish(null);
-    },{enableHighAccuracy:true,maximumAge:0,timeout:30000});
-    timer=setTimeout(()=>finish(best),30000);
+    const failed=(source,err)=>{
+     if(finished)return;
+     if(source==='watch')watchFailed=true;else currentFailed=true;
+     if(err&&err.code===1)permissionError=true;
+     // Usifute jaribio jingine kwa kosa la callback moja; Chrome inaweza kurudisha hitilafu tofauti kwa watch/getCurrentPosition.
+     if(watchFailed&&currentFailed)finish(null,permissionError?1:2);
+    };
+    watchId=navigator.geolocation.watchPosition(collect,err=>failed('watch',err),{enableHighAccuracy:true,maximumAge:0,timeout:45000});
+    navigator.geolocation.getCurrentPosition(collect,err=>failed('current',err),{enableHighAccuracy:true,maximumAge:0,timeout:45000});
+    timer=setTimeout(()=>finish(best,3),45000);
    }
   function stopPassengerGPS(){
    if(passengerWatch!==null){navigator.geolocation.clearWatch(passengerWatch);passengerWatch=null;}
@@ -721,7 +731,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
    stopDriverGPS();$('onlineText').textContent='Uko Offline';setDriverLiveState(false);
    try{await api({action:'location',role:'driver',online:false});}catch(e){toast('Hali ya Offline haikuhifadhiwa: '+e.message);}
   });
- function setRole(role){const previous=currentRole;currentRole=role;const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;if(d){stopPassengerGPS();}else{stopDriverGPS();if(previous==='driver'&&$('onlineSwitch').checked)api({action:'offline',role:'driver'}).catch(e=>toast(e.message));$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';startPassengerGPS();}setTimeout(()=>map.invalidateSize(),100);refreshFeed();}
+ function setRole(role){const previous=currentRole;currentRole=role;ensureMapTiles();lastActivityAt=Date.now();const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;if(d){stopPassengerGPS();}else{stopDriverGPS();if(previous==='driver'&&$('onlineSwitch').checked)api({action:'offline',role:'driver'}).catch(e=>toast(e.message));$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';startPassengerGPS();}setTimeout(()=>map.invalidateSize(),100);refreshFeed();}
  $('driverTab').addEventListener('click',()=>setRole('driver'));$('passengerTab').addEventListener('click',()=>setRole('passenger'));
  async function reverseName(lat,lng){try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lng);const j=await r.json();return j.name||j.display_name?.split(',').slice(0,2).join(',')||'Destination iliyochaguliwa';}catch(e){return 'Destination iliyochaguliwa';}}
  function setPickup(lat,lng,label){
@@ -770,7 +780,9 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   }
   box.innerHTML='<div class="request"><div class="request-route">'+(mine.status==='completed'?'✓ Umehakikisha umepata bajaji. Historia ya safari imehifadhiwa.':'Ombi lako halipo tena.')+'</div></div>';
  }
- async function refreshFeed(){if(!currentRole||feedBusy)return;feedBusy=true;try{const j=await api({action:'feed',role:currentRole,...(currentRole==='passenger'&&livePassengerCoords?{passenger_lat:livePassengerCoords.lat,passenger_lng:livePassengerCoords.lng}:{})});if(currentRole==='driver'){const fresh=j.requests.filter(x=>x.status==='pending'&&!knownRequestIds.has(String(x.id)));if(feedInitialized&&Notification.permission==='granted'&&fresh.length){navigator.serviceWorker.ready.then(reg=>{fresh.forEach(x=>reg.showNotification('Ombi jipya la BajajiConnect',{body:'Pickup: '+x.pickup_label+' · Kwenda: '+x.destination_label,tag:'bajajiconnect-ride-'+x.id,icon:'/favicon.ico',badge:'/favicon.ico',data:{url:'/?role=driver'}}));}).catch(()=>{});if(navigator.vibrate)navigator.vibrate([250,100,250]);}j.requests.forEach(x=>knownRequestIds.add(String(x.id)));feedInitialized=true;}driverLayer.clearLayers();requestLayer.clearLayers();
+ let lastActivityAt=Date.now(),lastFeedRequestAt=0;
+ ['pointerdown','keydown','touchstart','input'].forEach(type=>document.addEventListener(type,()=>{lastActivityAt=Date.now();},{passive:true}));
+ async function refreshFeed(){if(!currentRole||feedBusy||document.hidden)return;const now=Date.now(),priority=(currentRole==='driver'&&$('onlineSwitch').checked)||(currentRole==='passenger'&&$('passengerRideStatus').textContent.includes('Ombi #'));const minGap=(!priority&&now-lastActivityAt>18000)?12000:4000;if(now-lastFeedRequestAt<minGap)return;lastFeedRequestAt=now;feedBusy=true;try{const j=await api({action:'feed',role:currentRole,...(currentRole==='passenger'&&livePassengerCoords?{passenger_lat:livePassengerCoords.lat,passenger_lng:livePassengerCoords.lng}:{})});if(currentRole==='driver'){const fresh=j.requests.filter(x=>x.status==='pending'&&!knownRequestIds.has(String(x.id)));if(feedInitialized&&Notification.permission==='granted'&&fresh.length){navigator.serviceWorker.ready.then(reg=>{fresh.forEach(x=>reg.showNotification('Ombi jipya la BajajiConnect',{body:'Pickup: '+x.pickup_label+' · Kwenda: '+x.destination_label,tag:'bajajiconnect-ride-'+x.id,icon:'/favicon.ico',badge:'/favicon.ico',data:{url:'/?role=driver'}}));}).catch(()=>{});if(navigator.vibrate)navigator.vibrate([250,100,250]);}j.requests.forEach(x=>knownRequestIds.add(String(x.id)));feedInitialized=true;}driverLayer.clearLayers();requestLayer.clearLayers();
  $('nearbyCount').textContent=j.drivers.length;$('matchingCount').textContent=j.requests.filter(x=>x.status==='pending').length;
  $('liveDrivers').textContent=Number(j.live_counts?.drivers||0).toLocaleString('en');
  $('livePassengers').textContent=Number(j.live_counts?.passengers||0).toLocaleString('en');
@@ -791,8 +803,10 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  }
  if(j.mine){$('mapStatus').textContent=j.mine.status==='accepted'&&currentRole==='passenger'?'Dereva anakuelekea · eneo linasasishwa live':'Ombi lako #'+j.mine.id+': '+j.mine.status;}
  }catch(e){console.warn(e);$('mapStatus').textContent='Dashboard inasubiri muunganisho wa database';}finally{feedBusy=false;}}
- $('routeFilter').addEventListener('input',()=>refreshFeed());
+ let routeFilterTimer=null;
+ $('routeFilter').addEventListener('input',()=>{lastActivityAt=Date.now();clearTimeout(routeFilterTimer);routeFilterTimer=setTimeout(refreshFeed,350);});
  refreshFeed();setInterval(refreshFeed,4000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastActivityAt=Date.now();refreshFeed();}});
  window.addEventListener('beforeunload',()=>{stopDriverGPS();stopPassengerGPS();});
 
 

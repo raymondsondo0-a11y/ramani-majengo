@@ -103,7 +103,7 @@ if($adminCount===0){
    $del->execute($ids);$deleted=$del->rowCount();
    if($deleted!==count($ids))throw new RuntimeException('Si akaunti zote zilizofutwa; hakuna mabadiliko yaliyohifadhiwa.');
    $names=array_map(static fn($x)=>['id'=>(int)$x['id'],'role'=>(string)$x['role']],$targets);
-   $audit=$db->prepare("INSERT INTO audit_logs(actor_user_id,actor_role,action,entity_type,details,ip_address) VALUES(?,'admin','selected_accounts_deleted','users',?,?,?)");
+   $audit=$db->prepare("INSERT INTO audit_logs(actor_user_id,actor_role,action,entity_type,details,ip_address) VALUES(?,'admin','selected_accounts_deleted','users',?,?)");
    $audit->execute([$adminId,json_encode(['deleted_accounts'=>$names,'deleted_count'=>$deleted,'related_records'=>'Related records configured with ON DELETE CASCADE were removed.'],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),substr((string)($_SERVER['REMOTE_ADDR']??''),0,45)]);
    $db->commit();
    admin_out(['ok'=>true,'deleted_count'=>$deleted]);

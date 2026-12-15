@@ -325,8 +325,11 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .a
  min-height:72px;padding:12px clamp(16px,3vw,34px);background:rgba(5,18,15,.72)!important;
  backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.13)!important;color:#fff;
 }
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden])))>.navbar,
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden])))>header.hero{display:none!important}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-shell{padding-top:0!important}
 body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-head{
- position:sticky;top:74px;z-index:1025;isolation:isolate;box-shadow:0 8px 24px rgba(0,0,0,.18);
+ position:sticky;top:0;z-index:1100;isolation:isolate;box-shadow:0 8px 24px rgba(0,0,0,.18);
 }
 body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .header-notify{
  position:relative;z-index:2;flex:none;visibility:visible;opacity:1;
@@ -399,7 +402,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-shell,
  body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-card{min-height:100dvh}
  body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-head{min-height:60px;padding:8px 15px}
- body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-head{top:65px;min-height:58px;z-index:1025}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-head{top:0;min-height:58px;z-index:1100}
  body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .workspace{
   display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(260px,44dvh) minmax(48vh,1fr);
   gap:12px;padding:12px;height:auto;min-height:calc(100dvh - 60px);

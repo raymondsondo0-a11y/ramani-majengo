@@ -154,7 +154,7 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
  </div>
 </div>
 <style id="welcome-gate-style">
-.welcome-active{position:fixed!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}.welcome-gate{position:fixed;inset:0;z-index:2147483000;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:clamp(28px,5vw,72px);background:#07120f;color:#f7fff9;overscroll-behavior:contain}.welcome-gate:before{content:"";position:absolute;z-index:-4;inset:0;background:#07120f}
+.welcome-active{overflow:hidden!important;overscroll-behavior:none!important}.welcome-active html{overflow:hidden!important}.welcome-gate{position:fixed;inset:0;z-index:2147483000;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:clamp(28px,5vw,72px);background:#07120f;color:#f7fff9;overscroll-behavior:contain}.welcome-gate:before{content:"";position:absolute;z-index:-4;inset:0;background:#07120f}
 .welcome-photo{position:absolute;z-index:-3;inset:0;background-image:linear-gradient(90deg,rgba(3,13,12,.91) 0%,rgba(3,13,12,.78) 45%,rgba(3,13,12,.42) 100%),linear-gradient(0deg,rgba(3,13,12,.45),rgba(3,13,12,.08)),url('https://cdn.jwplayer.com/thumbs/3IhJjlrd-1920.jpg');background-position:center;background-size:cover;transform:scale(1.025);animation:welcomePhotoIn 1.2s ease-out both}
 .welcome-gate:after{content:"";position:absolute;z-index:-2;inset:0;background:radial-gradient(ellipse at 78% 48%,transparent 0%,rgba(2,10,9,.12) 46%,rgba(2,10,9,.56) 100%)}
 .welcome-light{position:absolute;z-index:-1;top:-55%;left:-30%;width:13vw;min-width:90px;height:210%;transform:rotate(35deg);pointer-events:none;filter:blur(3px);opacity:0;background:linear-gradient(90deg,transparent,rgba(57,240,218,.05),rgba(57,240,218,.62),rgba(255,255,255,.92),rgba(57,240,218,.22),transparent);animation:diagonalFlash 6.5s ease-in-out infinite}
@@ -659,11 +659,15 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   // Try high accuracy first, then fall back to Android/network-assisted location.
   function getPositionWithFallback(success,failure){
     if(!navigator.geolocation){failure({code:2});return;}
-    let watchId=null,finished=false,best=null,timer=null,watchFailed=false,currentFailed=false,permissionError=false;
-    const finish=(pos,errorCode)=>{
-     if(finished)return;finished=true;
+    let watchIds=[],finished=false,best=null,timer=null,fallbackTimer=null,watchFailed=false,currentFailed=false,permissionError=false;
+    const stop=()=>{
      if(timer)clearTimeout(timer);
-     if(watchId!==null)navigator.geolocation.clearWatch(watchId);
+     if(fallbackTimer)clearTimeout(fallbackTimer);
+     watchIds.forEach(id=>navigator.geolocation.clearWatch(id));
+     watchIds=[];
+    };
+    const finish=(pos,errorCode)=>{
+     if(finished)return;finished=true;stop();
      if(pos&&Number(pos.coords.accuracy)<=100)success(pos);
      else failure({code:errorCode||3});
     };
@@ -676,13 +680,20 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
     };
     const failed=(source,err)=>{
      if(finished)return;
+     if(err&&err.code===1){permissionError=true;finish(null,1);return;}
      if(source==='watch')watchFailed=true;else currentFailed=true;
-     if(err&&err.code===1)permissionError=true;
-     // Usifute jaribio jingine kwa kosa la callback moja; Chrome inaweza kurudisha hitilafu tofauti kwa watch/getCurrentPosition.
-     if(watchFailed&&currentFailed)finish(null,permissionError?1:2);
+     if(watchFailed&&currentFailed&&!best) $('mapStatus').textContent='GPS ya simu inatafutwa kwa njia mbadala...';
     };
-    watchId=navigator.geolocation.watchPosition(collect,err=>failed('watch',err),{enableHighAccuracy:true,maximumAge:0,timeout:45000});
-    navigator.geolocation.getCurrentPosition(collect,err=>failed('current',err),{enableHighAccuracy:true,maximumAge:0,timeout:45000});
+    const high={enableHighAccuracy:true,maximumAge:10000,timeout:45000};
+    watchIds.push(navigator.geolocation.watchPosition(collect,err=>failed('watch',err),high));
+    navigator.geolocation.getCurrentPosition(collect,err=>failed('current',err),high);
+    fallbackTimer=setTimeout(()=>{
+     if(finished)return;
+     $('mapStatus').textContent='GPS inatafuta eneo kupitia GPS na mtandao wa simu...';
+     const network={enableHighAccuracy:false,maximumAge:15000,timeout:45000};
+     watchIds.push(navigator.geolocation.watchPosition(collect,err=>failed('watch',err),network));
+     navigator.geolocation.getCurrentPosition(collect,err=>failed('current',err),network);
+    },8000);
     timer=setTimeout(()=>finish(best,3),45000);
    }
   function stopPassengerGPS(){

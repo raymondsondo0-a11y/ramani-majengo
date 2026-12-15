@@ -806,21 +806,30 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
     let firstFix=false,expired=false;
     const plugin=nativeLocationPlugin();
     const timeout=setTimeout(()=>{
-     if(!firstFix){expired=true;$('onlineSwitch').checked=false;$('onlineText').textContent='Location haijapatikana · Uko Offline';plugin.stopWorkMode({deviceToken}).catch(()=>{});stopDriverGPS();gpsError({code:3});}
+     if(!firstFix){
+      expired=true;$('onlineSwitch').checked=false;$('onlineText').textContent='Location haijapatikana · Uko Offline';
+      plugin.stopWorkMode({deviceToken}).catch(()=>{});stopDriverGPS();gpsError({code:3});
+     }
     },90000);
     startNativeLocation('driver',pos=>{
      if(expired||currentRole!=='driver'||!$('onlineSwitch').checked)return;
      if(paintLocation(pos,'driver')){
-      if(!firstFix){firstFix=true;clearTimeout(timeout);$('onlineText').textContent='Location inafuatiliwa live · Active inaendelea hata app ikifungwa';setDriverLiveState(true);toast('Active imewashwa. Location itaendelea hata ukifunga app.');}
+      if(!firstFix){
+       firstFix=true;clearTimeout(timeout);
+       $('onlineText').textContent='ACTIVE · Location inaendelea hata app ikifungwa';
+       setDriverLiveState(true);
+       toast('Active imewashwa. Location itaendelea hata ukifunga app.');
+      }
      }else $('onlineText').textContent='Android inatafuta usahihi wa mita 100 au chini...';
     },err=>{
      clearTimeout(timeout);$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';setDriverLiveState(false);
+     plugin.stopWorkMode({deviceToken}).catch(()=>{});
      toast('Android location imeshindwa: '+(err.message||'Ruhusa ya location inahitajika.'));
     }).then(async ok=>{
      if(!ok||expired)return;
      try{
       await plugin.startWorkMode({deviceToken});
-      $('onlineText').textContent='ACTIVE · Inaendelea hata app ikifungwa';
+      $('onlineText').textContent='ACTIVE · Itaendelea hata app ikifungwa';
      }catch(error){
       clearTimeout(timeout);$('onlineSwitch').checked=false;stopDriverGPS();
       toast(error.message||'Imeshindikana kuwasha Active ya nyuma.');
@@ -828,31 +837,21 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
     });
     return;
    }
-   if(!navigator.geolocation){$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';return;}
-      getPositionWithFallback(pos=>{
-       if(!paintLocation(pos,'driver')){$('onlineSwitch').checked=false;$('onlineText').textContent='Location haijapatikana';return;}
-       firstFix=true;$('onlineText').textContent='Location inafuatiliwa · Unapokea maombi';setDriverLiveState(true);
-       const trackError=err=>{if(err&&err.code===1){gpsError(err);$('onlineSwitch').checked=false;stopDriverGPS();}};
-       driverWatch.push(navigator.geolocation.watchPosition(p=>paintLocation(p,'driver'),trackError,{enableHighAccuracy:true,maximumAge:10000,timeout:45000}));
-      },err=>{$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';gpsError(err);});
-     }
-    });
-    return;
+   if(!navigator.geolocation){
+    toast('GPS haipatikani. Tumia BajajiConnect Android App au ruhusu Location kwenye Chrome.');
+    $('onlineSwitch').checked=false;return;
    }
-   if(!navigator.geolocation){toast('GPS haipatikani. Tumia BajajiConnect Android App au ruhusu location kwenye Chrome.');$('onlineSwitch').checked=false;return;}
    getPositionWithFallback(pos=>{
     if(!paintLocation(pos,'driver')){$('onlineSwitch').checked=false;$('onlineText').textContent='Location haijapatikana';return;}
     const trackError=err=>{
      if(err&&err.code===1){gpsError(err);$('onlineSwitch').checked=false;stopDriverGPS();$('onlineText').textContent='Ruhusa ya location inahitajika';return;}
      $('onlineText').textContent='GPS inaendelea kutafuta; inatumia pia network location...';
     };
-    const track={enableHighAccuracy:true,maximumAge:10000,timeout:45000};
-    driverWatch.push(navigator.geolocation.watchPosition(p=>paintLocation(p,'driver'),trackError,track));
+    driverWatch.push(navigator.geolocation.watchPosition(p=>paintLocation(p,'driver'),trackError,{enableHighAccuracy:true,maximumAge:10000,timeout:45000}));
     driverFallbackTimer=setTimeout(()=>{
      if(!$('onlineSwitch').checked)return;
      $('onlineText').textContent='Inatumia GPS na network location kwa ufuatiliaji live...';
-     const network={enableHighAccuracy:false,maximumAge:15000,timeout:45000};
-     driverWatch.push(navigator.geolocation.watchPosition(p=>paintLocation(p,'driver'),trackError,network));
+     driverWatch.push(navigator.geolocation.watchPosition(p=>paintLocation(p,'driver'),trackError,{enableHighAccuracy:false,maximumAge:15000,timeout:45000}));
     },5000);
     $('onlineText').textContent='Location inafuatiliwa · Unapokea maombi';setDriverLiveState(true);
     toast('Uko Online. Location imepatikana · ±'+Math.round(pos.coords.accuracy||0)+'m');

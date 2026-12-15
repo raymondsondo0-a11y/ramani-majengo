@@ -96,8 +96,50 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
 @media(max-width:720px){.menu-toggle{width:42px;height:42px}.sidebar-drawer{padding:18px 15px}}
 
 </style>
+<style id="bajajiconnect-gaming-mode">
+:root{--game-cyan:#35e0ff;--game-lime:#b8ff42;--game-violet:#a879ff}
+.btn-primaryx,.btn-soft,.btn-outlinex,.role-btn,.map-actions button,.request-actions button{transition:transform .16s ease,box-shadow .2s ease,filter .2s ease}
+button:active,.btn-primaryx:active,.btn-soft:active,.btn-outlinex:active{transform:translateY(1px) scale(.97);filter:brightness(1.12)}
+.online-row:has(#onlineSwitch:checked){background:linear-gradient(100deg,#102d31,#153c35);border:1px solid #35e0ff88;border-radius:15px;padding:14px;margin-top:12px;box-shadow:0 0 0 1px #35e0ff22,0 0 22px #35e0ff30}
+.online-row:has(#onlineSwitch:checked) .online-label{color:#dfffff}
+.online-row:has(#onlineSwitch:checked) .online-sub{color:#8fffe8}
+.online-row:has(#onlineSwitch:checked) .switch{background:#35e0ff;box-shadow:0 0 16px #35e0ff88}
+.driver-gps-card:has(+button) .gps-orb{transition:box-shadow .25s ease}
+body:has(#onlineSwitch:checked) .driver-gps-card .gps-orb{background:radial-gradient(circle,#35e0ff,#087b83);box-shadow:0 0 0 7px #35e0ff22,0 0 25px #35e0ff77;animation:driverPulse 1.8s ease-in-out infinite}
+body:has(#onlineSwitch:checked) .app-card{box-shadow:0 18px 55px #35e0ff18,0 0 0 1px #35e0ff22}
+body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;border-color:#9df8e8}
+@keyframes driverPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.07);filter:brightness(1.25)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
+<div id="welcomeGate" class="welcome-gate" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+ <div class="welcome-card"><div class="welcome-mark">🛺</div><div class="welcome-kicker">BAJAJICONNECT · DODOMA</div><h1 id="welcomeTitle">Karibu. Unataka kuingia kama nani?</h1><p>Chagua huduma unayotaka kuendelea nayo. Huhitaji kujisajili kwa sasa.</p>
+  <div class="welcome-choices"><button type="button" class="welcome-choice passenger-choice" data-enter-role="passenger"><span class="welcome-choice-icon">📍</span><strong>Abiria / Mteja</strong><small>Tafuta bajaji, tuma ombi na fuatilia dereva live.</small><span class="welcome-arrow">Endelea →</span></button><button type="button" class="welcome-choice driver-choice" data-enter-role="driver"><span class="welcome-choice-icon">🛺</span><strong>Dereva</strong><small>Washa Work Mode, pokea maombi na chagua safari.</small><span class="welcome-arrow">Endelea →</span></button></div>
+  <div class="welcome-foot"><span class="welcome-live"></span> Phase 1 · Bila registration · Bure kuanza</div>
+ </div>
+</div>
+<style id="welcome-gate-style">
+.welcome-gate{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 15% 15%,#123e52 0,transparent 36%),radial-gradient(circle at 90% 90%,#263c19 0,transparent 33%),#07101d;color:#edf7ff}
+.welcome-card{width:min(100%,650px);padding:clamp(24px,5vw,46px);border:1px solid #31516a;border-radius:26px;background:linear-gradient(145deg,#12253aee,#0b1728f2);box-shadow:0 28px 100px #0008,0 0 55px #35e0ff16;backdrop-filter:blur(18px)}
+.welcome-mark{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:#153c4b;border:1px solid #35e0ff55;font-size:30px;box-shadow:0 0 25px #35e0ff28}
+.welcome-kicker{margin-top:24px;color:#35e0ff;font-size:.68rem;font-weight:900;letter-spacing:.18em}
+.welcome-card h1{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:900;letter-spacing:-.055em;line-height:1.05;margin:12px 0}
+.welcome-card p{color:#9db2c9;line-height:1.7}
+.welcome-choices{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:27px}
+.welcome-choice{display:flex;flex-direction:column;align-items:flex-start;min-height:190px;padding:20px;text-align:left;border:1px solid #2b4862;border-radius:18px;background:#102238;color:#edf7ff;transition:transform .2s,border-color .2s,box-shadow .2s}
+.welcome-choice:hover,.welcome-choice:focus{transform:translateY(-3px);border-color:#35e0ff;box-shadow:0 0 28px #35e0ff22;outline:none}
+.welcome-choice.driver-choice:hover{border-color:#b8ff42;box-shadow:0 0 28px #b8ff4222}
+.welcome-choice-icon{font-size:26px;margin-bottom:13px}
+.welcome-choice strong{font-size:1.1rem;font-weight:900}
+.welcome-choice small{margin-top:7px;color:#9db2c9;line-height:1.55}
+.welcome-arrow{margin-top:auto;padding-top:17px;color:#35e0ff;font-size:.78rem;font-weight:900}
+.driver-choice .welcome-arrow{color:#b8ff42}
+.welcome-foot{display:flex;align-items:center;gap:9px;margin-top:22px;color:#89a0b8;font-size:.73rem}
+.welcome-live{width:8px;height:8px;border-radius:50%;background:#b8ff42;box-shadow:0 0 12px #b8ff42;animation:driverPulse 1.6s infinite}
+@media(max-width:520px){.welcome-choices{grid-template-columns:1fr}.welcome-choice{min-height:155px}.welcome-card{padding:23px;border-radius:21px}}
+</style>
+
 <nav class="navbar sticky-top">
  <div class="container d-flex align-items-center justify-content-between">
   <button class="menu-toggle me-2" id="menuToggle" type="button" aria-label="Fungua menyu ya kurasa" aria-controls="pageSidebar" aria-expanded="false"><span class="bajaj-icon" aria-hidden="true">🛺</span></button>
@@ -122,6 +164,7 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
  <button class="sidebar-link active" type="button" data-page="home"><span class="side-icon">⌂</span> Mwanzo</button>
  <button class="sidebar-link" type="button" data-page="dashboard"><span class="side-icon">🗺️</span> Ramani na dashboard</button>
  <div class="sidebar-label">Huduma</div>
+ <a class="sidebar-link" href="/admin.php"><span class="side-icon">⚙️</span> Admin dashboard</a>
  <button class="sidebar-link" type="button" data-page="passenger"><span class="side-icon">👤</span> Omba bajaji · Abiria</button>
  <button class="sidebar-link" type="button" data-page="driver"><span class="side-icon">🛺</span> Dashboard ya dereva</button>
  <div class="sidebar-label">Taarifa</div>
@@ -152,7 +195,13 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
       <button class="role-btn" id="passengerTab" type="button">👤 Abiria</button>
      </div>
      <div id="driverPanel">
-      <div class="online-row"><div><div class="online-label">Niko tayari kupokea safari</div><div class="online-sub" id="onlineText">Uko Offline</div></div><input class="switch" id="onlineSwitch" type="checkbox" aria-label="Washa au zima hali ya online"></div>
+      <div class="driver-profile-box">
+       <label class="field-label" for="driverDisplayName">JINA LAKO</label><input class="field" id="driverDisplayName" maxlength="120" placeholder="Mfano: Juma" autocomplete="name">
+       <label class="field-label" for="driverContactPhone">NAMBA YA SIMU (HIARI)</label><input class="field" id="driverContactPhone" type="tel" maxlength="16" placeholder="Mfano: 07XXXXXXXX" autocomplete="tel">
+       <button class="btn-outlinex w-100 mt-2" id="saveDriverProfile" type="button">Hifadhi taarifa za dereva</button>
+       <div class="helper">Taarifa hizi ni hiari. Abiria ataziona baada ya kukubali safari.</div>
+      </div>
+      <div class="online-row"><div><div class="online-label">Niko tayari kupokea safari</div><div class="online-sub" id="onlineText">Uko Offline · Work Mode hadi saa 24</div></div><input class="switch" id="onlineSwitch" type="checkbox" aria-label="Washa au zima hali ya online"></div>
       <div class="driver-gps-card">
        <div class="gps-orb">⌖</div>
        <div><div class="online-label">GPS ya dereva</div><div class="online-sub">Washa GPS ili upokee safari.</div></div>
@@ -245,7 +294,7 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics'}).addTo(map);
  const roadLabels=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:19,opacity:.78,attribution:'Labels © CARTO'}).addTo(map);
  let userMarker=null,userCircle=null,driverWatch=null,passengerWatch=null,destinationMarker=null,pickupMarker=null,passengerDriverMarker=null;
- let pickupCoords=null,destinationCoords=null,currentRole='driver',searchTimer=null;
+ let pickupCoords=null,destinationCoords=null,livePassengerCoords=null,currentRole=null,searchTimer=null;
  const deviceToken=(()=>{let t=localStorage.getItem('bc_device_token');if(!t){const a=new Uint8Array(32);crypto.getRandomValues(a);t=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('bc_device_token',t);}return t;})();
  if($('deviceIdentity'))$('deviceIdentity').textContent='BC-'+deviceToken.slice(0,8).toUpperCase();
  const api=async(data)=>{const r=await fetch('api/live.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,device_token:deviceToken})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'Ombi halijafanikiwa');return j;};
@@ -267,7 +316,14 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
   await api({action:'push_subscribe',role:'driver',subscription:subscription.toJSON()});
   updateNotificationStatus();return true;
  }
-  $('enableDriverNotifications').addEventListener('click',async()=>{const btn=$('enableDriverNotifications');btn.disabled=true;btn.textContent='Inaunganisha...';try{await enableWebPush();const reg=await navigator.serviceWorker.ready;await reg.showNotification('BajajiConnect',{body:'Push notifications zimeunganishwa kikamilifu.',icon:'/favicon.ico',badge:'/favicon.ico',tag:'bajajiconnect-test'});toast('Web Push imeunganishwa kwenye simu.');}catch(e){toast(e.message||'Imeshindikana kuunganisha Web Push.');}finally{btn.disabled=false;updateNotificationStatus();}});
+  $('saveDriverProfile').addEventListener('click',async()=>{
+  const name=$('driverDisplayName').value.trim(),phone=$('driverContactPhone').value.trim();
+  if(!name){toast('Weka jina lako kwanza.');return;}
+  const b=$('saveDriverProfile');b.disabled=true;b.textContent='Inahifadhi...';
+  try{await api({action:'driver_profile',role:'driver',display_name:name,contact_phone:phone});toast('Taarifa za dereva zimehifadhiwa.');}
+  catch(e){toast(e.message);}finally{b.disabled=false;b.textContent='Hifadhi taarifa za dereva';}
+ });
+ $('enableDriverNotifications').addEventListener('click',async()=>{const btn=$('enableDriverNotifications');btn.disabled=true;btn.textContent='Inaunganisha...';try{await enableWebPush();const reg=await navigator.serviceWorker.ready;await reg.showNotification('BajajiConnect',{body:'Push notifications zimeunganishwa kikamilifu.',icon:'/favicon.ico',badge:'/favicon.ico',tag:'bajajiconnect-test'});toast('Web Push imeunganishwa kwenye simu.');}catch(e){toast(e.message||'Imeshindikana kuunganisha Web Push.');}finally{btn.disabled=false;updateNotificationStatus();}});
 
  updateNotificationStatus();
  if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').then(async reg=>{const sub=await reg.pushManager.getSubscription();if(sub&&Notification.permission==='granted'){$('notificationStatus').textContent='✓ Simu hii imesajiliwa kupokea Web Push hata browser ikiwa imefungwa.';$('enableDriverNotifications').textContent='✓ Web Push imeunganishwa';}}).catch(()=>{});}
@@ -286,9 +342,9 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
     userCircle=L.circle(p,{radius:Math.max(8,Math.min(accuracy,2000)),color,weight:2,fillColor:color,fillOpacity:.10}).addTo(map);
     map.setView(p,Math.max(map.getZoom(),17));
     $('mapStatus').textContent=accuracy>100?'GPS imepatikana, lakini bado si sahihi · ±'+accuracy+'m':'GPS imepatikana · Usahihi ±'+accuracy+'m';
-    if(role==='passenger')setPickup(lat,lng,'GPS yangu · usahihi ±'+accuracy+'m');
+    if(role==='passenger'){livePassengerCoords={lat,lng,accuracy};setPickup(lat,lng,'GPS yangu · usahihi ±'+accuracy+'m');}
     if(role==='driver'&&$('onlineSwitch').checked){
-     if(accuracy<=100)api({action:'location',role:'driver',online:true,lat,lng,accuracy:pos.coords.accuracy,heading:pos.coords.heading}).catch(e=>toast(e.message));
+     if(accuracy<=100)api({action:'location',role:'driver',online:true,lat,lng,accuracy:pos.coords.accuracy,heading:pos.coords.heading}).catch(e=>{toast(e.message);if(e.message.includes('Work Mode')){stopDriverGPS();$('onlineSwitch').checked=false;$('onlineText').textContent='Work Mode imeisha';api({action:'offline',role:'driver'}).catch(()=>{});}});
     }
     
     return true;
@@ -380,7 +436,7 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
    stopDriverGPS();$('onlineText').textContent='Uko Offline';
    try{await api({action:'location',role:'driver',online:false});}catch(e){toast('Hali ya Offline haikuhifadhiwa: '+e.message);}
   });
- function setRole(role){currentRole=role;const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;if(d){stopPassengerGPS();}else{stopDriverGPS();$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';startPassengerGPS();}setTimeout(()=>map.invalidateSize(),100);}
+ function setRole(role){const previous=currentRole;currentRole=role;const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;if(d){stopPassengerGPS();}else{stopDriverGPS();if(previous==='driver'&&$('onlineSwitch').checked)api({action:'offline',role:'driver'}).catch(e=>toast(e.message));$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';startPassengerGPS();}setTimeout(()=>map.invalidateSize(),100);refreshFeed();}
  $('driverTab').addEventListener('click',()=>setRole('driver'));$('passengerTab').addEventListener('click',()=>setRole('passenger'));
  async function reverseName(lat,lng){try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lng);const j=await r.json();return j.name||j.display_name?.split(',').slice(0,2).join(',')||'Destination iliyochaguliwa';}catch(e){return 'Destination iliyochaguliwa';}}
  function setPickup(lat,lng,label){
@@ -424,22 +480,22 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
   $('destinationSelected').textContent='✓ Safari yako iliyohifadhiwa: '+mine.destination_label;
   if(mine.status==='pending'||mine.status==='accepted'){
     const accepted=mine.status==='accepted';
-    box.innerHTML='<div class="request"><b>Ombi #'+mine.id+'</b><div class="request-route">'+(accepted?'Dereva amekubali safari yako.':'Ombi lako limehifadhiwa. Subiri dereva akubali.')+'</div><span class="request-distance">'+(accepted?'DEREVA AMEKUBALI':'INASUBIRI DEREVA')+'</span><button class="btn-primaryx w-100 mt-2" id="confirmBoarded">✓ Nimepata bajaji · Nimepanda</button></div>';
+    box.innerHTML='<div class="request"><b>Ombi #'+mine.id+'</b><div class="request-route">'+(accepted?('Dereva: '+esc(mine.driver_name||'amekubali')+(mine.driver_phone?' · Simu: '+esc(mine.driver_phone):'')+'. Safari #'+mine.id+'.'):'Ombi lako limehifadhiwa. Subiri dereva akubali.')+'</div><span class="request-distance">'+(accepted?'DEREVA AMEKUBALI':'INASUBIRI DEREVA')+'</span><button class="btn-primaryx w-100 mt-2" id="confirmBoarded">✓ Nimepata bajaji · Nimepanda</button></div>';
     $('confirmBoarded').addEventListener('click',()=>completeRide(+mine.id));return;
   }
-  box.innerHTML='<div class="request"><div class="request-route">Ombi lako limeondolewa.</div></div>';
+  box.innerHTML='<div class="request"><div class="request-route">'+(mine.status==='completed'?'✓ Umehakikisha umepata bajaji. Historia ya safari imehifadhiwa.':'Ombi lako halipo tena.')+'</div></div>';
  }
- async function refreshFeed(){if(feedBusy)return;feedBusy=true;try{const j=await api({action:'feed',role:currentRole});if(currentRole==='driver'){const fresh=j.requests.filter(x=>x.status==='pending'&&!knownRequestIds.has(String(x.id)));if(feedInitialized&&Notification.permission==='granted'&&fresh.length){navigator.serviceWorker.ready.then(reg=>{fresh.forEach(x=>reg.showNotification('Ombi jipya la BajajiConnect',{body:'Pickup: '+x.pickup_label+' · Kwenda: '+x.destination_label,tag:'bajajiconnect-ride-'+x.id,icon:'/favicon.ico',badge:'/favicon.ico',data:{url:'/?role=driver'}}));}).catch(()=>{});if(navigator.vibrate)navigator.vibrate([250,100,250]);}j.requests.forEach(x=>knownRequestIds.add(String(x.id)));feedInitialized=true;}driverLayer.clearLayers();requestLayer.clearLayers();
+ async function refreshFeed(){if(!currentRole||feedBusy)return;feedBusy=true;try{const j=await api({action:'feed',role:currentRole,...(currentRole==='passenger'&&livePassengerCoords?{passenger_lat:livePassengerCoords.lat,passenger_lng:livePassengerCoords.lng}:{})});if(currentRole==='driver'){const fresh=j.requests.filter(x=>x.status==='pending'&&!knownRequestIds.has(String(x.id)));if(feedInitialized&&Notification.permission==='granted'&&fresh.length){navigator.serviceWorker.ready.then(reg=>{fresh.forEach(x=>reg.showNotification('Ombi jipya la BajajiConnect',{body:'Pickup: '+x.pickup_label+' · Kwenda: '+x.destination_label,tag:'bajajiconnect-ride-'+x.id,icon:'/favicon.ico',badge:'/favicon.ico',data:{url:'/?role=driver'}}));}).catch(()=>{});if(navigator.vibrate)navigator.vibrate([250,100,250]);}j.requests.forEach(x=>knownRequestIds.add(String(x.id)));feedInitialized=true;}driverLayer.clearLayers();requestLayer.clearLayers();
  $('nearbyCount').textContent=j.drivers.length;$('matchingCount').textContent=j.requests.filter(x=>x.status==='pending').length;
  $('liveDrivers').textContent=Number(j.live_counts?.drivers||0).toLocaleString('en');
  $('livePassengers').textContent=Number(j.live_counts?.passengers||0).toLocaleString('en');
- j.drivers.forEach(d=>{const m=L.marker([+d.latitude,+d.longitude],{icon:L.divIcon({className:'',html:'<div style="background:#35e0b1;border:3px solid white;border-radius:50%;width:20px;height:20px;box-shadow:0 0 18px #35e0b1"></div>',iconSize:[20,20],iconAnchor:[10,10]})}).addTo(driverLayer);m.bindPopup('<b>🛺 Dereva yuko Online</b><br>Location ya mwisho: '+esc(d.recorded_at)+' UTC');});
+ j.drivers.forEach(d=>{const m=L.marker([+d.latitude,+d.longitude],{icon:L.divIcon({className:'',html:'<div style="background:#35e0b1;border:3px solid white;border-radius:50%;width:20px;height:20px;box-shadow:0 0 18px #35e0b1;animation:driverPulse 1.8s ease-in-out infinite"></div>',iconSize:[20,20],iconAnchor:[10,10]})}).addTo(driverLayer);m.bindPopup('<b>🛺 Dereva yuko Online</b><br>Location ya mwisho: '+esc(d.recorded_at)+' UTC');});
  const list=$('driverRequests');list.innerHTML='';
  const routeNeedle=$('routeFilter').value.trim().toLocaleLowerCase();
  const active=j.requests.filter(x=>x.status==='pending'&&(!routeNeedle||String(x.destination_label).toLocaleLowerCase().includes(routeNeedle)));
  if(!active.length){list.innerHTML='<div class="request"><div class="request-name">Hakuna ombi lililopo</div><div class="request-route">Maombi mapya yataonekana hapa.</div></div>';}
  active.forEach(x=>{const html='<b>Ombi #'+x.id+'</b><br>Pickup: '+esc(x.pickup_label)+'<br>Destination: '+esc(x.destination_label)+'<br>Abiria: '+x.passenger_count+'<br>Hali: '+esc(x.status);const marker=L.marker([+x.pickup_lat,+x.pickup_lng],{icon:L.divIcon({className:'',html:'<div style="background:#ffb454;border:3px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);width:19px;height:19px;box-shadow:0 0 16px #ffb454"></div>',iconSize:[19,19],iconAnchor:[9,19]})}).addTo(requestLayer);marker.bindPopup(html);
- const card=document.createElement('div');card.className='request';const top=document.createElement('div');top.className='request-top';const name=document.createElement('div');name.className='request-name';name.textContent='Ombi #'+x.id;const badge=document.createElement('span');badge.className='request-distance';badge.textContent=x.status==='pending'?'MPYA':'LIMEKUBALIWA';top.append(name,badge);const route=document.createElement('div');route.className='request-route';route.textContent='Pickup: '+x.pickup_label+' → Kwenda: '+x.destination_label;const meta=document.createElement('div');meta.className='request-meta';meta.textContent='Abiria: '+x.passenger_count+' · Gusa alama kwenye ramani kuona maelezo';card.append(top,route,meta);if(currentRole==='driver'){const actions=document.createElement('div');actions.className='request-actions';const btn=document.createElement('button');btn.className='btn-outlinex';btn.textContent='Onyesha kwenye ramani';btn.onclick=()=>{map.setView([+x.pickup_lat,+x.pickup_lng],18);marker.openPopup();};const accept=document.createElement('button');accept.className='btn-primaryx';accept.textContent='Kubali safari';accept.onclick=async()=>{accept.disabled=true;accept.textContent='Inakubali...';try{await api({action:'accept',role:'driver',request_id:+x.id});toast('Umechukua ombi #'+x.id+'.');await refreshFeed();}catch(e){toast(e.message);accept.disabled=false;accept.textContent='Kubali safari';}};actions.append(btn,accept);card.append(actions);}list.append(card);});
+ const card=document.createElement('div');card.className='request';const top=document.createElement('div');top.className='request-top';const name=document.createElement('div');name.className='request-name';name.textContent='Ombi #'+x.id;const badge=document.createElement('span');badge.className='request-distance';badge.textContent=x.status==='pending'?'MPYA':'LIMEKUBALIWA';top.append(name,badge);const route=document.createElement('div');route.className='request-route';route.textContent='Pickup: '+x.pickup_label+' → Kwenda: '+x.destination_label;const meta=document.createElement('div');meta.className='request-meta';meta.textContent='Abiria: '+x.passenger_count+' · Gusa alama kwenye ramani kuona maelezo';card.append(top,route,meta);if(currentRole==='driver'){const actions=document.createElement('div');actions.className='request-actions';const btn=document.createElement('button');btn.className='btn-outlinex';btn.textContent='Onyesha kwenye ramani';btn.onclick=()=>{map.setView([+x.pickup_lat,+x.pickup_lng],18);marker.openPopup();};const accept=document.createElement('button');accept.className='btn-primaryx';accept.textContent='Kubali safari';accept.onclick=async()=>{accept.disabled=true;accept.textContent='Inakubali...';try{await api({action:'accept',role:'driver',request_id:+x.id});toast('Umechukua ombi #'+x.id+'.');await refreshFeed();}catch(e){toast(e.message);accept.disabled=false;accept.textContent='Kubali safari';}};const decline=document.createElement('button');decline.className='btn-outlinex';decline.textContent='Kataa';decline.onclick=async()=>{decline.disabled=true;try{await api({action:'decline',role:'driver',request_id:+x.id});toast('Ombi limeondolewa kwenye orodha yako.');await refreshFeed();}catch(e){toast(e.message);decline.disabled=false;}};actions.append(btn,accept,decline);card.append(actions);}list.append(card);});
  if(currentRole==='passenger'){
   renderPassengerRide(j.mine);
   if(j.mine&&j.mine.status==='accepted'){
@@ -456,6 +512,14 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
 
 
  
+  // Phase 1 welcome gate: choose a role without registration.
+  document.querySelectorAll('[data-enter-role]').forEach(button=>button.addEventListener('click',()=>{
+   const role=button.dataset.enterRole;
+   $('welcomeGate').style.display='none';
+   setRole(role);
+   $('app').scrollIntoView({behavior:'smooth',block:'start'});
+   toast(role==='driver'?'Karibu dereva. Washa Work Mode ukiwa tayari kufanya kazi.':'Karibu abiria. Washa GPS ili kuona eneo lako.');
+  }));
   // Toggle the navigation drawer with the bajaji button.
   const menuToggle=$('menuToggle'),sidebar=$('pageSidebar'),backdrop=$('sidebarBackdrop');
   function setSidebar(open){

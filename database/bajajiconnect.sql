@@ -22,9 +22,12 @@ CREATE TABLE IF NOT EXISTS driver_profiles (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id BIGINT UNSIGNED NOT NULL,
   bajaji_registration VARCHAR(40) NOT NULL,
+  display_name VARCHAR(120) NULL,
+  contact_phone VARCHAR(25) NULL,
   vehicle_color VARCHAR(40) NULL,
   passenger_capacity TINYINT UNSIGNED NOT NULL DEFAULT 3,
   is_online TINYINT(1) NOT NULL DEFAULT 0,
+  work_mode_until DATETIME NULL,
   destination_label VARCHAR(120) NULL,
   created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -47,6 +50,7 @@ CREATE TABLE IF NOT EXISTS ride_requests (
   notes VARCHAR(500) NULL,
   status ENUM('pending','accepted','rejected','cancelled','expired','completed') NOT NULL DEFAULT 'pending',
   expires_at DATETIME NULL,
+  completed_at DATETIME NULL,
   created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -98,4 +102,50 @@ CREATE TABLE IF NOT EXISTS notifications (
   PRIMARY KEY (id),
   KEY idx_notifications_user_read (user_id, is_read),
   CONSTRAINT fk_notification_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE IF NOT EXISTS ride_request_declines (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  request_id BIGINT UNSIGNED NOT NULL,
+  driver_id BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_decline_driver_request (request_id, driver_id),
+  CONSTRAINT fk_decline_request FOREIGN KEY (request_id) REFERENCES ride_requests(id) ON DELETE CASCADE,
+  CONSTRAINT fk_decline_driver FOREIGN KEY (driver_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  actor_user_id BIGINT UNSIGNED NULL,
+  actor_role VARCHAR(30) NOT NULL,
+  action VARCHAR(100) NOT NULL,
+  entity_type VARCHAR(60) NULL,
+  entity_id BIGINT UNSIGNED NULL,
+  details JSON NULL,
+  ip_address VARCHAR(45) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_audit_created (created_at),
+  KEY idx_audit_actor (actor_user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS driver_payments (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  driver_id BIGINT UNSIGNED NOT NULL,
+  amount DECIMAL(12,2) NOT NULL,
+  currency CHAR(3) NOT NULL DEFAULT 'TZS',
+  payment_method VARCHAR(50) NOT NULL,
+  payment_reference VARCHAR(120) NULL,
+  period_start DATE NULL,
+  period_end DATE NULL,
+  status ENUM('pending','paid','cancelled') NOT NULL DEFAULT 'paid',
+  notes VARCHAR(500) NULL,
+  recorded_by BIGINT UNSIGNED NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_payment_driver (driver_id),
+  KEY idx_payment_date (created_at),
+  CONSTRAINT fk_payment_driver FOREIGN KEY (driver_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

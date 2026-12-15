@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS driver_profiles (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id BIGINT UNSIGNED NOT NULL,
   bajaji_registration VARCHAR(40) NOT NULL,
+  display_name VARCHAR(120) NULL,
+  contact_phone VARCHAR(25) NULL,
   vehicle_color VARCHAR(40) NULL,
   passenger_capacity TINYINT UNSIGNED NOT NULL DEFAULT 3,
   is_online TINYINT(1) NOT NULL DEFAULT 0,

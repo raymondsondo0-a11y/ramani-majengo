@@ -114,30 +114,34 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
 </head>
 <body>
 <div id="welcomeGate" class="welcome-gate" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
- <div class="welcome-card"><div class="welcome-mark">🛺</div><div class="welcome-kicker">BAJAJICONNECT · DODOMA</div><h1 id="welcomeTitle">Karibu. Unataka kuingia kama nani?</h1><p>Chagua huduma unayotaka kuendelea nayo. Huhitaji kujisajili kwa sasa.</p>
-  <div class="welcome-choices"><button type="button" class="welcome-choice passenger-choice" data-enter-role="passenger"><span class="welcome-choice-icon">📍</span><strong>Abiria / Mteja</strong><small>Tafuta bajaji, tuma ombi na fuatilia dereva live.</small><span class="welcome-arrow">Endelea →</span></button><button type="button" class="welcome-choice driver-choice" data-enter-role="driver"><span class="welcome-choice-icon">🛺</span><strong>Dereva</strong><small>Washa Work Mode, pokea maombi na chagua safari.</small><span class="welcome-arrow">Endelea →</span></button></div>
-  <div class="welcome-foot"><span class="welcome-live"></span> Phase 1 · Bila registration · Bure kuanza</div>
+ <div class="welcome-photo" aria-hidden="true"></div><div class="welcome-light welcome-light-one" aria-hidden="true"></div><div class="welcome-light welcome-light-two" aria-hidden="true"></div>
+ <div class="welcome-content">
+  <div class="welcome-brand"><span class="welcome-brand-mark">🛺</span><span>BAJAJI<span>CONNECT</span></span><i><b></b> DODOMA · LIVE</i></div>
+  <div class="welcome-intro"><div class="welcome-kicker">SAFARI YAKO, CHAGUO LAKO</div><h1 id="welcomeTitle">Unakwenda wapi <span>leo?</span></h1><p>Chagua unavyoingia. Pata safari kwa urahisi, bila usajili wa lazima.</p></div>
+  <div class="welcome-choices">
+   <button type="button" class="welcome-choice passenger-choice" data-enter-role="passenger"><span class="welcome-choice-top"><span class="welcome-choice-icon">↗</span><span class="welcome-choice-tag">NATAFUTA SAFARI</span></span><strong>Abiria</strong><small>Tafuta bajaji iliyo karibu, tuma ombi na ufuatilie dereva kwenye ramani.</small><span class="welcome-arrow">Endelea kama abiria <b>→</b></span></button>
+   <button type="button" class="welcome-choice driver-choice" data-enter-role="driver"><span class="welcome-choice-top"><span class="welcome-choice-icon">🛺</span><span class="welcome-choice-tag">NATAFUTA KAZI</span></span><strong>Dereva</strong><small>Washa hali ya kazi, pata maombi ya safari na ukubali unayoitaka.</small><span class="welcome-arrow">Endelea kama dereva <b>→</b></span></button>
+  </div>
+  <div class="welcome-bottom"><span><b></b> Bila registration · Anza bure</span><span>BAJAJICONNECT TANZANIA</span></div>
  </div>
 </div>
 <style id="welcome-gate-style">
-.welcome-gate{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 15% 15%,#123e52 0,transparent 36%),radial-gradient(circle at 90% 90%,#263c19 0,transparent 33%),#07101d;color:#edf7ff}
-.welcome-card{width:min(100%,650px);padding:clamp(24px,5vw,46px);border:1px solid #31516a;border-radius:26px;background:linear-gradient(145deg,#12253aee,#0b1728f2);box-shadow:0 28px 100px #0008,0 0 55px #35e0ff16;backdrop-filter:blur(18px)}
-.welcome-mark{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:#153c4b;border:1px solid #35e0ff55;font-size:30px;box-shadow:0 0 25px #35e0ff28}
-.welcome-kicker{margin-top:24px;color:#35e0ff;font-size:.68rem;font-weight:900;letter-spacing:.18em}
-.welcome-card h1{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:900;letter-spacing:-.055em;line-height:1.05;margin:12px 0}
-.welcome-card p{color:#9db2c9;line-height:1.7}
-.welcome-choices{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:27px}
-.welcome-choice{display:flex;flex-direction:column;align-items:flex-start;min-height:190px;padding:20px;text-align:left;border:1px solid #2b4862;border-radius:18px;background:#102238;color:#edf7ff;transition:transform .2s,border-color .2s,box-shadow .2s}
-.welcome-choice:hover,.welcome-choice:focus{transform:translateY(-3px);border-color:#35e0ff;box-shadow:0 0 28px #35e0ff22;outline:none}
-.welcome-choice.driver-choice:hover{border-color:#b8ff42;box-shadow:0 0 28px #b8ff4222}
-.welcome-choice-icon{font-size:26px;margin-bottom:13px}
-.welcome-choice strong{font-size:1.1rem;font-weight:900}
-.welcome-choice small{margin-top:7px;color:#9db2c9;line-height:1.55}
-.welcome-arrow{margin-top:auto;padding-top:17px;color:#35e0ff;font-size:.78rem;font-weight:900}
-.driver-choice .welcome-arrow{color:#b8ff42}
-.welcome-foot{display:flex;align-items:center;gap:9px;margin-top:22px;color:#89a0b8;font-size:.73rem}
-.welcome-live{width:8px;height:8px;border-radius:50%;background:#b8ff42;box-shadow:0 0 12px #b8ff42;animation:driverPulse 1.6s infinite}
-@media(max-width:520px){.welcome-choices{grid-template-columns:1fr}.welcome-choice{min-height:155px}.welcome-card{padding:23px;border-radius:21px}}
+.welcome-gate{position:fixed;inset:0;z-index:5000;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:clamp(18px,4vw,48px);background:#07120f;color:#f7fff9}
+.welcome-photo{position:absolute;z-index:-3;inset:0;background-image:linear-gradient(90deg,rgba(3,13,12,.91) 0%,rgba(3,13,12,.78) 45%,rgba(3,13,12,.42) 100%),linear-gradient(0deg,rgba(3,13,12,.45),rgba(3,13,12,.08)),url('https://cdn.jwplayer.com/thumbs/3IhJjlrd-1920.jpg');background-position:center;background-size:cover;transform:scale(1.025);animation:welcomePhotoIn 1.2s ease-out both}
+.welcome-gate:after{content:"";position:absolute;z-index:-2;inset:0;background:radial-gradient(ellipse at 78% 48%,transparent 0%,rgba(2,10,9,.12) 46%,rgba(2,10,9,.56) 100%)}
+.welcome-light{position:absolute;z-index:-1;top:-55%;left:-30%;width:13vw;min-width:90px;height:210%;transform:rotate(35deg);pointer-events:none;filter:blur(3px);opacity:0;background:linear-gradient(90deg,transparent,rgba(57,240,218,.05),rgba(57,240,218,.62),rgba(255,255,255,.92),rgba(57,240,218,.22),transparent);animation:diagonalFlash 6.5s ease-in-out infinite}
+.welcome-light-two{width:5vw;min-width:36px;opacity:0;filter:blur(7px);background:linear-gradient(90deg,transparent,rgba(174,255,74,.8),transparent);animation:diagonalFlash 6.5s ease-in-out 1.1s infinite}
+.welcome-content{width:min(100%,1040px);position:relative;padding:clamp(8px,2vw,22px) 0;animation:welcomeRise .7s ease-out both}
+.welcome-brand{display:flex;align-items:center;gap:11px;font-size:1rem;font-weight:900;letter-spacing:.08em}.welcome-brand>span>span{color:#b8ff42}.welcome-brand-mark{display:grid;place-items:center;width:43px;height:43px;border:1px solid #ffffff48;border-radius:13px;background:#ffffff17;backdrop-filter:blur(12px);font-size:23px}.welcome-brand i{display:inline-flex;align-items:center;gap:8px;margin-left:auto;color:#d5e8df;font-size:.65rem;font-style:normal;font-weight:800;letter-spacing:.14em}.welcome-brand i b,.welcome-bottom>span:first-child b{width:7px;height:7px;border-radius:50%;background:#b8ff42;box-shadow:0 0 13px #b8ff42}
+.welcome-intro{max-width:690px;margin:clamp(42px,8vh,84px) 0 30px}.welcome-kicker{color:#b8ff42;font-size:.7rem;font-weight:900;letter-spacing:.2em}.welcome-intro h1{margin:13px 0 12px;color:#fff;font-size:clamp(2.5rem,7vw,5.5rem);font-weight:900;letter-spacing:-.075em;line-height:.98}.welcome-intro h1 span{color:#b8ff42}.welcome-intro p{max-width:540px;margin:0;color:#d2e0d8;font-size:clamp(.94rem,1.6vw,1.08rem);line-height:1.75}
+.welcome-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:850px}.welcome-choice{position:relative;display:flex;flex-direction:column;align-items:stretch;min-height:250px;padding:clamp(20px,3vw,30px);text-align:left;color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:20px;background:linear-gradient(135deg,rgba(13,31,26,.83),rgba(9,22,20,.68));backdrop-filter:blur(15px);box-shadow:0 18px 55px rgba(0,0,0,.2);transition:transform .25s,border-color .25s,background .25s,box-shadow .25s;cursor:pointer}
+.welcome-choice:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;border-radius:20px 0 0 20px;background:#35e0ff;opacity:.9}.driver-choice:before{background:#b8ff42}.welcome-choice:hover,.welcome-choice:focus-visible{transform:translateY(-5px);border-color:#35e0ff;box-shadow:0 22px 60px #0005,0 0 30px #35e0ff24;outline:none;background:linear-gradient(135deg,rgba(13,42,38,.94),rgba(9,22,20,.8))}.driver-choice:hover,.driver-choice:focus-visible{border-color:#b8ff42;box-shadow:0 22px 60px #0005,0 0 30px #b8ff4224}
+.welcome-choice-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}.welcome-choice-icon{display:grid;place-items:center;width:47px;height:47px;border:1px solid #35e0ff65;border-radius:14px;background:#35e0ff18;color:#7df1ff;font-size:25px}.driver-choice .welcome-choice-icon{border-color:#b8ff4265;background:#b8ff4218;color:#caff7c}.welcome-choice-tag{color:#b7c9c0;font-size:.62rem;font-weight:900;letter-spacing:.14em}.welcome-choice strong{font-size:clamp(1.45rem,3vw,2rem);font-weight:900;letter-spacing:-.04em}.welcome-choice small{max-width:340px;margin-top:8px;color:#c5d5cc;font-size:.86rem;line-height:1.7}.welcome-arrow{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:24px;color:#7df1ff;font-size:.78rem;font-weight:900}.driver-choice .welcome-arrow{color:#caff7c}.welcome-arrow b{font-size:1.35rem;transition:transform .2s}.welcome-choice:hover .welcome-arrow b{transform:translateX(5px)}
+.welcome-bottom{display:flex;justify-content:space-between;gap:12px;max-width:850px;margin-top:24px;color:#b8c9c0;font-size:.64rem;font-weight:800;letter-spacing:.1em}.welcome-bottom>span:first-child{display:flex;align-items:center;gap:9px}
+@keyframes diagonalFlash{0%,8%{left:-35%;opacity:0}18%{opacity:.9}42%{left:125%;opacity:0}100%{left:125%;opacity:0}}@keyframes welcomePhotoIn{from{transform:scale(1.08);filter:brightness(.7)}to{transform:scale(1.025);filter:brightness(1)}}@keyframes welcomeRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:650px){.welcome-gate{align-items:center;padding:20px 16px}.welcome-photo{background-position:58% center;background-image:linear-gradient(180deg,rgba(3,13,12,.7),rgba(3,13,12,.84) 48%,rgba(3,13,12,.94)),url('https://cdn.jwplayer.com/thumbs/3IhJjlrd-1920.jpg')}.welcome-content{padding:5px 0}.welcome-intro{margin:clamp(30px,6vh,55px) 0 23px}.welcome-intro h1{font-size:clamp(2.45rem,12vw,3.8rem)}.welcome-choices{grid-template-columns:1fr;gap:12px}.welcome-choice{min-height:178px;padding:18px 20px}.welcome-choice-top{margin-bottom:13px}.welcome-choice-icon{width:40px;height:40px}.welcome-arrow{padding-top:16px}.welcome-bottom{margin-top:17px;font-size:.55rem}.welcome-brand i{font-size:.57rem}}
+@media(max-height:700px) and (min-width:651px){.welcome-intro{margin:30px 0 20px}.welcome-choice{min-height:205px}.welcome-content{padding:0}}
+@media(prefers-reduced-motion:reduce){.welcome-light,.welcome-photo,.welcome-content{animation:none!important}.welcome-choice{transition:none}}
 </style>
 
 <nav class="navbar sticky-top">
@@ -164,7 +168,6 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
  <button class="sidebar-link active" type="button" data-page="home"><span class="side-icon">⌂</span> Mwanzo</button>
  <button class="sidebar-link" type="button" data-page="dashboard"><span class="side-icon">🗺️</span> Ramani na dashboard</button>
  <div class="sidebar-label">Huduma</div>
- <a class="sidebar-link" href="/admin.php"><span class="side-icon">⚙️</span> Admin dashboard</a>
  <button class="sidebar-link" type="button" data-page="passenger"><span class="side-icon">👤</span> Omba bajaji · Abiria</button>
  <button class="sidebar-link" type="button" data-page="driver"><span class="side-icon">🛺</span> Dashboard ya dereva</button>
  <div class="sidebar-label">Taarifa</div>

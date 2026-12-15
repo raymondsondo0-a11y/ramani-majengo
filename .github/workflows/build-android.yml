@@ -31,6 +31,8 @@ jobs:
           java-version: '17'
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - name: Install Capacitor
         run: |
           npm install
@@ -43,33 +45,25 @@ jobs:
           APP_DIR="android/app/src/main"
           JAVA_DIR="$APP_DIR/java/com/bajajiconnect/app"
           mkdir -p "$JAVA_DIR"
-          cp native/android/LocationPlugin.kt "$JAVA_DIR/LocationPlugin.kt"
+          cp native/android/LocationPlugin.java "$JAVA_DIR/LocationPlugin.java"
+          cat > "$JAVA_DIR/MainActivity.java" <<'JAVA'
+          package com.bajajiconnect.app;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(LocationPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          JAVA
           python3 - <<'PY'
           from pathlib import Path
-          import re
-          main = Path("android/app/src/main/java/com/bajajiconnect/app/MainActivity.java")
-          if not main.exists():
-              raise SystemExit("Capacitor MainActivity.java was not generated")
-          source = main.read_text()
-          source = source.replace(
-              "import com.getcapacitor.BridgeActivity;",
-              "import com.getcapacitor.BridgeActivity;\nimport com.bajajiconnect.app.LocationPlugin;\nimport android.os.Bundle;"
-          )
-          source = re.sub(
-              r"public class MainActivity extends BridgeActivity\\s*\\{\\s*\\}",
-              "public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(LocationPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n}",
-              source
-          )
-          if "registerPlugin(LocationPlugin.class)" not in source:
-              raise SystemExit("Could not register NativeLocation plugin in MainActivity")
-          main.write_text(source)
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           xml = manifest.read_text()
-          xml = xml.replace(
-              "<manifest",
-              '<manifest xmlns:android="http://schemas.android.com/apk/res/android"',
-              1
-          ) if 'xmlns:android=' not in xml.split('>',1)[0] else xml
           for permission in [
               "android.permission.ACCESS_COARSE_LOCATION",
               "android.permission.ACCESS_FINE_LOCATION",

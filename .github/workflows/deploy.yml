@@ -49,6 +49,13 @@ jobs:
             **/.git*
             **/.git*/**
             **/.github/**
+            **/native/**
+            **/android/**
+            **/node_modules/**
+            **/www/**
+            package.json
+            package-lock.json
+            capacitor.config.ts
             **/api/db-config.php
             **/api/.db-setup-complete
             README.md

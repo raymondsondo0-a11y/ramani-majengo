@@ -123,6 +123,60 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #d
  body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .notify-label{display:none}
 }
 
+
+/* PRIMONIZER BAJAJI welcome: balanced full-viewport layout and readable spacing */
+.welcome-gate{padding:clamp(20px,4vw,64px)}
+.welcome-content{width:min(100%,1180px);min-height:min(100%,860px);display:flex;flex-direction:column;justify-content:space-between;padding:clamp(22px,3.2vh,38px) 0}
+.welcome-brand-name{display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap;font-size:1.12rem;letter-spacing:.075em}
+.welcome-brand-name em{color:#b8ff42;font-style:normal}
+.welcome-intro{max-width:760px;margin:clamp(26px,5vh,58px) 0 clamp(20px,3.5vh,36px)}
+.welcome-intro h1{max-width:760px;font-size:clamp(2.7rem,6.4vw,5.2rem);line-height:1.04;letter-spacing:-.065em;margin:14px 0 16px}
+.welcome-intro p{max-width:620px;font-size:clamp(1rem,1.5vw,1.12rem);line-height:1.65}
+.welcome-choices{width:100%;max-width:1080px;gap:clamp(14px,2vw,22px)}
+.welcome-choice{min-height:clamp(220px,29vh,290px);padding:clamp(22px,3vw,36px);border-radius:22px}
+.welcome-choice-top{margin-bottom:clamp(18px,3vh,30px)}
+.welcome-choice strong{font-size:clamp(1.55rem,2.5vw,2.1rem)}
+.welcome-choice small{max-width:390px;font-size:clamp(.9rem,1.2vw,1rem);line-height:1.65}
+.welcome-arrow{padding-top:22px}
+.welcome-bottom{width:100%;max-width:1080px;margin-top:clamp(18px,3vh,28px);font-size:.68rem;letter-spacing:.07em}
+@media(max-width:650px){
+ .welcome-gate{min-height:100svh;height:100svh;padding:18px 17px}
+ .welcome-content{width:100%;min-height:calc(100svh - 36px);max-height:none;padding:8px 0 10px;justify-content:space-between}
+ .welcome-brand{gap:9px;font-size:.85rem}
+ .welcome-brand-name{font-size:.9rem;gap:5px;letter-spacing:.045em}
+ .welcome-brand-mark{width:38px;height:38px}
+ .welcome-brand i{font-size:.52rem;letter-spacing:.08em}
+ .welcome-intro{margin:clamp(24px,5vh,42px) 0 20px;max-width:100%}
+ .welcome-kicker{font-size:.62rem;letter-spacing:.16em}
+ .welcome-intro h1{font-size:clamp(2.15rem,9vw,3rem);line-height:1.04;margin:10px 0 12px;letter-spacing:-.06em}
+ .welcome-intro p{font-size:clamp(.88rem,3.8vw,1rem);line-height:1.55;max-width:34rem}
+ .welcome-choices{grid-template-columns:1fr;gap:12px;width:100%}
+ .welcome-choice{min-height:0;padding:17px 18px;border-radius:17px}
+ .welcome-choice-top{margin-bottom:12px}
+ .welcome-choice-icon{width:39px;height:39px;font-size:21px}
+ .welcome-choice-tag{font-size:.59rem;letter-spacing:.1em}
+ .welcome-choice strong{font-size:1.35rem;line-height:1.2}
+ .welcome-choice small{max-width:none;font-size:.82rem;line-height:1.5;margin-top:6px}
+ .welcome-arrow{padding-top:13px;font-size:.75rem}
+ .welcome-bottom{margin-top:18px;gap:9px 12px;font-size:.57rem;line-height:1.45;letter-spacing:.035em}
+ .welcome-owner{font-size:.58rem;padding-top:9px}
+}
+@media(max-width:380px){
+ .welcome-gate{padding:14px 13px}
+ .welcome-content{min-height:calc(100svh - 28px)}
+ .welcome-intro{margin:20px 0 15px}
+ .welcome-intro h1{font-size:2.05rem}
+ .welcome-choice{padding:14px 15px}
+ .welcome-choice small{font-size:.77rem}
+ .welcome-bottom{font-size:.52rem}
+}
+@media(max-height:700px) and (min-width:651px){
+ .welcome-content{min-height:100%;padding:10px 0}
+ .welcome-intro{margin:20px 0 16px}
+ .welcome-choice{min-height:190px;padding:20px 26px}
+ .welcome-choice-top{margin-bottom:15px}
+}
+
 </style>
 <style id="bajajiconnect-gaming-mode">
 :root{--game-cyan:#35e0ff;--game-lime:#b8ff42;--game-violet:#a879ff}
@@ -144,7 +198,7 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
 <div id="welcomeGate" class="welcome-gate" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
  <div class="welcome-photo" aria-hidden="true"></div><div class="welcome-light welcome-light-one" aria-hidden="true"></div><div class="welcome-light welcome-light-two" aria-hidden="true"></div>
  <div class="welcome-content">
-  <div class="welcome-brand"><span class="welcome-brand-mark">🛺</span><span>BAJAJI<span>CONNECT</span></span><i><b></b> DODOMA · LIVE</i></div>
+  <div class="welcome-brand"><span class="welcome-brand-mark">🛺</span><span class="welcome-brand-name">PRIMONIZER <em>BAJAJI</em></span><i><b></b> DODOMA · LIVE</i></div>
   <div class="welcome-intro"><div class="welcome-kicker">SAFARI YAKO, CHAGUO LAKO</div><h1 id="welcomeTitle">Unakwenda wapi <span>leo?</span></h1><p>Chagua unavyoingia. Pata safari kwa urahisi, bila usajili wa lazima.</p></div>
   <div class="welcome-choices">
    <button type="button" class="welcome-choice passenger-choice" data-enter-role="passenger"><span class="welcome-choice-top"><span class="welcome-choice-icon">↗</span><span class="welcome-choice-tag">NATAFUTA SAFARI</span></span><strong>Abiria</strong><small>Tafuta bajaji iliyo karibu, tuma ombi na ufuatilie dereva kwenye ramani.</small><span class="welcome-arrow">Endelea kama abiria <b>→</b></span></button>

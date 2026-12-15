@@ -60,7 +60,7 @@ $logEvent = static function(int $actor,string $role,string $action,string $type=
 // Automatically end a driver's daily Work Mode after 24 hours.
 $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mode_until IS NOT NULL AND work_mode_until<=UTC_TIMESTAMP()");
 
- // Remove expired requests (and their linked bookings via ON DELETE CASCADE).
+ // Mark expired pending requests without deleting trip records.
  $db->exec("UPDATE ride_requests SET status='expired' WHERE status='pending' AND expires_at IS NOT NULL AND expires_at <= UTC_TIMESTAMP()");
  // Keep GPS history bounded; only recent positions are useful for live matching.
  if (random_int(1,40) === 1) {
@@ -229,7 +229,7 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
      $loc=$db->prepare('SELECT latitude,longitude,accuracy_m,recorded_at FROM driver_locations WHERE driver_id=? AND recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) ORDER BY id DESC LIMIT 1');
      $loc->execute([(int)$myRide['driver_id']]);
      $myRide['driver_location']=$loc->fetch()?:null;
-     $driver=$db->prepare('SELECT COALESCE(NULLIF(dp.display_name,''),u.full_name) AS full_name,dp.contact_phone FROM users u LEFT JOIN driver_profiles dp ON dp.user_id=u.id WHERE u.id=? LIMIT 1');$driver->execute([(int)$myRide['driver_id']]);
+     $driver=$db->prepare("SELECT COALESCE(NULLIF(dp.display_name,''),u.full_name) AS full_name,dp.contact_phone FROM users u LEFT JOIN driver_profiles dp ON dp.user_id=u.id WHERE u.id=? LIMIT 1");$driver->execute([(int)$myRide['driver_id']]);
      $driverInfo=$driver->fetch()?:[];$myRide['driver_name']=(string)($driverInfo['full_name']??'Dereva wa BajajiConnect');$myRide['driver_phone']=$driverInfo['contact_phone']??null;
    }
    out(['ok'=>true,'drivers'=>$drivers,'requests'=>$requests,'mine'=>$myRide,'live_counts'=>['drivers'=>(int)($liveCounts['drivers']??0),'passengers'=>(int)($liveCounts['passengers']??0)],'server_time'=>gmdate('c')]);

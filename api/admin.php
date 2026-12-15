@@ -36,6 +36,15 @@ try{
  }
  $adminId=(int)($_SESSION['bc_admin_id']??0);if($adminId<1)admin_out(['ok'=>false,'error'=>'Tafadhali ingia kama Admin.'],401);
  if(!hash_equals((string)($_SESSION['bc_admin_csrf']??''),(string)($in['csrf']??'')))admin_out(['ok'=>false,'error'=>'Session imeisha. Refresh ukurasa na ujaribu tena.'],419);
+ if($action==='change_password'){
+  $old=(string)($in['old_password']??'');$new=(string)($in['new_password']??'');
+  if(strlen($new)<12)admin_out(['ok'=>false,'error'=>'Password mpya iwe na angalau herufi 12.'],422);
+  $q=$db->prepare("SELECT password_hash FROM users WHERE id=? AND role='admin'");$q->execute([$adminId]);$hash=(string)$q->fetchColumn();
+  if($hash===''||!password_verify($old,$hash))admin_out(['ok'=>false,'error'=>'Password ya sasa si sahihi.'],403);
+  $db->prepare('UPDATE users SET password_hash=? WHERE id=?')->execute([password_hash($new,PASSWORD_DEFAULT),$adminId]);
+  $db->prepare("INSERT INTO audit_logs(actor_user_id,actor_role,action,entity_type,entity_id) VALUES(?,'admin','admin_password_changed','admin',?)")->execute([$adminId,$adminId]);
+  admin_out(['ok'=>true]);
+ }
  if($action==='dashboard'){
   $accounts=$db->query("SELECT u.id,COALESCE(NULLIF(dp.display_name,''),u.full_name) AS full_name,COALESCE(NULLIF(dp.contact_phone,''),u.phone) AS phone,u.email,u.role,u.is_verified,u.created_at FROM users u LEFT JOIN driver_profiles dp ON dp.user_id=u.id ORDER BY u.created_at DESC")->fetchAll();
   $payments=$db->query("SELECT p.id,p.driver_id,u.full_name AS driver_name,u.phone,p.amount,p.currency,p.payment_method,p.payment_reference,p.status,p.period_start,p.period_end,p.notes,p.created_at FROM driver_payments p JOIN users u ON u.id=p.driver_id ORDER BY p.created_at DESC")->fetchAll();

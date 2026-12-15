@@ -144,26 +144,33 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
 @media(max-height:700px) and (min-width:651px){.welcome-intro{margin:30px 0 20px}.welcome-choice{min-height:205px}.welcome-content{padding:0}}
 @media(prefers-reduced-motion:reduce){.welcome-light,.welcome-photo,.welcome-content{animation:none!important}.welcome-choice{transition:none}}
 
-/* Passenger view: calm, focused and inspired by the welcome screen */
-#passengerPanel{padding:clamp(16px,2vw,24px);border-radius:22px;background:linear-gradient(145deg,#102a24,#0b1c19);color:#f4fff8;box-shadow:0 16px 40px rgba(4,18,14,.16)}
-#passengerPanel .online-row{padding:0 0 16px;margin:0 0 18px;border-bottom:1px solid rgba(220,255,238,.13)}
-#passengerPanel .online-label{color:#f4fff8;font-size:1.08rem;font-weight:750;letter-spacing:-.025em}
+/* Passenger view: one clear task, styled to match the Welcome Page */
+#passengerPanel{padding:clamp(18px,2.2vw,26px);border-radius:24px;background:linear-gradient(145deg,rgba(8,29,24,.97),rgba(13,48,38,.96));color:#f4fff8;box-shadow:0 18px 48px rgba(4,18,14,.18);border:1px solid rgba(218,255,235,.12)}
+#passengerPanel .online-row{padding:0 0 15px;margin:0 0 20px;border-bottom:1px solid rgba(220,255,238,.14)}
+#passengerPanel .online-label{color:#f4fff8;font-size:1.16rem;font-weight:750;letter-spacing:-.035em}
 #passengerPanel .online-sub{color:#b6d2c5;font-size:.78rem}
-#passengerPanel .field-label{display:block;margin:17px 0 8px;color:#a8cdbb;font-size:.66rem;font-weight:800;letter-spacing:.11em}
-#passengerPanel .field{min-height:52px;padding:13px 15px;border:1px solid rgba(216,245,228,.22);border-radius:13px;background:rgba(255,255,255,.09);color:#fff;font-size:.94rem;box-shadow:none}
+#passengerPanel .field-label{display:block;margin:19px 0 8px;color:#a8cdbb;font-size:.64rem;font-weight:800;letter-spacing:.12em}
+#passengerPanel .field{width:100%;min-height:54px;padding:14px 16px;border:1px solid rgba(216,245,228,.2);border-radius:14px;background:rgba(255,255,255,.085);color:#fff;font-size:.94rem;box-shadow:none}
 #passengerPanel .field::placeholder{color:#b5c9bf}
-#passengerPanel .field:focus{border-color:#61e4bb;box-shadow:0 0 0 3px rgba(97,228,187,.13);outline:0}
+#passengerPanel .field:focus{border-color:#72e8bd;box-shadow:0 0 0 3px rgba(97,228,187,.13);outline:0}
 #passengerPanel .helper,#passengerPanel .destination-suggestions{display:none!important}
-#passengerPanel .destination-selected{display:block!important;margin-top:7px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.06);color:#bfe8d4;font-size:.72rem}
-#passengerPanel #locatePassenger{min-height:44px;margin-top:10px!important;border:1px solid rgba(123,238,196,.35);border-radius:12px;background:rgba(87,210,163,.12);color:#a9f4d3;font-weight:700}
-#passengerPanel #sendRequest{min-height:54px;margin-top:19px!important;border:0;border-radius:14px;background:linear-gradient(105deg,#5be0b2,#b4ef78);color:#08251b;font-size:.96rem;font-weight:850;box-shadow:0 10px 26px rgba(70,210,157,.17)}
-#passengerPanel #pickupResults,#passengerPanel #destinationResults{margin-top:7px;border:1px solid rgba(216,245,228,.18);border-radius:12px;overflow:hidden}
-#passengerPanel #pickupResults button,#passengerPanel #destinationResults button{width:100%;padding:12px 14px;text-align:left;background:#17352c;color:#effff6;border-bottom:1px solid rgba(255,255,255,.08)}
+#passengerPanel .destination-selected{display:none!important}
+#passengerPanel #locatePassenger{display:flex;align-items:center;justify-content:center;min-height:42px;margin-top:10px!important;padding:8px 12px;border:1px solid rgba(123,238,196,.25);border-radius:12px;background:rgba(87,210,163,.09);color:#b7f5d8;font-size:.8rem;font-weight:700}
+#passengerPanel #sendRequest{min-height:56px;margin-top:22px!important;border:0;border-radius:15px;background:linear-gradient(105deg,#5be0b2,#b4ef78);color:#08251b;font-size:.96rem;font-weight:850;letter-spacing:.01em;box-shadow:0 12px 28px rgba(70,210,157,.18)}
+#passengerPanel #pickupResults,#passengerPanel #destinationResults{margin-top:7px;border:1px solid rgba(216,245,228,.18);border-radius:13px;overflow:hidden;background:#102c23}
+#passengerPanel #pickupResults button,#passengerPanel #destinationResults button{width:100%;padding:13px 15px;text-align:left;background:#17352c;color:#effff6;border-bottom:1px solid rgba(255,255,255,.08)}
 #passengerPanel #passengerCount,#passengerPanel label[for="passengerCount"],#passengerPanel #pickDestination{display:none!important}
 body:has(#passengerPanel:not([hidden])) .app-head .app-sub{font-size:0}
-body:has(#passengerPanel:not([hidden])) .app-head .app-sub:after{content:"Chagua unapotoka na unakoenda.";font-size:.82rem;color:#a9c7b8}
-@media(max-width:767px){#passengerPanel{padding:15px;border-radius:18px}#passengerPanel .field{min-height:49px}#passengerPanel .online-label{font-size:1rem}}
-</style>
+body:has(#passengerPanel:not([hidden])) .app-head .app-sub:after{content:"Weka ulipo na unakoenda.";font-size:.82rem;color:#a9c7b8}
+body:has(#passengerPanel:not([hidden])) .map-legend{display:none!important}
+body:has(#passengerPanel:not([hidden])) .map-actions #zoomReset{display:none!important}
+@media(max-width:767px){
+ #passengerPanel{padding:17px 15px;border-radius:20px}
+ #passengerPanel .field{min-height:51px}
+ #passengerPanel .online-label{font-size:1.04rem}
+ #passengerPanel .field-label{margin-top:16px}
+ #passengerPanel #sendRequest{min-height:54px;margin-top:18px!important}
+}</style>
 
 <nav class="navbar sticky-top">
  <div class="container d-flex align-items-center justify-content-between">

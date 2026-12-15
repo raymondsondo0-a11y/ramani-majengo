@@ -201,7 +201,7 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
        <button class="btn-outlinex w-100 mt-2" id="saveDriverProfile" type="button">Hifadhi taarifa za dereva</button>
        <div class="helper">Taarifa hizi ni hiari. Abiria ataziona baada ya kukubali safari.</div>
       </div>
-      <div class="online-row"><div><div class="online-label">Niko tayari kupokea safari</div><div class="online-sub" id="onlineText">Uko Offline</div></div><input class="switch" id="onlineSwitch" type="checkbox" aria-label="Washa au zima hali ya online"></div>
+      <div class="online-row"><div><div class="online-label">Niko tayari kupokea safari</div><div class="online-sub" id="onlineText">Uko Offline · Work Mode hadi saa 24</div></div><input class="switch" id="onlineSwitch" type="checkbox" aria-label="Washa au zima hali ya online"></div>
       <div class="driver-gps-card">
        <div class="gps-orb">⌖</div>
        <div><div class="online-label">GPS ya dereva</div><div class="online-sub">Washa GPS ili upokee safari.</div></div>
@@ -344,7 +344,7 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
     $('mapStatus').textContent=accuracy>100?'GPS imepatikana, lakini bado si sahihi · ±'+accuracy+'m':'GPS imepatikana · Usahihi ±'+accuracy+'m';
     if(role==='passenger')setPickup(lat,lng,'GPS yangu · usahihi ±'+accuracy+'m');
     if(role==='driver'&&$('onlineSwitch').checked){
-     if(accuracy<=100)api({action:'location',role:'driver',online:true,lat,lng,accuracy:pos.coords.accuracy,heading:pos.coords.heading}).catch(e=>{toast(e.message);if(e.message.includes('Work Mode')){stopDriverGPS();$('onlineSwitch').checked=false;$('onlineText').textContent='Work Mode imeisha';}});
+     if(accuracy<=100)api({action:'location',role:'driver',online:true,lat,lng,accuracy:pos.coords.accuracy,heading:pos.coords.heading}).catch(e=>{toast(e.message);if(e.message.includes('Work Mode')){stopDriverGPS();$('onlineSwitch').checked=false;$('onlineText').textContent='Work Mode imeisha';api({action:'offline',role:'driver'}).catch(()=>{});}});
     }
     
     return true;

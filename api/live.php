@@ -211,9 +211,19 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
    $db->commit(); out(['ok'=>true,'status'=>'completed']);
  }
  if($action==='feed') {
+   // Record a new visit once per 30-minute inactive period; feed polling must not flood the audit trail.
+   $seen=$db->prepare('SELECT last_seen FROM user_presence WHERE user_id=? LIMIT 1');
+   $seen->execute([$uid]);$previousSeen=$seen->fetchColumn();
+   $isNewVisit=($previousSeen===false || $previousSeen===null || strtotime((string)$previousSeen.' UTC') < time()-1800);
    // Presence is refreshed by the existing 4-second dashboard poll.
    $presence=$db->prepare("INSERT INTO user_presence(user_id,role,last_seen) VALUES(?,?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE role=VALUES(role),last_seen=UTC_TIMESTAMP()");
    $presence->execute([$uid,$role]);
+   if($isNewVisit) {
+     $agent=substr((string)($_SERVER['HTTP_USER_AGENT']??''),0,240);
+     $ip=substr((string)($_SERVER['REMOTE_ADDR']??''),0,45);
+     $entry=$db->prepare("INSERT INTO audit_logs(actor_user_id,actor_role,action,entity_type,entity_id,details,ip_address) VALUES(?,?, 'user_entered_system','user',?,?,?)");
+     $entry->execute([$uid,$role,$uid,json_encode(['user_agent'=>$agent],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),$ip]);
+   }
    $liveCounts=$db->query("SELECT
      SUM(CASE WHEN p.role='driver' AND dp.is_online=1 AND (dp.work_mode_until IS NULL OR dp.work_mode_until>UTC_TIMESTAMP()) AND dl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m IS NOT NULL AND dl.accuracy_m <= 100 THEN 1 ELSE 0 END) AS drivers,
      SUM(CASE WHEN p.role='passenger' THEN 1 ELSE 0 END) AS passengers

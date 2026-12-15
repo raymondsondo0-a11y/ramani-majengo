@@ -286,6 +286,103 @@ body:has(#passengerPanel:not([hidden])) .map-legend{display:block!important;bott
  body:has(#passengerPanel:not([hidden])) .map-legend{bottom:10px;left:10px}
 }
 
+
+/* Driver screen: same cinematic Welcome Page treatment as passenger */
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))){
+ background:#07120f!important;color:#f7fff9;
+ background-image:linear-gradient(90deg,rgba(3,13,12,.91),rgba(3,13,12,.72)),linear-gradient(0deg,rgba(3,13,12,.3),rgba(3,13,12,.12)),url('https://cdn.jwplayer.com/thumbs/3IhJjlrd-1920.jpg')!important;
+ background-position:center!important;background-size:cover!important;background-attachment:fixed!important;
+}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-card{background:transparent!important;overflow:visible!important}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-head{
+ min-height:72px;padding:12px clamp(16px,3vw,34px);background:rgba(5,18,15,.72)!important;
+ backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.13)!important;color:#fff;
+}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-title{font-size:1rem;letter-spacing:.1em;color:#fff}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-title:before{content:"🛺";display:inline-grid;place-items:center;width:34px;height:34px;margin-right:10px;border:1px solid #ffffff40;border-radius:11px;background:#ffffff17;vertical-align:middle;font-size:18px}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-sub,
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .demo-badge{display:none!important}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .workspace{
+ grid-template-columns:minmax(310px,390px) minmax(0,1fr);gap:clamp(14px,2vw,24px);
+ padding:clamp(14px,2vw,24px);height:calc(100dvh - 72px);min-height:620px;
+}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .panel{
+ align-self:stretch;min-height:0;max-height:100%;padding:0;background:transparent;border:0;overflow-y:auto;overscroll-behavior:contain;
+ scrollbar-width:none;
+}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .panel::-webkit-scrollbar{display:none}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel{
+ padding:clamp(17px,2vw,23px);border:1px solid rgba(255,255,255,.2);border-radius:23px;
+ background:linear-gradient(135deg,rgba(13,31,26,.9),rgba(9,22,20,.82));
+ backdrop-filter:blur(18px);box-shadow:0 20px 60px rgba(0,0,0,.28);color:#f4fff8;
+}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .field-label{color:#b8ffb9;font-size:.65rem;letter-spacing:.12em}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .field{
+ min-height:48px;padding:12px 14px;border:1px solid rgba(216,245,228,.2);border-radius:13px;
+ background:rgba(255,255,255,.085);color:#fff;box-shadow:none;
+}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .field::placeholder{color:#b5c9bf}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .field:focus{border-color:#72e8bd;box-shadow:0 0 0 3px rgba(97,228,187,.13);outline:0}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .helper,
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .online-sub{color:#b6d2c5}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .online-row{
+ padding:13px 0;margin:14px 0;border-top:1px solid rgba(220,255,238,.14);border-bottom:1px solid rgba(220,255,238,.14);
+}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .online-label{color:#f4fff8;font-weight:800}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .driver-profile-box,
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .driver-gps-card,
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .stat,
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .request{
+ border:1px solid rgba(216,245,228,.15);border-radius:15px;background:rgba(255,255,255,.065);color:#f4fff8;
+}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .driver-profile-box{padding:14px}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .driver-gps-card{padding:13px;display:flex;align-items:center;gap:12px}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .stats{gap:10px}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .stat{padding:12px}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .stat strong{color:#b8ff42}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .stat span{color:#b6d2c5}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .request-route,
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .request-meta{color:#c1d5ca}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .request-name{color:#fff}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .btn-soft,
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .btn-outlinex{
+ min-height:43px;border:1px solid rgba(123,238,196,.28);border-radius:12px;background:rgba(87,210,163,.1);color:#c4f7df;font-weight:750;
+}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel #saveDriverProfile{
+ background:linear-gradient(105deg,#5be0b2,#b4ef78);color:#08251b;border:0;
+}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .map-panel{
+ position:relative;align-self:stretch;min-height:0;height:100%;border:1px solid rgba(255,255,255,.22);
+ border-radius:23px;overflow:hidden;background:#dfe8e1;box-shadow:0 20px 60px rgba(0,0,0,.3);
+}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .map-area{position:absolute;inset:0;width:100%;height:100%;min-height:0}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .map-top{top:15px;left:15px;right:15px}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .map-chip{background:rgba(8,29,24,.88);color:#f4fff8;border:1px solid rgba(255,255,255,.65);border-radius:13px;backdrop-filter:blur(12px)}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .map-chip small{color:#b8d8c8}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .map-actions button{background:rgba(255,255,255,.94);color:#176b4b;border:1px solid rgba(255,255,255,.65);border-radius:13px}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .map-legend{bottom:15px;left:15px;border-radius:13px}
+@media(max-width:767px){
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))){background-attachment:scroll!important}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-shell,
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-card{min-height:100dvh}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-head{min-height:60px;padding:8px 15px}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .workspace{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(260px,44dvh) minmax(48vh,1fr);
+  gap:12px;padding:12px;height:auto;min-height:calc(100dvh - 60px);
+ }
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .panel{
+  grid-row:1;max-height:44dvh;overflow-y:auto;padding:0;border:0;
+ }
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel{padding:15px;border-radius:19px}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .field{min-height:43px;padding:10px 12px;font-size:.88rem}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .online-row{margin:9px 0;padding:9px 0}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .stats{margin:10px 0}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .map-panel{grid-row:2;height:55vh;min-height:390px;border-radius:19px}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .map-area{height:100%;min-height:0}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .map-top{top:10px;left:10px;right:10px}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .map-legend{bottom:10px;left:10px}
+}
+
 </style>
 
 <nav class="navbar sticky-top">

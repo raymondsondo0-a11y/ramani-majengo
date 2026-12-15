@@ -581,8 +581,13 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  let mapTilesLoaded=false,labelsLoaded=false;
  function ensureMapTiles(){
   if(mapTilesLoaded)return;mapTilesLoaded=true;baseTiles.addTo(map);
-  const addLabels=()=>{if(labelsLoaded)return;labelsLoaded=true;roadLabels.addTo(map);};
-  if('requestIdleCallback' in window)requestIdleCallback(addLabels,{timeout:5000});else setTimeout(addLabels,1800);
+  const addLabels=()=>{
+   if(labelsLoaded)return;
+   // Subiri mtumiaji amalize kutafuta/kutumia form kabla ya kupakia ramani ya ziada.
+   if(Date.now()-lastActivityAt<8000){setTimeout(addLabels,4000);return;}
+   labelsLoaded=true;roadLabels.addTo(map);
+  };
+  setTimeout(addLabels,8000);
  }
  let userMarker=null,userCircle=null,driverWatch=null,passengerWatch=null,destinationMarker=null,pickupMarker=null,passengerDriverMarker=null;
  let pickupCoords=null,destinationCoords=null,livePassengerCoords=null,currentRole=null,searchTimer=null;

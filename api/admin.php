@@ -12,6 +12,12 @@ function admin_out(array $v,int $s=200):never{http_response_code($s);echo json_e
 function admin_body():array{$v=json_decode(file_get_contents('php://input'),true);return is_array($v)?$v:[];}
 try{
  $db=bajaji_db();
+ $columnExists=$db->prepare('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?');
+ foreach(['display_name'=>'VARCHAR(120) NULL','contact_phone'=>'VARCHAR(25) NULL','work_mode_until'=>'DATETIME NULL'] as $column=>$definition){
+  $columnExists->execute(['driver_profiles',$column]);
+  if((int)$columnExists->fetchColumn()===0)$db->exec('ALTER TABLE driver_profiles ADD COLUMN '.$column.' '.$definition);
+ }
+
  $db->exec("CREATE TABLE IF NOT EXISTS audit_logs (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,actor_user_id BIGINT UNSIGNED NULL,actor_role VARCHAR(30) NOT NULL,action VARCHAR(100) NOT NULL,entity_type VARCHAR(60) NULL,entity_id BIGINT UNSIGNED NULL,details JSON NULL,ip_address VARCHAR(45) NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_audit_created(created_at),KEY idx_audit_actor(actor_user_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
  $db->exec("CREATE TABLE IF NOT EXISTS driver_payments (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,driver_id BIGINT UNSIGNED NOT NULL,amount DECIMAL(12,2) NOT NULL,currency CHAR(3) NOT NULL DEFAULT 'TZS',payment_method VARCHAR(50) NOT NULL,payment_reference VARCHAR(120) NULL,period_start DATE NULL,period_end DATE NULL,status ENUM('pending','paid','cancelled') NOT NULL DEFAULT 'paid',notes VARCHAR(500) NULL,recorded_by BIGINT UNSIGNED NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_payment_driver(driver_id),KEY idx_payment_date(created_at),CONSTRAINT fk_payment_driver FOREIGN KEY(driver_id) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
  $in=admin_body();$action=(string)($in['action']??'');

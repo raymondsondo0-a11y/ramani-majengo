@@ -56,9 +56,20 @@ if($adminCount===0){
  if($action==='dashboard'){
   $accounts=$db->query("SELECT u.id,COALESCE(NULLIF(dp.display_name,''),u.full_name) AS full_name,COALESCE(NULLIF(dp.contact_phone,''),u.phone) AS phone,u.email,u.role,u.is_verified,u.created_at FROM users u LEFT JOIN driver_profiles dp ON dp.user_id=u.id ORDER BY u.created_at DESC")->fetchAll();
   $payments=$db->query("SELECT p.id,p.driver_id,u.full_name AS driver_name,u.phone,p.amount,p.currency,p.payment_method,p.payment_reference,p.status,p.period_start,p.period_end,p.notes,p.created_at FROM driver_payments p JOIN users u ON u.id=p.driver_id ORDER BY p.created_at DESC")->fetchAll();
-  $logs=$db->query("SELECT a.id,a.actor_user_id,COALESCE(u.full_name,'System') AS actor_name,a.actor_role,a.action,a.entity_type,a.entity_id,a.details,a.ip_address,a.created_at FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id ORDER BY a.created_at DESC")->fetchAll();
+  $logs=$db->query("SELECT a.id,a.actor_user_id,COALESCE(NULLIF(dp.display_name,''),u.full_name,'System') AS actor_name,a.actor_role,a.action,a.entity_type,a.entity_id,a.details,a.ip_address,a.created_at FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id LEFT JOIN driver_profiles dp ON dp.user_id=u.id ORDER BY a.created_at DESC LIMIT 500")->fetchAll();
   $stats=$db->query("SELECT (SELECT COUNT(*) FROM users) AS accounts,(SELECT COUNT(*) FROM users WHERE role='driver') AS drivers,(SELECT COUNT(*) FROM users WHERE role='passenger') AS passengers,(SELECT COUNT(*) FROM driver_profiles WHERE is_online=1) AS online_drivers,(SELECT COALESCE(SUM(amount),0) FROM driver_payments WHERE status='paid') AS paid_total")->fetch();
   admin_out(['ok'=>true,'name'=>$_SESSION['bc_admin_name']??'Admin','stats'=>$stats,'accounts'=>$accounts,'payments'=>$payments,'logs'=>$logs]);
+ }
+ if($action==='clear_logs'){
+  $db->beginTransaction();
+  try{
+   $deleted=(int)$db->query('SELECT COUNT(*) FROM audit_logs')->fetchColumn();
+   $db->exec('DELETE FROM audit_logs');
+   $st=$db->prepare("INSERT INTO audit_logs(actor_user_id,actor_role,action,entity_type,entity_id,details,ip_address) VALUES(?,'admin','audit_logs_cleared','audit_logs',NULL,?,?)");
+   $st->execute([$adminId,json_encode(['deleted_count'=>$deleted],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),substr((string)($_SERVER['REMOTE_ADDR']??''),0,45)]);
+   $db->commit();
+   admin_out(['ok'=>true,'deleted_count'=>$deleted]);
+  }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
  }
  if($action==='payment'){
   $driver=(int)($in['driver_id']??0);$amount=$in['amount']??null;$method=trim((string)($in['payment_method']??''));$status=(string)($in['status']??'paid');

@@ -71,6 +71,19 @@ if($adminCount===0){
    admin_out(['ok'=>true,'deleted_count'=>$deleted]);
   }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
  }
+ if($action==='delete_selected_logs'){
+  $ids=$in['log_ids']??[];
+  if(!is_array($ids)||count($ids)<1||count($ids)>500)admin_out(['ok'=>false,'error'=>'Chagua angalau log moja (kiwango cha juu 500).'],422);
+  $ids=array_values(array_unique(array_filter(array_map(static fn($v)=>filter_var($v,FILTER_VALIDATE_INT),$ids),static fn($v)=>$v!==false&&$v>0)));
+  if(!$ids)admin_out(['ok'=>false,'error'=>'Hakuna log sahihi iliyochaguliwa.'],422);
+  $marks=implode(',',array_fill(0,count($ids),'?'));
+  $st=$db->prepare("DELETE FROM audit_logs WHERE id IN ($marks)");
+  $st->execute($ids);
+  $deleted=$st->rowCount();
+  $audit=$db->prepare("INSERT INTO audit_logs(actor_user_id,actor_role,action,entity_type,details,ip_address) VALUES(?,'admin','selected_audit_logs_deleted','audit_logs',?,?)");
+  $audit->execute([$adminId,json_encode(['deleted_count'=>$deleted,'selected_ids'=>$ids],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),substr((string)($_SERVER['REMOTE_ADDR']??''),0,45)]);
+  admin_out(['ok'=>true,'deleted_count'=>$deleted]);
+ }
  if($action==='payment'){
   $driver=(int)($in['driver_id']??0);$amount=$in['amount']??null;$method=trim((string)($in['payment_method']??''));$status=(string)($in['status']??'paid');
   if($driver<1||!is_numeric($amount)||(float)$amount<=0||$method===''||!in_array($status,['paid','pending','cancelled'],true))admin_out(['ok'=>false,'error'=>'Jaza dereva, kiasi na njia sahihi ya malipo.'],422);

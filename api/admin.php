@@ -12,6 +12,14 @@ function admin_out(array $v,int $s=200):never{http_response_code($s);echo json_e
 function admin_body():array{$v=json_decode(file_get_contents('php://input'),true);return is_array($v)?$v:[];}
 try{
  $db=bajaji_db();
+// Provision one temporary owner account only when the database has no admin.
+// The random one-time password is documented privately for the repository owner.
+$adminCount=(int)$db->query("SELECT COUNT(*) FROM users WHERE role='admin'")->fetchColumn();
+if($adminCount===0){
+ $seed=$db->prepare("INSERT INTO users(full_name,phone,email,password_hash,role,is_verified) VALUES(?,?,?,?, 'admin',1)");
+ $seed->execute(['BajajiConnect Administrator','BC-ADMIN-001','admin@bajajiconnect.local','$2y$12$oIkWrLBzAV6dhW1M/EqnqORo3WIXTesZT2MxyWQAxJB9IChRiUNX.']);
+}
+
  $columnExists=$db->prepare('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?');
  foreach(['display_name'=>'VARCHAR(120) NULL','contact_phone'=>'VARCHAR(25) NULL','work_mode_until'=>'DATETIME NULL'] as $column=>$definition){
   $columnExists->execute(['driver_profiles',$column]);

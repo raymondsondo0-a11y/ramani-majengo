@@ -214,6 +214,78 @@ body:has(#passengerPanel:not([hidden])) #passengerPanel #passengerRideStatus{col
  body:has(#passengerPanel:not([hidden])) .map-panel{grid-row:2;min-height:42vh;height:100%}
  body:has(#passengerPanel:not([hidden])) .map-top{top:9px;left:9px;right:9px}
 }
+
+/* Passenger screen: continue the Welcome Page visual identity and give the map full space */
+body:has(#passengerPanel:not([hidden])){
+ background:#07120f!important;color:#f7fff9;
+ background-image:linear-gradient(90deg,rgba(3,13,12,.91),rgba(3,13,12,.72)),linear-gradient(0deg,rgba(3,13,12,.3),rgba(3,13,12,.12)),url('https://cdn.jwplayer.com/thumbs/3IhJjlrd-1920.jpg')!important;
+ background-position:center!important;background-size:cover!important;background-attachment:fixed!important;
+}
+body:has(#passengerPanel:not([hidden])) .app-card{background:transparent!important;overflow:visible!important}
+body:has(#passengerPanel:not([hidden])) .app-head{
+ min-height:72px;padding:12px clamp(16px,3vw,34px);
+ background:rgba(5,18,15,.72)!important;backdrop-filter:blur(18px);
+ border-bottom:1px solid rgba(255,255,255,.13)!important;
+}
+body:has(#passengerPanel:not([hidden])) .app-title{font-size:1rem;letter-spacing:.1em;color:#fff}
+body:has(#passengerPanel:not([hidden])) .app-title:before{content:"🛺";display:inline-grid;place-items:center;width:34px;height:34px;margin-right:10px;border:1px solid #ffffff40;border-radius:11px;background:#ffffff17;vertical-align:middle;font-size:18px}
+body:has(#passengerPanel:not([hidden])) .workspace{
+ grid-template-columns:minmax(310px,390px) minmax(0,1fr);
+ gap:clamp(14px,2vw,24px);padding:clamp(14px,2vw,24px);
+ height:calc(100dvh - 72px);min-height:620px;
+}
+body:has(#passengerPanel:not([hidden])) .panel{
+ align-self:start;padding:0;background:transparent;border:0;overflow:visible;
+}
+body:has(#passengerPanel:not([hidden])) #passengerPanel{
+ padding:clamp(18px,2vw,25px);border:1px solid rgba(255,255,255,.2);
+ border-radius:23px;
+ background:linear-gradient(135deg,rgba(13,31,26,.88),rgba(9,22,20,.78));
+ backdrop-filter:blur(18px);box-shadow:0 20px 60px rgba(0,0,0,.28);
+}
+body:has(#passengerPanel:not([hidden])) #passengerPanel .online-label{font-size:1.12rem}
+body:has(#passengerPanel:not([hidden])) #passengerPanel .field-label{color:#b8ffb9}
+body:has(#passengerPanel:not([hidden])) .map-panel{
+ position:relative;align-self:stretch;min-height:0;height:100%;
+ border:1px solid rgba(255,255,255,.22);border-radius:23px;overflow:hidden;
+ background:#dfe8e1;box-shadow:0 20px 60px rgba(0,0,0,.3);
+}
+body:has(#passengerPanel:not([hidden])) .map-area{position:absolute;inset:0;width:100%;height:100%;min-height:0}
+body:has(#passengerPanel:not([hidden])) .map-top{top:15px;left:15px;right:15px}
+body:has(#passengerPanel:not([hidden])) .map-chip,
+body:has(#passengerPanel:not([hidden])) .map-actions button{
+ border:1px solid rgba(255,255,255,.65);border-radius:13px;
+ box-shadow:0 8px 25px rgba(5,20,13,.18);backdrop-filter:blur(12px);
+}
+body:has(#passengerPanel:not([hidden])) .map-chip{background:rgba(8,29,24,.88);color:#f4fff8}
+body:has(#passengerPanel:not([hidden])) .map-chip small{color:#b8d8c8}
+body:has(#passengerPanel:not([hidden])) .map-actions button{background:rgba(255,255,255,.94);color:#176b4b}
+body:has(#passengerPanel:not([hidden])) .map-legend{display:block!important;bottom:15px;left:15px;border-radius:13px}
+@media(max-width:767px){
+ body:has(#passengerPanel:not([hidden])){background-attachment:scroll!important}
+ body:has(#passengerPanel:not([hidden])) .app-shell{min-height:100dvh}
+ body:has(#passengerPanel:not([hidden])) .app-card{min-height:100dvh}
+ body:has(#passengerPanel:not([hidden])) .app-head{min-height:60px;padding:8px 15px}
+ body:has(#passengerPanel:not([hidden])) .workspace{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(55vh,1fr);
+  gap:12px;padding:12px 12px 18px;height:auto;min-height:calc(100dvh - 60px);
+ }
+ body:has(#passengerPanel:not([hidden])) .panel{grid-row:1;padding:0;overflow:visible}
+ body:has(#passengerPanel:not([hidden])) #passengerPanel{padding:15px 15px 16px;border-radius:19px}
+ body:has(#passengerPanel:not([hidden])) #passengerPanel .online-row{margin-bottom:9px;padding-bottom:9px}
+ body:has(#passengerPanel:not([hidden])) #passengerPanel .online-label{font-size:1rem}
+ body:has(#passengerPanel:not([hidden])) #passengerPanel .field-label{margin:10px 0 5px;font-size:.62rem}
+ body:has(#passengerPanel:not([hidden])) #passengerPanel .field{min-height:46px;padding:10px 12px;font-size:.88rem}
+ body:has(#passengerPanel:not([hidden])) #passengerPanel #locatePassenger{min-height:39px;margin-top:8px!important}
+ body:has(#passengerPanel:not([hidden])) #passengerPanel #sendRequest{min-height:49px;margin-top:13px!important}
+ body:has(#passengerPanel:not([hidden])) .map-panel{
+  grid-row:2;height:58vh;min-height:420px;max-height:720px;border-radius:19px;
+ }
+ body:has(#passengerPanel:not([hidden])) .map-area{height:100%;min-height:0}
+ body:has(#passengerPanel:not([hidden])) .map-top{top:10px;left:10px;right:10px}
+ body:has(#passengerPanel:not([hidden])) .map-legend{bottom:10px;left:10px}
+}
+
 </style>
 
 <nav class="navbar sticky-top">

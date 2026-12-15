@@ -84,6 +84,32 @@ if($adminCount===0){
   $audit->execute([$adminId,json_encode(['deleted_count'=>$deleted,'selected_ids'=>$ids],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),substr((string)($_SERVER['REMOTE_ADDR']??''),0,45)]);
   admin_out(['ok'=>true,'deleted_count'=>$deleted]);
  }
+ if($action==='delete_selected_accounts'){
+  $raw=$in['account_ids']??[];
+  if(!is_array($raw)||count($raw)<1||count($raw)>100)admin_out(['ok'=>false,'error'=>'Chagua angalau akaunti moja (kiwango cha juu 100).'],422);
+  $ids=[];
+  foreach($raw as $value){$id=filter_var($value,FILTER_VALIDATE_INT);if($id!==false&&$id>0)$ids[]=(int)$id;}
+  $ids=array_values(array_unique($ids));
+  if(!$ids)admin_out(['ok'=>false,'error'=>'Hakuna akaunti sahihi iliyochaguliwa.'],422);
+  if(in_array($adminId,$ids,true))admin_out(['ok'=>false,'error'=>'Huwezi kufuta akaunti unayotumia sasa.'],403);
+  $db->beginTransaction();
+  try{
+   $marks=implode(',',array_fill(0,count($ids),'?'));
+   $lock=$db->prepare("SELECT id,role,full_name FROM users WHERE id IN ($marks) FOR UPDATE");
+   $lock->execute($ids);$targets=$lock->fetchAll();
+   if(count($targets)!==count($ids))throw new DomainException('Baadhi ya akaunti hazipo tena. Refresh ukurasa kisha jaribu tena.');
+   foreach($targets as $target){if((string)$target['role']==='admin')throw new DomainException('Akaunti za Admin zinalindwa na haziwezi kufutwa hapa.');}
+   $del=$db->prepare("DELETE FROM users WHERE id IN ($marks) AND role IN ('driver','passenger')");
+   $del->execute($ids);$deleted=$del->rowCount();
+   if($deleted!==count($ids))throw new RuntimeException('Si akaunti zote zilizofutwa; hakuna mabadiliko yaliyohifadhiwa.');
+   $names=array_map(static fn($x)=>['id'=>(int)$x['id'],'role'=>(string)$x['role']],$targets);
+   $audit=$db->prepare("INSERT INTO audit_logs(actor_user_id,actor_role,action,entity_type,details,ip_address) VALUES(?,'admin','selected_accounts_deleted','users',?,?,?)");
+   $audit->execute([$adminId,json_encode(['deleted_accounts'=>$names,'deleted_count'=>$deleted,'related_records'=>'Related records configured with ON DELETE CASCADE were removed.'],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),substr((string)($_SERVER['REMOTE_ADDR']??''),0,45)]);
+   $db->commit();
+   admin_out(['ok'=>true,'deleted_count'=>$deleted]);
+  }catch(DomainException $e){if($db->inTransaction())$db->rollBack();admin_out(['ok'=>false,'error'=>$e->getMessage()],403);}
+   catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
+ }
  if($action==='payment'){
   $driver=(int)($in['driver_id']??0);$amount=$in['amount']??null;$method=trim((string)($in['payment_method']??''));$status=(string)($in['status']??'paid');
   if($driver<1||!is_numeric($amount)||(float)$amount<=0||$method===''||!in_array($status,['paid','pending','cancelled'],true))admin_out(['ok'=>false,'error'=>'Jaza dereva, kiasi na njia sahihi ya malipo.'],422);

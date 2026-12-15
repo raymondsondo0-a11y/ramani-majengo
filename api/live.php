@@ -12,13 +12,14 @@ if (is_file($pushConfig)) require_once $pushConfig;
 function out(array $data, int $code=200): never { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES); exit; }
 function body(): array { $v=json_decode(file_get_contents('php://input'),true); return is_array($v)?$v:[]; }
 
-function send_driver_pushes(PDO $db, int $requestId, string $pickup, string $destination): void {
+function send_driver_pushes(PDO $db, int $requestId, string $pickup, string $destination, float $pickupLat, float $pickupLng): void {
  $public=(string)(getenv('BAJAJICONNECT_VAPID_PUBLIC_KEY') ?: '');
  $private=(string)(getenv('BAJAJICONNECT_VAPID_PRIVATE_KEY') ?: '');
  if($public==='' || $private==='' || !is_file(__DIR__.'/../vendor/autoload.php')) return;
  try {
   require_once __DIR__.'/../vendor/autoload.php';
-  $rows=$db->query("SELECT s.id,s.endpoint,s.public_key,s.auth_token FROM driver_push_subscriptions s JOIN driver_profiles dp ON dp.user_id=s.user_id WHERE dp.is_online=1")->fetchAll();
+  $near=$db->prepare("SELECT s.id,s.endpoint,s.public_key,s.auth_token FROM driver_push_subscriptions s JOIN driver_profiles dp ON dp.user_id=s.user_id JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=s.user_id) WHERE dp.is_online=1 AND dp.work_mode_until>UTC_TIMESTAMP() AND dl.recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m<=100 AND (6371*ACOS(LEAST(1,COS(RADIANS(?))*COS(RADIANS(dl.latitude))*COS(RADIANS(dl.longitude)-RADIANS(?))+SIN(RADIANS(?))*SIN(RADIANS(dl.latitude)))))<=5");
+  $near->execute([$pickupLat,$pickupLng,$pickupLat]);$rows=$near->fetchAll();
   if(!$rows) return;
   $webPush=new \Minishlink\WebPush\WebPush(['VAPID'=>['subject'=>'mailto:admin@aicah.kesug.com','publicKey'=>$public,'privateKey'=>$private]],['TTL'=>90,'urgency'=>'high']);
   foreach($rows as $row) {
@@ -55,10 +56,10 @@ $logEvent = static function(int $actor,string $role,string $action,string $type=
  $q->execute([$actor,$role,$action,$type!==''?$type:null,$entity?:null,json_encode($details,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),substr((string)($_SERVER['REMOTE_ADDR']??''),0,45)]);
 };
 // Automatically end a driver's daily Work Mode after 24 hours.
-$db->exec("UPDATE driver_profiles SET is_online=0,work_mode_until=NULL WHERE is_online=1 AND work_mode_until IS NOT NULL AND work_mode_until<=UTC_TIMESTAMP()");
+$db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mode_until IS NOT NULL AND work_mode_until<=UTC_TIMESTAMP()");
 
  // Remove expired requests (and their linked bookings via ON DELETE CASCADE).
- $db->exec("DELETE FROM ride_requests WHERE expires_at IS NOT NULL AND expires_at <= UTC_TIMESTAMP()");
+ $db->exec("UPDATE ride_requests SET status='expired' WHERE status='pending' AND expires_at IS NOT NULL AND expires_at <= UTC_TIMESTAMP()");
  // Keep GPS history bounded; only recent positions are useful for live matching.
  if (random_int(1,40) === 1) {
    $db->exec("DELETE FROM driver_locations WHERE recorded_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 24 HOUR)");
@@ -115,10 +116,13 @@ $db->exec("UPDATE driver_profiles SET is_online=0,work_mode_until=NULL WHERE is_
    if($role!=='driver') out(['ok'=>false,'error'=>'Dereva pekee anaweza kutuma GPS.'],403);
    // Allow a driver to go offline without sending coordinates or GPS accuracy.
    if(empty($input['online'])) {
-     $db->prepare('UPDATE driver_profiles SET is_online=0 WHERE user_id=?')->execute([$uid]);
+     $db->prepare('UPDATE driver_profiles SET is_online=0,work_mode_until=NULL WHERE user_id=?')->execute([$uid]);
+     $logEvent($uid,'driver','work_mode_stopped','driver',$uid);
      out(['ok'=>true,'online'=>false]);
    }
    if(!coords($input['lat']??null,-90,90)||!coords($input['lng']??null,-180,180)) out(['ok'=>false,'error'=>'GPS coordinates si sahihi.'],422);
+   $mode=$db->prepare('SELECT work_mode_until FROM driver_profiles WHERE user_id=?');$mode->execute([$uid]);$modeUntil=$mode->fetchColumn();
+   if($modeUntil && strtotime((string)$modeUntil.' UTC')<=time()) out(['ok'=>false,'error'=>'Work Mode ya leo imeisha. Zima switch kisha uiwashe tena kuanza siku mpya.'],409);
    $accuracy=$input['accuracy']??null;
    if(!coords($accuracy,0.1,100)) out(['ok'=>false,'error'=>'GPS haijathibitisha eneo. Usahihi lazima uwe mita 100 au chini.'],422);
    $online=!empty($input['online'])?1:0;
@@ -126,7 +130,7 @@ $db->exec("UPDATE driver_profiles SET is_online=0,work_mode_until=NULL WHERE is_
      $st=$db->prepare('INSERT INTO driver_locations(driver_id,latitude,longitude,heading,accuracy_m,recorded_at) VALUES(?,?,?,?,?,UTC_TIMESTAMP())');
      $st->execute([$uid,$input['lat'],$input['lng'],isset($input['heading'])?(int)$input['heading']:null,(float)$accuracy]);
    }
-   $db->prepare('UPDATE driver_profiles SET is_online=?,work_mode_until=IF(?=1,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 24 HOUR),NULL) WHERE user_id=?')->execute([$online,$online,$uid]);
+   $db->prepare('UPDATE driver_profiles SET is_online=?,work_mode_until=IF(?=1,COALESCE(work_mode_until,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 24 HOUR)),NULL) WHERE user_id=?')->execute([$online,$online,$uid]);
    $logEvent($uid,'driver',$online?'work_mode_started':'work_mode_stopped','driver',$uid,['accuracy_m'=>(float)$accuracy]);
    out(['ok'=>true,'online'=>(bool)$online,'work_mode_until'=>$online?gmdate('c',time()+86400):null,'accuracy_m'=>(float)$accuracy]);
  }
@@ -149,7 +153,8 @@ $db->exec("UPDATE driver_profiles SET is_online=0,work_mode_until=NULL WHERE is_
    $st=$db->prepare("INSERT INTO ride_requests(passenger_id,pickup_label,pickup_lat,pickup_lng,destination_label,destination_lat,destination_lng,passenger_count,status,expires_at) VALUES(?,?,?,?,?,?,?,?, 'pending', DATE_ADD(UTC_TIMESTAMP(),INTERVAL 30 MINUTE))");
    $st->execute([$uid,mb_substr($pickup,0,180),$input['pickup_lat'],$input['pickup_lng'],mb_substr($dest,0,180),$input['destination_lat'],$input['destination_lng'],$count]);
    $newRequestId=(int)$db->lastInsertId();
-   send_driver_pushes($db,$newRequestId,$pickup,$dest);
+   send_driver_pushes($db,$newRequestId,$pickup,$dest,(float)$input['pickup_lat'],(float)$input['pickup_lng']);
+   $logEvent($uid,'passenger','ride_requested','ride_request',$newRequestId,['pickup'=>$pickup,'destination'=>$dest]);
    out(['ok'=>true,'request_id'=>$newRequestId]);
  }
  if($action==='decline') {
@@ -193,13 +198,13 @@ $db->exec("UPDATE driver_profiles SET is_online=0,work_mode_until=NULL WHERE is_
    $presence=$db->prepare("INSERT INTO user_presence(user_id,role,last_seen) VALUES(?,?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE role=VALUES(role),last_seen=UTC_TIMESTAMP()");
    $presence->execute([$uid,$role]);
    $liveCounts=$db->query("SELECT
-     SUM(CASE WHEN p.role='driver' AND dp.is_online=1 AND (dp.work_mode_until IS NULL OR dp.work_mode_until>UTC_TIMESTAMP()) AND dl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m IS NOT NULL AND dl.accuracy_m <= 100 THEN 1 ELSE 0 END) AS drivers,
+     SUM(CASE WHEN p.role='driver' AND dp.is_online=1 AND dp.work_mode_until>UTC_TIMESTAMP() AND dl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m IS NOT NULL AND dl.accuracy_m <= 100 THEN 1 ELSE 0 END) AS drivers,
      SUM(CASE WHEN p.role='passenger' THEN 1 ELSE 0 END) AS passengers
      FROM user_presence p
      LEFT JOIN driver_profiles dp ON dp.user_id=p.user_id
      LEFT JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=p.user_id)
      WHERE p.last_seen >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 90 SECOND)")->fetch() ?: ['drivers'=>0,'passengers'=>0];
-   $drivers=$db->query("SELECT u.id,dl.latitude,dl.longitude,dl.recorded_at FROM driver_profiles dp JOIN users u ON u.id=dp.user_id JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=u.id) WHERE dp.is_online=1 AND (dp.work_mode_until IS NULL OR dp.work_mode_until>UTC_TIMESTAMP()) AND dl.accuracy_m IS NOT NULL AND dl.accuracy_m <= 100 AND dl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE)")->fetchAll();
+   $drivers=$db->query("SELECT u.id,dl.latitude,dl.longitude,dl.recorded_at FROM driver_profiles dp JOIN users u ON u.id=dp.user_id JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=u.id) WHERE dp.is_online=1 AND dp.work_mode_until>UTC_TIMESTAMP() AND dl.accuracy_m IS NOT NULL AND dl.accuracy_m <= 100 AND dl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE)")->fetchAll();
    $requests=[];
    if($role==='driver') {
      $q=$db->prepare("SELECT r.id,r.pickup_label,r.pickup_lat,r.pickup_lng,r.destination_label,r.destination_lat,r.destination_lng,r.passenger_count,r.status,r.created_at,(6371*ACOS(LEAST(1,COS(RADIANS(r.pickup_lat))*COS(RADIANS(dl.latitude))*COS(RADIANS(dl.longitude)-RADIANS(r.pickup_lng))+SIN(RADIANS(r.pickup_lat))*SIN(RADIANS(dl.latitude))))) AS distance_km FROM ride_requests r JOIN driver_profiles dp ON dp.user_id=? AND dp.is_online=1 JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=?) WHERE r.status='pending' AND (r.expires_at IS NULL OR r.expires_at>UTC_TIMESTAMP()) AND dl.recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m<=100 AND NOT EXISTS(SELECT 1 FROM ride_request_declines x WHERE x.request_id=r.id AND x.driver_id=?) HAVING distance_km<=5 ORDER BY distance_km ASC,r.created_at DESC LIMIT 100");

@@ -47,6 +47,8 @@ $columnExists = static function(string $table,string $column) use ($db): bool {
  $q->execute([$table,$column]); return (int)$q->fetchColumn()>0;
 };
 if(!$columnExists('driver_profiles','work_mode_until')) $db->exec('ALTER TABLE driver_profiles ADD COLUMN work_mode_until DATETIME NULL AFTER is_online');
+if(!$columnExists('driver_profiles','display_name')) $db->exec('ALTER TABLE driver_profiles ADD COLUMN display_name VARCHAR(120) NULL AFTER bajaji_registration');
+if(!$columnExists('driver_profiles','contact_phone')) $db->exec('ALTER TABLE driver_profiles ADD COLUMN contact_phone VARCHAR(25) NULL AFTER display_name');
 if(!$columnExists('ride_requests','completed_at')) $db->exec('ALTER TABLE ride_requests ADD COLUMN completed_at DATETIME NULL AFTER expires_at');
 $db->exec("CREATE TABLE IF NOT EXISTS ride_request_declines (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,request_id BIGINT UNSIGNED NOT NULL,driver_id BIGINT UNSIGNED NOT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),UNIQUE KEY uq_decline_driver_request(request_id,driver_id),KEY idx_decline_driver(driver_id),CONSTRAINT fk_decline_request FOREIGN KEY(request_id) REFERENCES ride_requests(id) ON DELETE CASCADE,CONSTRAINT fk_decline_driver FOREIGN KEY(driver_id) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 $db->exec("CREATE TABLE IF NOT EXISTS audit_logs (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,actor_user_id BIGINT UNSIGNED NULL,actor_role VARCHAR(30) NOT NULL,action VARCHAR(100) NOT NULL,entity_type VARCHAR(60) NULL,entity_id BIGINT UNSIGNED NULL,details JSON NULL,ip_address VARCHAR(45) NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_audit_created(created_at),KEY idx_audit_actor(actor_user_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
@@ -95,6 +97,17 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
  $action=(string)($input['action'] ?? $_GET['action'] ?? 'feed');
 
 
+ if($action==='driver_profile') {
+   if($role!=='driver') out(['ok'=>false,'error'=>'Dereva pekee anaweza kubadilisha taarifa hizi.'],403);
+   $name=trim((string)($input['display_name']??''));$phone=preg_replace('/[^0-9+]/','',(string)($input['contact_phone']??''));
+   if($name===''||mb_strlen($name)>120) out(['ok'=>false,'error'=>'Weka jina lako.'],422);
+   if($phone!==''&&!preg_match('/^\+?[0-9]{9,15}$/',$phone)) out(['ok'=>false,'error'=>'Namba ya simu si sahihi.'],422);
+   $st=$db->prepare('UPDATE driver_profiles SET display_name=?,contact_phone=? WHERE user_id=?');
+   $st->execute([$name,$phone!==''?$phone:null,$uid]);
+   $db->prepare('UPDATE users SET full_name=? WHERE id=?')->execute([$name,$uid]);
+   $logEvent($uid,'driver','driver_profile_updated','driver',$uid);
+   out(['ok'=>true]);
+ }
  if($action==='push_subscribe') {
    if($role!=='driver') out(['ok'=>false,'error'=>'Dereva pekee anaweza kusajili notifications.'],403);
    $sub=$input['subscription']??[];
@@ -216,8 +229,8 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
      $loc=$db->prepare('SELECT latitude,longitude,accuracy_m,recorded_at FROM driver_locations WHERE driver_id=? AND recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) ORDER BY id DESC LIMIT 1');
      $loc->execute([(int)$myRide['driver_id']]);
      $myRide['driver_location']=$loc->fetch()?:null;
-     $driver=$db->prepare('SELECT full_name FROM users WHERE id=? LIMIT 1');$driver->execute([(int)$myRide['driver_id']]);
-     $myRide['driver_name']=(string)($driver->fetchColumn()?:'Dereva wa BajajiConnect');
+     $driver=$db->prepare('SELECT COALESCE(NULLIF(dp.display_name,''),u.full_name) AS full_name,dp.contact_phone FROM users u LEFT JOIN driver_profiles dp ON dp.user_id=u.id WHERE u.id=? LIMIT 1');$driver->execute([(int)$myRide['driver_id']]);
+     $driverInfo=$driver->fetch()?:[];$myRide['driver_name']=(string)($driverInfo['full_name']??'Dereva wa BajajiConnect');$myRide['driver_phone']=$driverInfo['contact_phone']??null;
    }
    out(['ok'=>true,'drivers'=>$drivers,'requests'=>$requests,'mine'=>$myRide,'live_counts'=>['drivers'=>(int)($liveCounts['drivers']??0),'passengers'=>(int)($liveCounts['passengers']??0)],'server_time'=>gmdate('c')]);
  }

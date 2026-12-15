@@ -1,0 +1,13 @@
+{
+  "appId": "com.bajajiconnect.app",
+  "appName": "BajajiConnect",
+  "webDir": "www",
+  "server": {
+    "url": "https://aicah.kesug.com",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

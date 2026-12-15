@@ -197,7 +197,7 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
      <div id="driverPanel">
       <div class="driver-profile-box">
        <label class="field-label" for="driverDisplayName">JINA LAKO</label><input class="field" id="driverDisplayName" maxlength="120" placeholder="Mfano: Juma" autocomplete="name">
-       <label class="field-label" for="driverContactPhone">NAMBA YA SIMU (HIARI)</label><input class="field" id="driverContactPhone" class="field" type="tel" maxlength="16" placeholder="Mfano: 07XXXXXXXX" autocomplete="tel">
+       <label class="field-label" for="driverContactPhone">NAMBA YA SIMU (HIARI)</label><input class="field" id="driverContactPhone" type="tel" maxlength="16" placeholder="Mfano: 07XXXXXXXX" autocomplete="tel">
        <button class="btn-outlinex w-100 mt-2" id="saveDriverProfile" type="button">Hifadhi taarifa za dereva</button>
        <div class="helper">Taarifa hizi ni hiari. Abiria ataziona baada ya kukubali safari.</div>
       </div>

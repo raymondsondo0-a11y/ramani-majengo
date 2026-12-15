@@ -195,6 +195,12 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
       <button class="role-btn" id="passengerTab" type="button">👤 Abiria</button>
      </div>
      <div id="driverPanel">
+      <div class="driver-profile-box">
+       <label class="field-label" for="driverDisplayName">JINA LAKO</label><input class="field" id="driverDisplayName" maxlength="120" placeholder="Mfano: Juma" autocomplete="name">
+       <label class="field-label" for="driverContactPhone">NAMBA YA SIMU (HIARI)</label><input class="field" id="driverContactPhone" class="field" type="tel" maxlength="16" placeholder="Mfano: 07XXXXXXXX" autocomplete="tel">
+       <button class="btn-outlinex w-100 mt-2" id="saveDriverProfile" type="button">Hifadhi taarifa za dereva</button>
+       <div class="helper">Taarifa hizi ni hiari. Abiria ataziona baada ya kukubali safari.</div>
+      </div>
       <div class="online-row"><div><div class="online-label">Niko tayari kupokea safari</div><div class="online-sub" id="onlineText">Uko Offline</div></div><input class="switch" id="onlineSwitch" type="checkbox" aria-label="Washa au zima hali ya online"></div>
       <div class="driver-gps-card">
        <div class="gps-orb">⌖</div>
@@ -310,7 +316,14 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
   await api({action:'push_subscribe',role:'driver',subscription:subscription.toJSON()});
   updateNotificationStatus();return true;
  }
-  $('enableDriverNotifications').addEventListener('click',async()=>{const btn=$('enableDriverNotifications');btn.disabled=true;btn.textContent='Inaunganisha...';try{await enableWebPush();const reg=await navigator.serviceWorker.ready;await reg.showNotification('BajajiConnect',{body:'Push notifications zimeunganishwa kikamilifu.',icon:'/favicon.ico',badge:'/favicon.ico',tag:'bajajiconnect-test'});toast('Web Push imeunganishwa kwenye simu.');}catch(e){toast(e.message||'Imeshindikana kuunganisha Web Push.');}finally{btn.disabled=false;updateNotificationStatus();}});
+  $('saveDriverProfile').addEventListener('click',async()=>{
+  const name=$('driverDisplayName').value.trim(),phone=$('driverContactPhone').value.trim();
+  if(!name){toast('Weka jina lako kwanza.');return;}
+  const b=$('saveDriverProfile');b.disabled=true;b.textContent='Inahifadhi...';
+  try{await api({action:'driver_profile',role:'driver',display_name:name,contact_phone:phone});toast('Taarifa za dereva zimehifadhiwa.');}
+  catch(e){toast(e.message);}finally{b.disabled=false;b.textContent='Hifadhi taarifa za dereva';}
+ });
+ $('enableDriverNotifications').addEventListener('click',async()=>{const btn=$('enableDriverNotifications');btn.disabled=true;btn.textContent='Inaunganisha...';try{await enableWebPush();const reg=await navigator.serviceWorker.ready;await reg.showNotification('BajajiConnect',{body:'Push notifications zimeunganishwa kikamilifu.',icon:'/favicon.ico',badge:'/favicon.ico',tag:'bajajiconnect-test'});toast('Web Push imeunganishwa kwenye simu.');}catch(e){toast(e.message||'Imeshindikana kuunganisha Web Push.');}finally{btn.disabled=false;updateNotificationStatus();}});
 
  updateNotificationStatus();
  if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').then(async reg=>{const sub=await reg.pushManager.getSubscription();if(sub&&Notification.permission==='granted'){$('notificationStatus').textContent='✓ Simu hii imesajiliwa kupokea Web Push hata browser ikiwa imefungwa.';$('enableDriverNotifications').textContent='✓ Web Push imeunganishwa';}}).catch(()=>{});}
@@ -467,10 +480,10 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
   $('destinationSelected').textContent='✓ Safari yako iliyohifadhiwa: '+mine.destination_label;
   if(mine.status==='pending'||mine.status==='accepted'){
     const accepted=mine.status==='accepted';
-    box.innerHTML='<div class="request"><b>Ombi #'+mine.id+'</b><div class="request-route">'+(accepted?('Dereva '+esc(mine.driver_name||'amekubali')+' amekubali safari yako. Namba ya safari #'+mine.id+'.'):'Ombi lako limehifadhiwa. Subiri dereva akubali.')+'</div><span class="request-distance">'+(accepted?'DEREVA AMEKUBALI':'INASUBIRI DEREVA')+'</span><button class="btn-primaryx w-100 mt-2" id="confirmBoarded">✓ Nimepata bajaji · Nimepanda</button></div>';
+    box.innerHTML='<div class="request"><b>Ombi #'+mine.id+'</b><div class="request-route">'+(accepted?('Dereva: '+esc(mine.driver_name||'amekubali')+(mine.driver_phone?' · Simu: '+esc(mine.driver_phone):'')+'. Safari #'+mine.id+'.'):'Ombi lako limehifadhiwa. Subiri dereva akubali.')+'</div><span class="request-distance">'+(accepted?'DEREVA AMEKUBALI':'INASUBIRI DEREVA')+'</span><button class="btn-primaryx w-100 mt-2" id="confirmBoarded">✓ Nimepata bajaji · Nimepanda</button></div>';
     $('confirmBoarded').addEventListener('click',()=>completeRide(+mine.id));return;
   }
-  box.innerHTML='<div class="request"><div class="request-route">Ombi lako limeondolewa.</div></div>';
+  box.innerHTML='<div class="request"><div class="request-route">'+(mine.status==='completed'?'✓ Umehakikisha umepata bajaji. Historia ya safari imehifadhiwa.':'Ombi lako halipo tena.')+'</div></div>';
  }
  async function refreshFeed(){if(feedBusy)return;feedBusy=true;try{const j=await api({action:'feed',role:currentRole});if(currentRole==='driver'){const fresh=j.requests.filter(x=>x.status==='pending'&&!knownRequestIds.has(String(x.id)));if(feedInitialized&&Notification.permission==='granted'&&fresh.length){navigator.serviceWorker.ready.then(reg=>{fresh.forEach(x=>reg.showNotification('Ombi jipya la BajajiConnect',{body:'Pickup: '+x.pickup_label+' · Kwenda: '+x.destination_label,tag:'bajajiconnect-ride-'+x.id,icon:'/favicon.ico',badge:'/favicon.ico',data:{url:'/?role=driver'}}));}).catch(()=>{});if(navigator.vibrate)navigator.vibrate([250,100,250]);}j.requests.forEach(x=>knownRequestIds.add(String(x.id)));feedInitialized=true;}driverLayer.clearLayers();requestLayer.clearLayers();
  $('nearbyCount').textContent=j.drivers.length;$('matchingCount').textContent=j.requests.filter(x=>x.status==='pending').length;

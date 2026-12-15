@@ -18,7 +18,7 @@ function send_driver_pushes(PDO $db, int $requestId, string $pickup, string $des
  if($public==='' || $private==='' || !is_file(__DIR__.'/../vendor/autoload.php')) return;
  try {
   require_once __DIR__.'/../vendor/autoload.php';
-  $near=$db->prepare("SELECT s.id,s.endpoint,s.public_key,s.auth_token FROM driver_push_subscriptions s JOIN driver_profiles dp ON dp.user_id=s.user_id JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=s.user_id) WHERE dp.is_online=1 AND dp.work_mode_until>UTC_TIMESTAMP() AND dl.recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m<=100 AND (6371*ACOS(LEAST(1,COS(RADIANS(?))*COS(RADIANS(dl.latitude))*COS(RADIANS(dl.longitude)-RADIANS(?))+SIN(RADIANS(?))*SIN(RADIANS(dl.latitude)))))<=5");
+  $near=$db->prepare("SELECT s.id,s.endpoint,s.public_key,s.auth_token FROM driver_push_subscriptions s JOIN driver_profiles dp ON dp.user_id=s.user_id JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=s.user_id) WHERE dp.is_online=1 AND (dp.work_mode_until IS NULL OR dp.work_mode_until>UTC_TIMESTAMP()) AND dl.recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m<=100 AND (6371*ACOS(LEAST(1,COS(RADIANS(?))*COS(RADIANS(dl.latitude))*COS(RADIANS(dl.longitude)-RADIANS(?))+SIN(RADIANS(?))*SIN(RADIANS(dl.latitude)))))<=5");
   $near->execute([$pickupLat,$pickupLng,$pickupLat]);$rows=$near->fetchAll();
   if(!$rows) return;
   $webPush=new \Minishlink\WebPush\WebPush(['VAPID'=>['subject'=>'mailto:admin@aicah.kesug.com','publicKey'=>$public,'privateKey'=>$private]],['TTL'=>90,'urgency'=>'high']);
@@ -147,9 +147,9 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
      $st=$db->prepare('INSERT INTO driver_locations(driver_id,latitude,longitude,heading,accuracy_m,recorded_at) VALUES(?,?,?,?,?,UTC_TIMESTAMP())');
      $st->execute([$uid,$input['lat'],$input['lng'],isset($input['heading'])?(int)$input['heading']:null,(float)$accuracy]);
    }
-   $db->prepare('UPDATE driver_profiles SET is_online=?,work_mode_until=IF(?=1,COALESCE(work_mode_until,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 24 HOUR)),NULL) WHERE user_id=?')->execute([$online,$online,$uid]);
+   $db->prepare('UPDATE driver_profiles SET is_online=?,work_mode_until=NULL WHERE user_id=?')->execute([$online,$online,$uid]);
    $logEvent($uid,'driver',$online?'work_mode_started':'work_mode_stopped','driver',$uid,['accuracy_m'=>(float)$accuracy]);
-   out(['ok'=>true,'online'=>(bool)$online,'work_mode_until'=>$online?gmdate('c',time()+86400):null,'accuracy_m'=>(float)$accuracy]);
+   out(['ok'=>true,'online'=>(bool)$online,'work_mode_until'=>null,'accuracy_m'=>(float)$accuracy]);
  }
  if($action==='offline') {
    if($role!=='driver') out(['ok'=>false,'error'=>'Dereva pekee.'],403);
@@ -215,13 +215,13 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
    $presence=$db->prepare("INSERT INTO user_presence(user_id,role,last_seen) VALUES(?,?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE role=VALUES(role),last_seen=UTC_TIMESTAMP()");
    $presence->execute([$uid,$role]);
    $liveCounts=$db->query("SELECT
-     SUM(CASE WHEN p.role='driver' AND dp.is_online=1 AND dp.work_mode_until>UTC_TIMESTAMP() AND dl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m IS NOT NULL AND dl.accuracy_m <= 100 THEN 1 ELSE 0 END) AS drivers,
+     SUM(CASE WHEN p.role='driver' AND dp.is_online=1 AND (dp.work_mode_until IS NULL OR dp.work_mode_until>UTC_TIMESTAMP()) AND dl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m IS NOT NULL AND dl.accuracy_m <= 100 THEN 1 ELSE 0 END) AS drivers,
      SUM(CASE WHEN p.role='passenger' THEN 1 ELSE 0 END) AS passengers
      FROM user_presence p
      LEFT JOIN driver_profiles dp ON dp.user_id=p.user_id
      LEFT JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=p.user_id)
      WHERE p.last_seen >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 90 SECOND)")->fetch() ?: ['drivers'=>0,'passengers'=>0];
-   $driverSql="SELECT u.id,dl.latitude,dl.longitude,dl.recorded_at FROM driver_profiles dp JOIN users u ON u.id=dp.user_id JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=u.id) WHERE dp.is_online=1 AND dp.work_mode_until>UTC_TIMESTAMP() AND dl.accuracy_m IS NOT NULL AND dl.accuracy_m<=100 AND dl.recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE)";
+   $driverSql="SELECT u.id,dl.latitude,dl.longitude,dl.recorded_at FROM driver_profiles dp JOIN users u ON u.id=dp.user_id JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=u.id) WHERE dp.is_online=1 AND (dp.work_mode_until IS NULL OR dp.work_mode_until>UTC_TIMESTAMP()) AND dl.accuracy_m IS NOT NULL AND dl.accuracy_m<=100 AND dl.recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE)";
    if($role==='passenger'){
      if(coords($input['passenger_lat']??null,-90,90)&&coords($input['passenger_lng']??null,-180,180)){
        $driverSql.=" AND (6371*ACOS(LEAST(1,COS(RADIANS(?))*COS(RADIANS(dl.latitude))*COS(RADIANS(dl.longitude)-RADIANS(?))+SIN(RADIANS(?))*SIN(RADIANS(dl.latitude)))))<=5";

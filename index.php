@@ -145,7 +145,6 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
 @media(prefers-reduced-motion:reduce){.welcome-light,.welcome-photo,.welcome-content{animation:none!important}.welcome-choice{transition:none}}
 
 /* Passenger view: calm, focused and inspired by the welcome screen */
-body:has(#passengerPanel:not([hidden])) .role-switch{display:none!important}
 #passengerPanel{padding:clamp(16px,2vw,24px);border-radius:22px;background:linear-gradient(145deg,#102a24,#0b1c19);color:#f4fff8;box-shadow:0 16px 40px rgba(4,18,14,.16)}
 #passengerPanel .online-row{padding:0 0 16px;margin:0 0 18px;border-bottom:1px solid rgba(220,255,238,.13)}
 #passengerPanel .online-label{color:#f4fff8;font-size:1.08rem;font-weight:750;letter-spacing:-.025em}
@@ -154,7 +153,8 @@ body:has(#passengerPanel:not([hidden])) .role-switch{display:none!important}
 #passengerPanel .field{min-height:52px;padding:13px 15px;border:1px solid rgba(216,245,228,.22);border-radius:13px;background:rgba(255,255,255,.09);color:#fff;font-size:.94rem;box-shadow:none}
 #passengerPanel .field::placeholder{color:#b5c9bf}
 #passengerPanel .field:focus{border-color:#61e4bb;box-shadow:0 0 0 3px rgba(97,228,187,.13);outline:0}
-#passengerPanel .helper,#passengerPanel .destination-suggestions,#passengerPanel .destination-selected{display:none!important}
+#passengerPanel .helper,#passengerPanel .destination-suggestions{display:none!important}
+#passengerPanel .destination-selected{display:block!important;margin-top:7px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.06);color:#bfe8d4;font-size:.72rem}
 #passengerPanel #locatePassenger{min-height:44px;margin-top:10px!important;border:1px solid rgba(123,238,196,.35);border-radius:12px;background:rgba(87,210,163,.12);color:#a9f4d3;font-weight:700}
 #passengerPanel #sendRequest{min-height:54px;margin-top:19px!important;border:0;border-radius:14px;background:linear-gradient(105deg,#5be0b2,#b4ef78);color:#08251b;font-size:.96rem;font-weight:850;box-shadow:0 10px 26px rgba(70,210,157,.17)}
 #passengerPanel #pickupResults,#passengerPanel #destinationResults{margin-top:7px;border:1px solid rgba(216,245,228,.18);border-radius:12px;overflow:hidden}

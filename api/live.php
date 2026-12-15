@@ -85,15 +85,17 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
  if (!in_array($role,['driver','passenger'],true)) out(['ok'=>false,'error'=>'Role si sahihi.'],400);
  $phone='anon-'.($role==='driver'?'d-':'p-').substr(hash('sha256',$token),0,18);
  $q=$db->prepare('SELECT id FROM users WHERE phone=? LIMIT 1'); $q->execute([$phone]); $user=$q->fetch();
+ $newUserCreated=false;
  if (!$user) {
    $db->beginTransaction();
    $ins=$db->prepare("INSERT INTO users(full_name,phone,password_hash,role,is_verified) VALUES(?,?,?,?,0)");
    $ins->execute([$role==='driver'?'Dereva wa BajajiConnect':'Abiria wa BajajiConnect',$phone,password_hash(bin2hex(random_bytes(24)),PASSWORD_DEFAULT),$role]);
    $uid=(int)$db->lastInsertId();
    if($role==='driver') { $reg='AUTO-'.str_pad((string)$uid,12,'0',STR_PAD_LEFT); $p=$db->prepare('INSERT INTO driver_profiles(user_id,bajaji_registration,is_online) VALUES(?,?,0)'); $p->execute([$uid,$reg]); }
-   $db->commit(); $user=['id'=>$uid];
+   $db->commit(); $user=['id'=>$uid];$newUserCreated=true;
  }
  $uid=(int)$user['id'];
+ if($newUserCreated)$logEvent($uid,$role,'phase1_identity_created','user',$uid);
  $action=(string)($input['action'] ?? $_GET['action'] ?? 'feed');
 
 
@@ -117,12 +119,14 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
    if(!filter_var($endpoint,FILTER_VALIDATE_URL)||!str_starts_with($endpoint,'https://')||$p256dh===''||$auth==='') out(['ok'=>false,'error'=>'Taarifa za Web Push hazijakamilika.'],422);
    $st=$db->prepare('INSERT INTO driver_push_subscriptions(user_id,endpoint,endpoint_hash,public_key,auth_token) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE user_id=VALUES(user_id),endpoint=VALUES(endpoint),public_key=VALUES(public_key),auth_token=VALUES(auth_token),updated_at=CURRENT_TIMESTAMP');
    $st->execute([$uid,$endpoint,hash('sha256',$endpoint),$p256dh,$auth]);
+   $logEvent($uid,'driver','push_subscription_added','driver',$uid);
    out(['ok'=>true,'push'=>'subscribed']);
  }
  if($action==='push_unsubscribe') {
    if($role!=='driver') out(['ok'=>false,'error'=>'Dereva pekee.'],403);
    $endpoint=(string)($input['endpoint']??'');
    if($endpoint!=='') {$st=$db->prepare('DELETE FROM driver_push_subscriptions WHERE user_id=? AND endpoint_hash=?');$st->execute([$uid,hash('sha256',$endpoint)]);}
+   $logEvent($uid,'driver','push_subscription_removed','driver',$uid);
    out(['ok'=>true,'push'=>'unsubscribed']);
  }
  if($action==='location') {

@@ -810,7 +810,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   }else if(passengerDriverMarker){map.removeLayer(passengerDriverMarker);passengerDriverMarker=null;}
  }
  if(j.mine){$('mapStatus').textContent=j.mine.status==='accepted'&&currentRole==='passenger'?'Dereva anakuelekea · eneo linasasishwa live':'Ombi lako #'+j.mine.id+': '+j.mine.status;}
- }catch(e){console.warn(e);$('mapStatus').textContent='Dashboard inasubiri muunganisho wa database';}finally{feedBusy=false;}}
+ }catch(e){console.error('BajajiConnect dashboard feed error:',e);$('mapStatus').textContent='Dashboard haijapakia: '+(e&&e.message?String(e.message).slice(0,180):'Hitilafu isiyojulikana');}finally{feedBusy=false;}}
  let routeFilterTimer=null;
  $('routeFilter').addEventListener('input',()=>{lastActivityAt=Date.now();clearTimeout(routeFilterTimer);routeFilterTimer=setTimeout(refreshFeed,350);});
  refreshFeed();setInterval(refreshFeed,4000);

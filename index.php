@@ -589,7 +589,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   };
   setTimeout(addLabels,8000);
  }
- let userMarker=null,userCircle=null,driverWatch=null,passengerWatch=null,destinationMarker=null,pickupMarker=null,passengerDriverMarker=null;
+ let userMarker=null,userCircle=null,driverWatch=[],driverFallbackTimer=null,passengerWatch=[],destinationMarker=null,pickupMarker=null,passengerDriverMarker=null;
  let pickupCoords=null,destinationCoords=null,livePassengerCoords=null,currentRole=null,searchTimer=null;
  const deviceToken=(()=>{let t=localStorage.getItem('bc_device_token');if(!t){const a=new Uint8Array(32);crypto.getRandomValues(a);t=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('bc_device_token',t);}return t;})();
  if($('deviceIdentity'))$('deviceIdentity').textContent='BC-'+deviceToken.slice(0,8).toUpperCase();
@@ -741,19 +741,30 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
    },gpsError);
   }
   function setDriverLiveState(on){const badge=$('driverLiveBadge');if(!badge)return;badge.classList.toggle('online',!!on);badge.classList.toggle('offline',!on);badge.innerHTML='<i></i> '+(on?'LIVE · ONLINE':'OFFLINE');}
-   function stopDriverGPS(){if(driverWatch!==null){navigator.geolocation.clearWatch(driverWatch);driverWatch=null;}setDriverLiveState(false);}
+   function stopDriverGPS(){
+   if(driverFallbackTimer){clearTimeout(driverFallbackTimer);driverFallbackTimer=null;}
+   if(Array.isArray(driverWatch))driverWatch.forEach(id=>navigator.geolocation.clearWatch(id));
+   else if(driverWatch!==null)navigator.geolocation.clearWatch(driverWatch);
+   driverWatch=[];setDriverLiveState(false);
+  }
   function startDriverGPS(){
    if(!navigator.geolocation){toast('GPS haipatikani kwenye browser hii.');$('onlineSwitch').checked=false;return;}
    stopDriverGPS();
    $('onlineText').textContent='Inatafuta location ya simu...';setDriverLiveState(false);
    getPositionWithFallback(pos=>{
     if(!paintLocation(pos,'driver')){$('onlineSwitch').checked=false;$('onlineText').textContent='Location haijapatikana';return;}
-    driverWatch=navigator.geolocation.watchPosition(p=>paintLocation(p,'driver'),err=>{
-     if(err.code===1){gpsError(err);return;}
-     $('onlineText').textContent='GPS dhaifu; inatumia network location...';
-     if(driverWatch!==null)navigator.geolocation.clearWatch(driverWatch);
-     driverWatch=navigator.geolocation.watchPosition(p=>paintLocation(p,'driver'),gpsError,{enableHighAccuracy:false,maximumAge:15000,timeout:45000});
-    },{enableHighAccuracy:true,maximumAge:10000,timeout:45000});
+    const trackError=err=>{
+     if(err&&err.code===1){gpsError(err);$('onlineSwitch').checked=false;stopDriverGPS();$('onlineText').textContent='Ruhusa ya location inahitajika';return;}
+     $('onlineText').textContent='GPS inaendelea kutafuta; inatumia pia network location...';
+    };
+    const track={enableHighAccuracy:true,maximumAge:10000,timeout:45000};
+    driverWatch.push(navigator.geolocation.watchPosition(p=>paintLocation(p,'driver'),trackError,track));
+    driverFallbackTimer=setTimeout(()=>{
+     if(!$('onlineSwitch').checked)return;
+     $('onlineText').textContent='Inatumia GPS na network location kwa ufuatiliaji live...';
+     const network={enableHighAccuracy:false,maximumAge:15000,timeout:45000};
+     driverWatch.push(navigator.geolocation.watchPosition(p=>paintLocation(p,'driver'),trackError,network));
+    },8000);
     $('onlineText').textContent='Location inafuatiliwa · Unapokea maombi';setDriverLiveState(true);
     toast('Uko Online. Location imepatikana · ±'+Math.round(pos.coords.accuracy||0)+'m');
    },err=>{

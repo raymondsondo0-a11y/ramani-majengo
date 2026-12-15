@@ -670,7 +670,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
     map.setView(p,Math.max(map.getZoom(),17));
     $('mapStatus').textContent='Location halisi imepatikana · Usahihi ±'+Math.round(accuracy)+'m';
     if(role==='passenger'){livePassengerCoords={lat,lng,accuracy};setPickup(lat,lng,'GPS yangu · usahihi ±'+Math.round(accuracy)+'m');}
-    if(role==='driver'&&$('onlineSwitch').checked){
+    if(role==='driver'&&$('onlineSwitch').checked&&!nativeLocationPlugin()){
      api({action:'location',role:'driver',online:true,lat,lng,accuracy,heading:pos.coords.heading}).catch(e=>{toast(e.message);if(e.message.includes('Work Mode')){stopDriverGPS();$('onlineSwitch').checked=false;$('onlineText').textContent='Work Mode imeisha';api({action:'offline',role:'driver'}).catch(()=>{});}});
     }
     return true;

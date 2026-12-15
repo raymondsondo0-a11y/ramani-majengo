@@ -1,42 +1,33 @@
-# BajajiConnect (Dodoma)
+# BajajiConnect — Phase 1
 
-BajajiConnect is a ride-request and route-matching platform concept connecting bajaji drivers and passengers in Dodoma, Tanzania.
+## Phase 1 access
+- Abiria na madereva wanaingia bila kujisajili. Mfumo hutengeneza utambulisho wa kifaa (device token).
+- Welcome page ina chaguo la Abiria/Mteja au Dereva.
+- Phase 2 registration/login haijawezeshwa; inaweza kuongezwa baadaye bila kubadilisha ride API contract.
 
-## Current stage
+## Driver Work Mode and matching
+- Dereva huingia Work Mode kwa kuwasha location na kuthibitisha GPS accuracy ya mita 100 au chini.
+- Work Mode hudumu saa 24 tangu kuanzishwa; baada ya hapo dereva huondolewa Online. Ili kuanza siku nyingine, zima kisha washa Work Mode tena.
+- Maombi yanaonyeshwa kwa madereva walio Online wenye GPS hai (dakika 3 zilizopita), accuracy <=100m na umbali wa hadi km 5 kutoka pickup.
+- Dereva anaweza kukubali au kukataa ombi. Kukataa kunaliondoa kwenye orodha ya dereva huyo pekee.
+- Push notifications zinatumwa kwa madereva walio subscribed na walio ndani ya km 5. Uwasilishaji halisi unategemea VAPID keys, ruhusa ya browser, HTTPS na uwezo wa browser/OS.
 
-The root index.php is the first responsive interface prototype. It includes:
-- Driver and passenger dashboard previews
-- Dodoma map powered by Leaflet and OpenStreetMap
-- Browser geolocation permission flow
-- Sample driver and passenger markers
-- Sample route requests and booking interactions
+## Ride history
+- Abiria ndiye anayethibitisha kuwa amepata bajaji. Ombi hubadilishwa kuwa completed badala ya kufutwa.
+- Booking na historia vinabaki kwenye database.
 
-IMPORTANT: The visible map markers and ride requests are demo data. The current homepage does not yet create real accounts, save bookings, or send live requests to drivers. Those require backend and database integration.
+## Admin
+- Admin dashboard: `/admin.php`.
+- Admin anaweza kuona accounts, kurekodi malipo na kuona audit logs.
+- Malipo yanayorekodiwa ni kumbukumbu za malipo yaliyofanyika nje ya mfumo; hakuna payment gateway iliyounganishwa.
+- Admin account ya kwanza: fungua phpMyAdmin, chagua database ya BajajiConnect, kisha import `database/admin-account.sql`.
+- Username ya muda: `BC-ADMIN-001`. Badilisha password baada ya kuingia kwa mara ya kwanza.
+- Admin SQL ina hash ya password ya muda. Usisambaze faili hiyo kwa watu wasiopaswa kupata dashboard.
 
-## Hosting target
+## Database
+Schema mpya iko `database/bajajiconnect.sql`. API pia hutengeneza tables za audit/payment/declines na kuongeza columns zinazokosekana kwa migration ya hatua kwa hatua.
 
-The existing GitHub Actions deployment workflow targets the InfinityFree directory:
- /aicah.kesug.com/htdocs/
-
-It expects these GitHub Actions repository secrets:
-- INFINITYFREE_FTP_USERNAME
-- INFINITYFREE_FTP_PASSWORD
-- OPENAI_API_KEY (used by the existing Ramani Majengo API workflow; BajajiConnect itself does not need this key)
-
-Never commit .env, database passwords, FTP credentials, or API keys.
-
-## Database foundation
-
-database/bajajiconnect.sql contains the initial MySQL schema for users, driver profiles, ride requests, driver location history, bookings, and notifications. Import it into the InfinityFree database through phpMyAdmin when backend integration is ready.
-
-## Laravel and InfinityFree note
-
-The selected long-term backend is Laravel. InfinityFree does not provide SSH, Composer, or Artisan on its free shared hosting. A Laravel deployment therefore needs dependencies built in GitHub Actions and a carefully prepared shared-hosting layout. This repository currently contains the UI prototype and SQL foundation; it is not yet a complete Laravel application.
-
-## Privacy and safety
-
-- Ask users for browser location permission.
-- Do not expose a passenger's exact pickup location publicly.
-- Share precise pickup details only with the driver after an appropriate booking step.
-- Expire old requests and stale driver locations.
-- Verify driver identity and bajaji details before enabling public driver accounts.
+## Deployment
+- PR changes must pass the Validate BajajiConnect workflow.
+- Deployment to InfinityFree is only triggered by pushes to `main`. Check the deployment workflow result before treating the live website as updated.
+- Configure database credentials and VAPID secrets on the hosting/GitHub Actions environment. Never commit `api/db-config.php`, private VAPID keys or FTP credentials.

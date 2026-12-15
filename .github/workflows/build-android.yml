@@ -46,6 +46,7 @@ jobs:
           JAVA_DIR="$APP_DIR/java/com/bajajiconnect/app"
           mkdir -p "$JAVA_DIR"
           cp native/android/LocationPlugin.java "$JAVA_DIR/LocationPlugin.java"
+          cp native/android/DriverLocationService.java "$JAVA_DIR/DriverLocationService.java"
           cat > "$JAVA_DIR/MainActivity.java" <<'JAVA'
           package com.bajajiconnect.app;
 
@@ -67,11 +68,17 @@ jobs:
           for permission in [
               "android.permission.ACCESS_COARSE_LOCATION",
               "android.permission.ACCESS_FINE_LOCATION",
+              "android.permission.FOREGROUND_SERVICE",
+              "android.permission.FOREGROUND_SERVICE_LOCATION",
+              "android.permission.POST_NOTIFICATIONS",
               "android.permission.INTERNET"
           ]:
               tag = f'<uses-permission android:name="{permission}" />'
               if tag not in xml:
                   xml = xml.replace("<application", tag + "\n    <application", 1)
+          service = '<service android:name=".DriverLocationService" android:exported="false" android:foregroundServiceType="location" />'
+          if service not in xml:
+              xml = xml.replace("</application>", service + "\\n    </application>")
           manifest.write_text(xml)
           gradle = Path("android/app/build.gradle")
           g = gradle.read_text()

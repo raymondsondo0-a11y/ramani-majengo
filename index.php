@@ -96,6 +96,33 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
 .sidebar-note{margin-top:auto;padding:14px;border:1px solid #e2ece4;border-radius:14px;background:#f6faf7;color:#65736a;font-size:.73rem;line-height:1.6}
 @media(max-width:720px){.menu-toggle{width:42px;height:42px}.sidebar-drawer{padding:18px 15px}}
 
+
+/* Driver usability refinements */
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .header-notify{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:7px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.12);color:#fff;font-weight:750}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .bell-motion{display:inline-block;font-size:18px;animation:bellWiggle 1.8s ease-in-out infinite;transform-origin:top center}
+@keyframes bellWiggle{0%,75%,100%{transform:rotate(0)}80%{transform:rotate(16deg)}85%{transform:rotate(-14deg)}90%{transform:rotate(10deg)}95%{transform:rotate(-6deg)}}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .driver-live-badge{display:inline-flex;align-items:center;gap:5px;margin-left:7px;padding:4px 8px;border-radius:30px;font-size:.61rem;font-weight:900;letter-spacing:.06em;vertical-align:middle}
+.driver-live-badge i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.driver-live-badge.offline{color:#ffd2c9;background:#a52e2638}.driver-live-badge.online{color:#a8ffca;background:#15965c38}.driver-live-badge.online i{animation:livePulse 1.2s infinite}
+@keyframes livePulse{50%{opacity:.35;box-shadow:0 0 0 5px #4be69b25}}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel{padding:clamp(12px,1.5vw,18px)}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .driver-profile-box{padding:11px}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .field-label{margin-top:5px;margin-bottom:4px}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .field{min-height:40px;padding:8px 11px}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .helper{font-size:.72rem;line-height:1.35}
+@media(max-width:767px){
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .workspace{grid-template-rows:auto minmax(280px,36vh);height:auto;min-height:0;align-items:start}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .panel{grid-row:1;max-height:none;height:auto;overflow:visible;min-height:0}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel{padding:11px}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .driver-profile-box{padding:10px}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .field{min-height:38px;padding:7px 10px;font-size:.86rem}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .online-row{margin:7px 0;padding:8px 0}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #driverPanel .stats{margin:8px 0}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .map-panel{grid-row:2;height:36vh;min-height:280px}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .app-head .demo-badge{display:none!important}
+ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .notify-label{display:none}
+}
+
 </style>
 <style id="bajajiconnect-gaming-mode">
 :root{--game-cyan:#35e0ff;--game-lime:#b8ff42;--game-violet:#a879ff}
@@ -430,7 +457,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   <div class="app-card">
    <div class="app-head">
     <div><div class="app-title">BAJAJICONNECT</div><div class="app-sub">Chagua Dereva au Abiria.</div></div>
-    <span class="demo-badge">RAMANI YA DODOMA</span>
+    <div class="d-flex align-items-center gap-2"><button class="header-notify" id="enableDriverNotifications" type="button" aria-label="Washa notifications" title="Washa notifications"><span class="bell-motion">🔔</span><span class="notify-label">Arifa</span></button><span class="demo-badge">RAMANI YA DODOMA</span></div>
    </div>
    <div class="workspace">
     <aside class="panel">
@@ -445,7 +472,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
        <button class="btn-outlinex w-100 mt-2" id="saveDriverProfile" type="button">Hifadhi taarifa za dereva</button>
        <div class="helper">Taarifa hizi ni hiari. Abiria ataziona baada ya kukubali safari.</div>
       </div>
-      <div class="online-row"><div><div class="online-label">Niko tayari kupokea safari</div><div class="online-sub" id="onlineText">Uko Offline · Work Mode hadi saa 24</div></div><input class="switch" id="onlineSwitch" type="checkbox" aria-label="Washa au zima hali ya online"></div>
+      <div class="online-row"><div><div class="online-label">Niko tayari kupokea safari <span class="driver-live-badge offline" id="driverLiveBadge"><i></i> OFFLINE</span></div><div class="online-sub" id="onlineText">Washa ili uanze kupokea safari.</div></div><input class="switch" id="onlineSwitch" type="checkbox" aria-label="Washa au zima hali ya online"></div>
       <div class="driver-gps-card">
        <div class="gps-orb">⌖</div>
        <div><div class="online-label">GPS ya dereva</div><div class="online-sub">Washa GPS ili upokee safari.</div></div>
@@ -546,7 +573,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  let feedBusy=false;
  let knownRequestIds=new Set();
  let feedInitialized=false;
- function updateNotificationStatus(){const el=$('notificationStatus');const btn=$('enableDriverNotifications');if(!el||!btn)return;if(!('Notification' in window)){el.textContent='Browser hii haitumii notifications.';btn.disabled=true;return;}if(Notification.permission==='granted'){el.textContent='✓ Notifications zimeruhusiwa kwenye browser hii.';btn.textContent='✓ Notifications zimewashwa';}else if(Notification.permission==='denied'){el.textContent='Notifications zimezuiwa. Ruhusu kupitia Site settings za browser.';btn.textContent='Notifications zimezuiwa';}else{el.textContent='Bonyeza hapa na uruhusu notifications kwenye simu.';btn.textContent='🔔 Ruhusu notifications';}}
+ function updateNotificationStatus(){const el=$('notificationStatus');const btn=$('enableDriverNotifications');if(!el||!btn)return;if(!('Notification' in window)){el.textContent='Browser hii haitumii notifications.';btn.disabled=true;return;}if(Notification.permission==='granted'){el.textContent='✓ Arifa zimewashwa kwenye simu.';btn.title='Arifa zimewashwa';btn.setAttribute('aria-label','Arifa zimewashwa');btn.classList.add('notify-enabled');}else if(Notification.permission==='denied'){el.textContent='Arifa zimezuiwa. Ruhusu kupitia mipangilio ya tovuti kwenye browser.';btn.title='Arifa zimezuiwa';}else{el.textContent='Gusa kengele juu na uruhusu arifa kwenye simu.';btn.title='Washa notifications za safari';btn.setAttribute('aria-label','Washa notifications za safari');btn.classList.remove('notify-enabled');}}
 
  const VAPID_PUBLIC_KEY='BBuwvfqponDIKUzE9hagwCxjzbvWIepQ-kHLm3fewhN58b8-rkhQn8_exjeo7QnIjbTJ_BwvQWQjo0kP8zyhKNY';
  function urlBase64ToUint8Array(base64String){const padding='='.repeat((4-base64String.length%4)%4);const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(base64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));}
@@ -652,11 +679,12 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
     if(paintLocation(pos,role))toast('Location imepatikana · usahihi unaokadiriwa ±'+Math.round(pos.coords.accuracy||0)+'m');
    },gpsError);
   }
-  function stopDriverGPS(){if(driverWatch!==null){navigator.geolocation.clearWatch(driverWatch);driverWatch=null;}}
+  function setDriverLiveState(on){const badge=$('driverLiveBadge');if(!badge)return;badge.classList.toggle('online',!!on);badge.classList.toggle('offline',!on);badge.innerHTML='<i></i> '+(on?'LIVE · ONLINE':'OFFLINE');}
+   function stopDriverGPS(){if(driverWatch!==null){navigator.geolocation.clearWatch(driverWatch);driverWatch=null;}setDriverLiveState(false);}
   function startDriverGPS(){
    if(!navigator.geolocation){toast('GPS haipatikani kwenye browser hii.');$('onlineSwitch').checked=false;return;}
    stopDriverGPS();
-   $('onlineText').textContent='Inatafuta location ya simu...';
+   $('onlineText').textContent='Inatafuta location ya simu...';setDriverLiveState(false);
    getPositionWithFallback(pos=>{
     if(!paintLocation(pos,'driver')){$('onlineSwitch').checked=false;$('onlineText').textContent='Location haijapatikana';return;}
     driverWatch=navigator.geolocation.watchPosition(p=>paintLocation(p,'driver'),err=>{
@@ -665,10 +693,10 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
      if(driverWatch!==null)navigator.geolocation.clearWatch(driverWatch);
      driverWatch=navigator.geolocation.watchPosition(p=>paintLocation(p,'driver'),gpsError,{enableHighAccuracy:false,maximumAge:15000,timeout:45000});
     },{enableHighAccuracy:true,maximumAge:10000,timeout:45000});
-    $('onlineText').textContent='Location inafuatiliwa · Online';
+    $('onlineText').textContent='Location inafuatiliwa · Unapokea maombi';setDriverLiveState(true);
     toast('Uko Online. Location imepatikana · ±'+Math.round(pos.coords.accuracy||0)+'m');
    },err=>{
-    $('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';gpsError(err);
+    $('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';setDriverLiveState(false);gpsError(err);
    });
   }
   // Explicitly connect every GPS/location button to the location request.
@@ -677,7 +705,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   $('mapLocate').addEventListener('click',()=>locate(currentRole));
   $('onlineSwitch').addEventListener('change',async()=>{
    if($('onlineSwitch').checked){startDriverGPS();return;}
-   stopDriverGPS();$('onlineText').textContent='Uko Offline';
+   stopDriverGPS();$('onlineText').textContent='Uko Offline';setDriverLiveState(false);
    try{await api({action:'location',role:'driver',online:false});}catch(e){toast('Hali ya Offline haikuhifadhiwa: '+e.message);}
   });
  function setRole(role){const previous=currentRole;currentRole=role;const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;if(d){stopPassengerGPS();}else{stopDriverGPS();if(previous==='driver'&&$('onlineSwitch').checked)api({action:'offline',role:'driver'}).catch(e=>toast(e.message));$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';startPassengerGPS();}setTimeout(()=>map.invalidateSize(),100);refreshFeed();}

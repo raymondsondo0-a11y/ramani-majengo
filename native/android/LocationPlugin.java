@@ -1,6 +1,7 @@
 package com.bajajiconnect.app;
 
 import android.Manifest;
+import android.content.Intent;
 import android.os.Looper;
 
 import com.getcapacitor.JSObject;
@@ -51,6 +52,46 @@ public class LocationPlugin extends Plugin {
             return;
         }
         beginLocationUpdates(call);
+    }
+
+    @PluginMethod
+    public void startWorkMode(PluginCall call) {
+        String token = call.getString("deviceToken", "");
+        if (token == null || !token.matches("[a-f0-9]{64}")) {
+            call.reject("Utambulisho wa kifaa si sahihi.");
+            return;
+        }
+        if (getPermissionState("location") != PermissionState.GRANTED) {
+            call.reject("Ruhusu Precise Location kwanza ili Active iendelee app ikiwa imefungwa.");
+            return;
+        }
+        Intent intent = new Intent(getContext(), DriverLocationService.class);
+        intent.setAction(DriverLocationService.ACTION_START);
+        intent.putExtra(DriverLocationService.EXTRA_DEVICE_TOKEN, token);
+        try {
+            androidx.core.content.ContextCompat.startForegroundService(getContext(), intent);
+            JSObject result = new JSObject();
+            result.put("active", true);
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject("Android imeshindwa kuanzisha background location: " + error.getMessage(), error);
+        }
+    }
+
+    @PluginMethod
+    public void stopWorkMode(PluginCall call) {
+        String token = call.getString("deviceToken", "");
+        DriverLocationService.stop(getContext(), token == null ? "" : token);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void isWorkModeActive(PluginCall call) {
+        boolean active = getContext().getSharedPreferences(DriverLocationService.PREFS, 0)
+            .getBoolean(DriverLocationService.KEY_ACTIVE, false);
+        JSObject result = new JSObject();
+        result.put("active", active);
+        call.resolve(result);
     }
 
     private void beginLocationUpdates(PluginCall call) {

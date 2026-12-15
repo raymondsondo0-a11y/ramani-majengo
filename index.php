@@ -624,6 +624,35 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  updateNotificationStatus();
  if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').then(async reg=>{const sub=await reg.pushManager.getSubscription();if(sub&&('Notification' in window)&&window.Notification.permission==='granted'){$('notificationStatus').textContent='✓ Simu hii imesajiliwa kupokea Web Push hata browser ikiwa imefungwa.';$('enableDriverNotifications').textContent='✓ Web Push imeunganishwa';}}).catch(()=>{});}
  const blue=L.divIcon({className:'',html:'<div style="width:18px;height:18px;border:4px solid #fff;border-radius:50%;background:#35e0b1;box-shadow:0 0 0 8px #35e0b133,0 0 20px #35e0b1"></div>',iconSize:[18,18],iconAnchor:[9,9]});
+  // Native Android Fused Location bridge (Capacitor APK); browser GPS remains the web fallback.
+  let nativeLocationWatchId=null,nativeLocationListener=null;
+  function nativeLocationPlugin(){
+   return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.NativeLocation?window.Capacitor.Plugins.NativeLocation:null;
+  }
+  async function stopNativeLocation(){
+   const plugin=nativeLocationPlugin();
+   if(nativeLocationListener){try{await nativeLocationListener.remove();}catch(e){}nativeLocationListener=null;}
+   if(plugin&&nativeLocationWatchId){try{await plugin.stopWatch({watchId:nativeLocationWatchId});}catch(e){}}
+   nativeLocationWatchId=null;
+  }
+  async function startNativeLocation(role,onPosition,onError){
+   const plugin=nativeLocationPlugin();if(!plugin)return false;
+   await stopNativeLocation();
+   try{
+    nativeLocationListener=await plugin.addListener('location',data=>{
+     if(!data)return;
+     onPosition({coords:{latitude:Number(data.latitude),longitude:Number(data.longitude),accuracy:Number(data.accuracy),heading:data.heading===null?null:Number(data.heading),speed:data.speed===null?null:Number(data.speed)},timestamp:Number(data.timestamp)||Date.now()});
+    });
+    const result=await plugin.startWatch({role});
+    nativeLocationWatchId=result&&result.watchId?String(result.watchId):'active';
+    return true;
+   }catch(error){
+    if(nativeLocationListener){try{await nativeLocationListener.remove();}catch(e){}nativeLocationListener=null;}
+    nativeLocationWatchId=null;
+    if(onError)onError(error);
+    return false;
+   }
+  }
   function paintLocation(pos,role){
     if(!pos||!pos.coords){$('mapStatus').textContent='GPS haijarudisha coordinates.';return false;}
     const lat=Number(pos.coords.latitude),lng=Number(pos.coords.longitude);
@@ -705,27 +734,31 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   let passengerFallbackTimer=null,passengerPermissionDenied=false;
   function stopPassengerGPS(){
    if(passengerFallbackTimer){clearTimeout(passengerFallbackTimer);passengerFallbackTimer=null;}
-   if(Array.isArray(passengerWatch))passengerWatch.forEach(id=>navigator.geolocation.clearWatch(id));
-   else if(passengerWatch!==null)navigator.geolocation.clearWatch(passengerWatch);
-   passengerWatch=[];
+   if(Array.isArray(passengerWatch)&&navigator.geolocation)passengerWatch.forEach(id=>navigator.geolocation.clearWatch(id));
+   else if(passengerWatch!==null&&navigator.geolocation)navigator.geolocation.clearWatch(passengerWatch);
+   passengerWatch=[];stopNativeLocation();
   }
   function startPassengerGPS(){
-   if(!navigator.geolocation){gpsError({code:2});return;}
    stopPassengerGPS();passengerPermissionDenied=false;
-   $('mapStatus').textContent='Inatafuta location yako halisi kwa GPS live...';
+   $('mapStatus').textContent='Inatafuta location yako halisi...';
+   if(nativeLocationPlugin()){
+    startNativeLocation('passenger',pos=>{
+     if(currentRole!=='passenger'||!pos||!pos.coords)return;
+     if(paintLocation(pos,'passenger'))$('mapStatus').textContent='Unafuatiliwa live kupitia Android · ±'+Math.round(pos.coords.accuracy)+'m';
+     else $('mapStatus').textContent='Android inaboresha usahihi wa location...';
+    },err=>{if(currentRole==='passenger'){$('mapStatus').textContent='Android location imeshindwa: '+(err.message||'ruhusa inahitajika');toast('Ruhusu Location kwa BajajiConnect Android App.');}});
+    return;
+   }
+   if(!navigator.geolocation){gpsError({code:2});return;}
    const collect=pos=>{
     if(currentRole!=='passenger'||!pos||!pos.coords)return;
-    if(paintLocation(pos,'passenger')){
-     $('mapStatus').textContent='Unafuatiliwa live · GPS ±'+Math.round(pos.coords.accuracy||0)+'m';
-    }else{
-     $('mapStatus').textContent='Location imepatikana; inatafuta usahihi wa mita 100 au chini...';
-    }
+    if(paintLocation(pos,'passenger'))$('mapStatus').textContent='Unafuatiliwa live · GPS ±'+Math.round(pos.coords.accuracy||0)+'m';
+    else $('mapStatus').textContent='Location imepatikana; inatafuta usahihi wa mita 100 au chini...';
    };
    const failed=err=>{
     if(currentRole!=='passenger')return;
-    if(err&&err.code===1){
-     if(!passengerPermissionDenied){passengerPermissionDenied=true;gpsError(err);}
-    }else $('mapStatus').textContent='GPS inaendelea kutafutwa. Inajaribu pia location kupitia mtandao wa simu...';
+    if(err&&err.code===1){if(!passengerPermissionDenied){passengerPermissionDenied=true;gpsError(err);}}
+    else $('mapStatus').textContent='GPS inaendelea kutafutwa. Inajaribu pia location kupitia mtandao wa simu...';
    };
    const high={enableHighAccuracy:true,maximumAge:10000,timeout:45000};
    passengerWatch.push(navigator.geolocation.watchPosition(collect,failed,high));
@@ -740,7 +773,20 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   }
   function locate(role){
    if(role==='passenger'){startPassengerGPS();return;}
-   if(!navigator.geolocation){toast('Browser hii haitoi huduma ya GPS. Fungua BajajiConnect kwa Chrome kupitia HTTPS.');return;}
+   const native=nativeLocationPlugin();
+   if(native){
+    $('mapStatus').textContent='Android Fused Location inatafuta eneo lako...';
+    let completed=false;
+    startNativeLocation(role,pos=>{
+     if(!completed&&paintLocation(pos,role)){
+      completed=true;$('mapStatus').textContent='Eneo limepatikana kupitia Android · ±'+Math.round(pos.coords.accuracy)+'m';
+      toast('Location imepatikana · ±'+Math.round(pos.coords.accuracy)+'m');
+      if(role==='driver')stopNativeLocation();
+     }
+    },err=>{if(!completed)gpsError({code:err&&String(err.message||err).toLowerCase().includes('permission')?1:2});});
+    return;
+   }
+   if(!navigator.geolocation){toast('GPS haipatikani. Tumia BajajiConnect Android App au ruhusu location kwenye Chrome.');return;}
    $('mapStatus').textContent='Inatafuta location ya simu... subiri kidogo.';
    getPositionWithFallback(pos=>{
     if(paintLocation(pos,role))toast('Location imepatikana · usahihi unaokadiriwa ±'+Math.round(pos.coords.accuracy||0)+'m');
@@ -749,14 +795,44 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   function setDriverLiveState(on){const badge=$('driverLiveBadge');if(!badge)return;badge.classList.toggle('online',!!on);badge.classList.toggle('offline',!on);badge.innerHTML='<i></i> '+(on?'LIVE · ONLINE':'OFFLINE');}
    function stopDriverGPS(){
    if(driverFallbackTimer){clearTimeout(driverFallbackTimer);driverFallbackTimer=null;}
-   if(Array.isArray(driverWatch))driverWatch.forEach(id=>navigator.geolocation.clearWatch(id));
-   else if(driverWatch!==null)navigator.geolocation.clearWatch(driverWatch);
-   driverWatch=[];setDriverLiveState(false);
+   if(Array.isArray(driverWatch)&&navigator.geolocation)driverWatch.forEach(id=>navigator.geolocation.clearWatch(id));
+   else if(driverWatch!==null&&navigator.geolocation)navigator.geolocation.clearWatch(driverWatch);
+   driverWatch=[];stopNativeLocation();setDriverLiveState(false);
   }
   function startDriverGPS(){
-   if(!navigator.geolocation){toast('GPS haipatikani kwenye browser hii.');$('onlineSwitch').checked=false;return;}
    stopDriverGPS();
    $('onlineText').textContent='Inatafuta location ya simu...';setDriverLiveState(false);
+   if(nativeLocationPlugin()){
+    let firstFix=false,expired=false;
+    const timeout=setTimeout(()=>{
+     if(!firstFix){expired=true;$('onlineSwitch').checked=false;$('onlineText').textContent='Location haijapatikana · Uko Offline';stopDriverGPS();gpsError({code:3});}
+    },90000);
+    startNativeLocation('driver',pos=>{
+     if(expired||currentRole!=='driver'||!$('onlineSwitch').checked)return;
+     if(paintLocation(pos,'driver')){
+      if(!firstFix){
+       firstFix=true;clearTimeout(timeout);$('onlineText').textContent='Location inafuatiliwa live · Unapokea maombi';setDriverLiveState(true);
+       toast('Uko Online. Android location imepatikana · ±'+Math.round(pos.coords.accuracy)+'m');
+      }
+     }else $('onlineText').textContent='Android inatafuta usahihi wa mita 100 au chini...';
+    },err=>{
+     clearTimeout(timeout);$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';setDriverLiveState(false);
+     toast('Android location imeshindwa: '+(err.message||'Ruhusa ya location inahitajika.'));
+    }).then(ok=>{
+     if(!ok&&!expired&&!firstFix){
+      clearTimeout(timeout);
+      if(!navigator.geolocation){$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';return;}
+      getPositionWithFallback(pos=>{
+       if(!paintLocation(pos,'driver')){$('onlineSwitch').checked=false;$('onlineText').textContent='Location haijapatikana';return;}
+       firstFix=true;$('onlineText').textContent='Location inafuatiliwa · Unapokea maombi';setDriverLiveState(true);
+       const trackError=err=>{if(err&&err.code===1){gpsError(err);$('onlineSwitch').checked=false;stopDriverGPS();}};
+       driverWatch.push(navigator.geolocation.watchPosition(p=>paintLocation(p,'driver'),trackError,{enableHighAccuracy:true,maximumAge:10000,timeout:45000}));
+      },err=>{$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';gpsError(err);});
+     }
+    });
+    return;
+   }
+   if(!navigator.geolocation){toast('GPS haipatikani. Tumia BajajiConnect Android App au ruhusu location kwenye Chrome.');$('onlineSwitch').checked=false;return;}
    getPositionWithFallback(pos=>{
     if(!paintLocation(pos,'driver')){$('onlineSwitch').checked=false;$('onlineText').textContent='Location haijapatikana';return;}
     const trackError=err=>{

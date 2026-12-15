@@ -221,7 +221,13 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
      LEFT JOIN driver_profiles dp ON dp.user_id=p.user_id
      LEFT JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=p.user_id)
      WHERE p.last_seen >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 90 SECOND)")->fetch() ?: ['drivers'=>0,'passengers'=>0];
-   $drivers=$db->query("SELECT u.id,dl.latitude,dl.longitude,dl.recorded_at FROM driver_profiles dp JOIN users u ON u.id=dp.user_id JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=u.id) WHERE dp.is_online=1 AND dp.work_mode_until>UTC_TIMESTAMP() AND dl.accuracy_m IS NOT NULL AND dl.accuracy_m <= 100 AND dl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE)")->fetchAll();
+   $driverSql="SELECT u.id,dl.latitude,dl.longitude,dl.recorded_at FROM driver_profiles dp JOIN users u ON u.id=dp.user_id JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=u.id) WHERE dp.is_online=1 AND dp.work_mode_until>UTC_TIMESTAMP() AND dl.accuracy_m IS NOT NULL AND dl.accuracy_m<=100 AND dl.recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE)";
+   if($role==='passenger'){
+     if(coords($input['passenger_lat']??null,-90,90)&&coords($input['passenger_lng']??null,-180,180)){
+       $driverSql.=" AND (6371*ACOS(LEAST(1,COS(RADIANS(?))*COS(RADIANS(dl.latitude))*COS(RADIANS(dl.longitude)-RADIANS(?))+SIN(RADIANS(?))*SIN(RADIANS(dl.latitude)))))<=5";
+       $dq=$db->prepare($driverSql);$dq->execute([(float)$input['passenger_lat'],(float)$input['passenger_lng'],(float)$input['passenger_lat']]);$drivers=$dq->fetchAll();
+     }else{$drivers=[];}
+   }else{$drivers=$db->query($driverSql)->fetchAll();}
    $requests=[];
    if($role==='driver') {
      $q=$db->prepare("SELECT r.id,r.pickup_label,r.pickup_lat,r.pickup_lng,r.destination_label,r.destination_lat,r.destination_lng,r.passenger_count,r.status,r.created_at,(6371*ACOS(LEAST(1,COS(RADIANS(r.pickup_lat))*COS(RADIANS(dl.latitude))*COS(RADIANS(dl.longitude)-RADIANS(r.pickup_lng))+SIN(RADIANS(r.pickup_lat))*SIN(RADIANS(dl.latitude))))) AS distance_km FROM ride_requests r JOIN driver_profiles dp ON dp.user_id=? AND dp.is_online=1 JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=?) WHERE r.status='pending' AND (r.expires_at IS NULL OR r.expires_at>UTC_TIMESTAMP()) AND dl.recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m<=100 AND NOT EXISTS(SELECT 1 FROM ride_request_declines x WHERE x.request_id=r.id AND x.driver_id=?) HAVING distance_km<=5 ORDER BY distance_km ASC,r.created_at DESC LIMIT 100");

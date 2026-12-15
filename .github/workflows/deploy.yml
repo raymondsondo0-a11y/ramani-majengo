@@ -44,6 +44,8 @@ jobs:
           protocol: ftp
           port: 21
           security: loose
+          timeout: 60000
+          max-retries: 5
           exclude: |
             **/.git*
             **/.git*/**

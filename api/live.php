@@ -147,7 +147,7 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
      $st=$db->prepare('INSERT INTO driver_locations(driver_id,latitude,longitude,heading,accuracy_m,recorded_at) VALUES(?,?,?,?,?,UTC_TIMESTAMP())');
      $st->execute([$uid,$input['lat'],$input['lng'],isset($input['heading'])?(int)$input['heading']:null,(float)$accuracy]);
    }
-   $db->prepare('UPDATE driver_profiles SET is_online=?,work_mode_until=NULL WHERE user_id=?')->execute([$online,$online,$uid]);
+   $db->prepare('UPDATE driver_profiles SET is_online=?,work_mode_until=NULL WHERE user_id=?')->execute([$online,$uid]);
    $logEvent($uid,'driver',$online?'work_mode_started':'work_mode_stopped','driver',$uid,['accuracy_m'=>(float)$accuracy]);
    out(['ok'=>true,'online'=>(bool)$online,'work_mode_until'=>null,'accuracy_m'=>(float)$accuracy]);
  }

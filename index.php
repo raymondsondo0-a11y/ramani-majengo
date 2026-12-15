@@ -6,24 +6,24 @@ declare(strict_types=1);
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7f8f6">
-<title>BajajiConnect | Pata Bajaji kwa Haraka Dodoma, Tanzania</title>
-<meta name="description" content="BajajiConnect ni jukwaa la kuunganisha abiria na madereva wa bajaji Dodoma, Tanzania. Omba safari, pata dereva na fuatilia safari yako kupitia ramani.">
+<title>PRIMONIZER BAJAJI | Pata Bajaji kwa Haraka Dodoma, Tanzania</title>
+<meta name="description" content="PRIMONIZER BAJAJI ni jukwaa la kuunganisha abiria na madereva wa bajaji Dodoma, Tanzania. Omba safari, pata dereva na fuatilia safari yako kupitia ramani.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://aicah.kesug.com/">
 <link rel="manifest" href="/manifest.json">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="BajajiConnect">
-<meta property="og:title" content="BajajiConnect | Pata Bajaji kwa Haraka Dodoma">
+<meta property="og:site_name" content="PRIMONIZER BAJAJI">
+<meta property="og:title" content="PRIMONIZER BAJAJI | Pata Bajaji kwa Haraka Dodoma">
 <meta property="og:description" content="Unganisha na madereva wa bajaji Dodoma. Omba safari na fuatilia safari yako kwenye ramani.">
 <meta property="og:url" content="https://aicah.kesug.com/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="BajajiConnect | Pata Bajaji Dodoma">
+<meta name="twitter:title" content="PRIMONIZER BAJAJI | Pata Bajaji Dodoma">
 <meta name="twitter:description" content="Jukwaa la kuunganisha abiria na madereva wa bajaji Dodoma, Tanzania.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "name": "BajajiConnect",
+  "name": "PRIMONIZER BAJAJI",
   "alternateName": "Bajaji Connect Tanzania",
   "url": "https://aicah.kesug.com/",
   "description": "Jukwaa la kuunganisha abiria na madereva wa bajaji Dodoma, Tanzania."
@@ -33,7 +33,7 @@ declare(strict_types=1);
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "BajajiConnect",
+  "name": "PRIMONIZER BAJAJI",
   "url": "https://aicah.kesug.com/",
   "applicationCategory": "TravelApplication",
   "operatingSystem": "Any",
@@ -59,7 +59,7 @@ declare(strict_types=1);
 @media(max-width:900px){.workspace{grid-template-columns:320px minmax(0,1fr)}}
 @media(max-width:720px){.navbar{height:65px}.hero{padding:42px 0 22px}.hero p{font-size:.92rem}.app-head{padding:15px;align-items:flex-start}.workspace{grid-template-columns:1fr}.panel{border-right:0;border-bottom:1px solid var(--line)}.map-panel{min-height:440px}.map-area{min-height:440px}.map-top{top:10px;left:10px;right:10px}.map-chip{padding:8px 10px}.map-actions button{padding:8px}.app-card{border-radius:17px}.section{padding:48px 0}.stats{margin:13px 0}.map-legend{bottom:10px;left:10px}}
 
-/* BajajiConnect light, minimal interface */
+/* PRIMONIZER BAJAJI light, minimal interface */
 .driver-gps-card{display:flex;align-items:center;gap:13px;padding:16px;margin-top:18px;background:linear-gradient(120deg,#f0f8f2,#f5f8fb);border:1px solid #dcebe0;border-radius:15px}
 .gps-orb{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:23px;background:radial-gradient(circle,#4caa7a,#176b4b);box-shadow:0 0 0 7px #176b4b12}
 .destination-selected{font-size:.76rem;color:#176b4b;margin-top:9px;padding:9px 11px;background:#edf7f0;border:1px solid #d6eadc;border-radius:10px}
@@ -150,7 +150,7 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
    <button type="button" class="welcome-choice passenger-choice" data-enter-role="passenger"><span class="welcome-choice-top"><span class="welcome-choice-icon">↗</span><span class="welcome-choice-tag">NATAFUTA SAFARI</span></span><strong>Abiria</strong><small>Tafuta bajaji iliyo karibu, tuma ombi na ufuatilie dereva kwenye ramani.</small><span class="welcome-arrow">Endelea kama abiria <b>→</b></span></button>
    <button type="button" class="welcome-choice driver-choice" data-enter-role="driver"><span class="welcome-choice-top"><span class="welcome-choice-icon">🛺</span><span class="welcome-choice-tag">NATAFUTA KAZI</span></span><strong>Dereva</strong><small>Washa hali ya kazi, pata maombi ya safari na ukubali unayoitaka.</small><span class="welcome-arrow">Endelea kama dereva <b>→</b></span></button>
   </div>
-  <div class="welcome-bottom"><span><b></b> Bila registration · Anza bure</span><span>BAJAJICONNECT TANZANIA</span><span class="welcome-owner">© 2026 BajajiConnect · Owned and Developed by Raymond Sondo</span></div>
+  <div class="welcome-bottom"><span><b></b> Bila registration · Anza bure</span><span>PRIMONIZER BAJAJI</span><span class="welcome-owner">© 2026 PRIMONIZER BAJAJI · A PRIMONIZER PRODUCT</span></div>
  </div>
 </div>
 <style id="welcome-gate-style">
@@ -454,7 +454,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  <div class="sidebar-label">Taarifa</div>
  <button class="sidebar-link" type="button" data-page="benefits"><span class="side-icon">✦</span> Faida za mfumo</button>
  <button class="sidebar-link" type="button" data-page="how"><span class="side-icon">ⓘ</span> Jinsi inavyofanya kazi</button>
- <div class="sidebar-note">BajajiConnect inaunganisha abiria na madereva wa bajaji Dodoma. Chagua sehemu unayotaka kwenda.</div>
+ <div class="sidebar-note">PRIMONIZER BAJAJI inaunganisha abiria na madereva wa bajaji Dodoma. Chagua sehemu unayotaka kwenda.</div>
 </aside>
 <header class="hero" style="padding:18px 0 8px">
  <div class="container">
@@ -469,7 +469,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  <div class="container">
   <div class="app-card">
    <div class="app-head">
-    <div><div class="app-title">BAJAJICONNECT</div><div class="app-sub">Chagua Dereva au Abiria.</div></div>
+    <div><div class="app-title">PRIMONIZER BAJAJI</div><div class="app-sub">Chagua Dereva au Abiria.</div></div>
     <div class="d-flex align-items-center gap-2"><button class="header-notify" id="enableDriverNotifications" type="button" aria-label="Washa notifications" title="Washa notifications"><span class="bell-motion">🔔</span><span class="notify-label">Arifa</span></button><span class="demo-badge">RAMANI YA DODOMA</span></div>
    </div>
    <div class="workspace">
@@ -492,7 +492,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
       </div>
       <button class="btn-soft w-100 mt-3" id="locateDriver">⌖ Washa location yangu</button>
       <button class="btn-outlinex w-100 mt-2" id="enableDriverNotifications">🔔 Washa notifications za safari</button>
-      <div class="helper" id="notificationStatus">Ruhusu notifications ili upate taarifa za maombi mapya wakati BajajiConnect iko wazi.</div>
+      <div class="helper" id="notificationStatus">Ruhusu notifications ili upate taarifa za maombi mapya wakati PRIMONIZER BAJAJI iko wazi.</div>
       
       <div class="stats"><div class="stat"><strong id="matchingCount">0</strong><span>Maombi yaliyopokelewa</span></div><div class="stat"><strong id="nearbyCount">0</strong><span>Madereva/abiria wanaoonekana</span></div></div>
       <label class="field-label" for="routeFilter">CHUJA KWA UNAKOENDA</label>
@@ -556,7 +556,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  </div>
 </section>
 <section class="section" id="faida"><div class="container">
- <div class="row align-items-end mb-4"><div class="col-lg-7"><div class="eyebrow">Kwa nini BajajiConnect?</div><h2 class="mt-2">Muda ni pesa. Tumia route yako vizuri.</h2></div><div class="col-lg-5"><p class="section-copy mb-0">Badala ya dereva kusubiri bila kujua kama kuna abiria, mfumo unaonyesha mahitaji ya safari kulingana na eneo na mwelekeo.</p></div></div>
+ <div class="row align-items-end mb-4"><div class="col-lg-7"><div class="eyebrow">Kwa nini PRIMONIZER BAJAJI?</div><h2 class="mt-2">Muda ni pesa. Tumia route yako vizuri.</h2></div><div class="col-lg-5"><p class="section-copy mb-0">Badala ya dereva kusubiri bila kujua kama kuna abiria, mfumo unaonyesha mahitaji ya safari kulingana na eneo na mwelekeo.</p></div></div>
  <div class="row g-3">
   <div class="col-md-6 col-lg-3"><div class="feature-card"><div class="feature-icon">⌖</div><h3>Location ya karibu</h3><p>Abiria na madereva wanaweza kushirikisha location yao kwa ruhusa ya mtumiaji.</p></div></div>
   <div class="col-md-6 col-lg-3"><div class="feature-card"><div class="feature-icon">↗</div><h3>Route matching</h3><p>Linganisheni pickup, destination na njia inayoweza kutumiwa na dereva.</p></div></div>
@@ -564,9 +564,9 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   <div class="col-md-6 col-lg-3"><div class="feature-card"><div class="feature-icon">✓</div><h3>Booking request</h3><p>Abiria anatuma ombi, dereva anakubali, kisha taarifa za safari zinathibitishwa.</p></div></div>
  </div>
 </div></section>
-<section class="section pt-0" id="jinsi"><div class="container"><div class="row g-5"><div class="col-lg-5"><div class="eyebrow">Hatua kwa hatua</div><h2 class="mt-2">Safari inaanza kabla ya kupanda bajaji.</h2><p class="section-copy">BajajiConnect inarahisisha mawasiliano kati ya dereva na abiria kwa kutumia taarifa za safari.</p></div><div class="col-lg-7"><div class="how-step"><span class="step-no">1</span><div><strong>Dereva anawasha Online</strong><p>GPS inatuma location yake.</p></div></div><div class="how-step"><span class="step-no">2</span><div><strong>Abiria anaweka pickup na destination</strong><p>Anatuma ombi la safari kwa taarifa sahihi.</p></div></div><div class="how-step"><span class="step-no">3</span><div><strong>System inatafuta route inayofanana</strong><p>Inapima umbali, mwelekeo na uwezekano wa kupita karibu na pickup.</p></div></div><div class="how-step"><span class="step-no">4</span><div><strong>Dereva anakubali booking</strong><p>Abiria anapata uthibitisho na mawasiliano ya safari.</p></div></div></div></div></div></section>
+<section class="section pt-0" id="jinsi"><div class="container"><div class="row g-5"><div class="col-lg-5"><div class="eyebrow">Hatua kwa hatua</div><h2 class="mt-2">Safari inaanza kabla ya kupanda bajaji.</h2><p class="section-copy">PRIMONIZER BAJAJI inarahisisha mawasiliano kati ya dereva na abiria kwa kutumia taarifa za safari.</p></div><div class="col-lg-7"><div class="how-step"><span class="step-no">1</span><div><strong>Dereva anawasha Online</strong><p>GPS inatuma location yake.</p></div></div><div class="how-step"><span class="step-no">2</span><div><strong>Abiria anaweka pickup na destination</strong><p>Anatuma ombi la safari kwa taarifa sahihi.</p></div></div><div class="how-step"><span class="step-no">3</span><div><strong>System inatafuta route inayofanana</strong><p>Inapima umbali, mwelekeo na uwezekano wa kupita karibu na pickup.</p></div></div><div class="how-step"><span class="step-no">4</span><div><strong>Dereva anakubali booking</strong><p>Abiria anapata uthibitisho na mawasiliano ya safari.</p></div></div></div></div></div></section>
 </main>
-<footer class="footer"><div class="container d-flex flex-wrap justify-content-between align-items-center gap-2"><span><b>BAJAJICONNECT</b> · Dodoma, Tanzania</span><span>© 2026 BajajiConnect. All Rights Reserved. <strong>Owned and Developed by Raymond Sondo.</strong></span></div></footer>
+<footer class="footer"><div class="container d-flex flex-wrap justify-content-between align-items-center gap-2"><span><b>PRIMONIZER BAJAJI</b> · Dodoma, Tanzania</span><span>© 2026 PRIMONIZER BAJAJI. All Rights Reserved. <strong>A PRIMONIZER PRODUCT</strong></span></div></footer>
 <div class="toast-box" id="toast" role="status" aria-live="polite"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -619,7 +619,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   try{await api({action:'driver_profile',role:'driver',display_name:name,contact_phone:phone});toast('Taarifa za dereva zimehifadhiwa.');}
   catch(e){toast(e.message);}finally{b.disabled=false;b.textContent='Hifadhi taarifa za dereva';}
  });
- $('enableDriverNotifications').addEventListener('click',async()=>{const btn=$('enableDriverNotifications');btn.disabled=true;btn.textContent='Inaunganisha...';try{await enableWebPush();const reg=await navigator.serviceWorker.ready;await reg.showNotification('BajajiConnect',{body:'Push notifications zimeunganishwa kikamilifu.',icon:'/favicon.ico',badge:'/favicon.ico',tag:'bajajiconnect-test'});toast('Web Push imeunganishwa kwenye simu.');}catch(e){toast(e.message||'Imeshindikana kuunganisha Web Push.');}finally{btn.disabled=false;updateNotificationStatus();}});
+ $('enableDriverNotifications').addEventListener('click',async()=>{const btn=$('enableDriverNotifications');btn.disabled=true;btn.textContent='Inaunganisha...';try{await enableWebPush();const reg=await navigator.serviceWorker.ready;await reg.showNotification('PRIMONIZER BAJAJI',{body:'Push notifications zimeunganishwa kikamilifu.',icon:'/favicon.ico',badge:'/favicon.ico',tag:'bajajiconnect-test'});toast('Web Push imeunganishwa kwenye simu.');}catch(e){toast(e.message||'Imeshindikana kuunganisha Web Push.');}finally{btn.disabled=false;updateNotificationStatus();}});
 
  updateNotificationStatus();
  if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').then(async reg=>{const sub=await reg.pushManager.getSubscription();if(sub&&('Notification' in window)&&window.Notification.permission==='granted'){$('notificationStatus').textContent='✓ Simu hii imesajiliwa kupokea Web Push hata browser ikiwa imefungwa.';$('enableDriverNotifications').textContent='✓ Web Push imeunganishwa';}}).catch(()=>{});}
@@ -679,7 +679,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
    $('mapStatus').textContent='GPS haikupatikana';
    if(err.code===1){
     $('mapStatus').textContent='Ruhusa ya location haijapatikana. Tunaomba ruhusa tena unapojaribu kuwasha GPS.';
-    toast('Chrome imerudisha ruhusa ya location kuwa imekataliwa. Kagua ruhusa ya Location ya BajajiConnect kwenye Chrome na ruhusa ya Location ya simu, kisha jaribu tena.');
+    toast('Chrome imerudisha ruhusa ya location kuwa imekataliwa. Kagua ruhusa ya Location ya PRIMONIZER BAJAJI kwenye Chrome na ruhusa ya Location ya simu, kisha jaribu tena.');
    }
    else if(err.code===2)toast('Simu haijaweza kupata location. Washa Location/GPS ya simu na ujaribu nje au karibu na dirisha.');
    else if(err.code===3)toast('GPS imechukua muda mrefu. Hakikisha Location imewashwa, kisha bonyeza tena.');
@@ -746,7 +746,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
      if(currentRole!=='passenger'||!pos||!pos.coords)return;
      if(paintLocation(pos,'passenger'))$('mapStatus').textContent='Unafuatiliwa live kupitia Android · ±'+Math.round(pos.coords.accuracy)+'m';
      else $('mapStatus').textContent='Android inaboresha usahihi wa location...';
-    },err=>{if(currentRole==='passenger'){$('mapStatus').textContent='Android location imeshindwa: '+(err.message||'ruhusa inahitajika');toast('Ruhusu Location kwa BajajiConnect Android App.');}});
+    },err=>{if(currentRole==='passenger'){$('mapStatus').textContent='Android location imeshindwa: '+(err.message||'ruhusa inahitajika');toast('Ruhusu Location kwa PRIMONIZER BAJAJI Android App.');}});
     return;
    }
    if(!navigator.geolocation){gpsError({code:2});return;}
@@ -786,7 +786,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
     },err=>{if(!completed)gpsError({code:err&&String(err.message||err).toLowerCase().includes('permission')?1:2});});
     return;
    }
-   if(!navigator.geolocation){toast('GPS haipatikani. Tumia BajajiConnect Android App au ruhusu location kwenye Chrome.');return;}
+   if(!navigator.geolocation){toast('GPS haipatikani. Tumia PRIMONIZER BAJAJI Android App au ruhusu location kwenye Chrome.');return;}
    $('mapStatus').textContent='Inatafuta location ya simu... subiri kidogo.';
    getPositionWithFallback(pos=>{
     if(paintLocation(pos,role))toast('Location imepatikana · usahihi unaokadiriwa ±'+Math.round(pos.coords.accuracy||0)+'m');
@@ -838,7 +838,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
     return;
    }
    if(!navigator.geolocation){
-    toast('GPS haipatikani. Tumia BajajiConnect Android App au ruhusu Location kwenye Chrome.');
+    toast('GPS haipatikani. Tumia PRIMONIZER BAJAJI Android App au ruhusu Location kwenye Chrome.');
     $('onlineSwitch').checked=false;return;
    }
    getPositionWithFallback(pos=>{
@@ -920,7 +920,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  }
  let lastActivityAt=Date.now(),lastFeedRequestAt=0;
  ['pointerdown','keydown','touchstart','input'].forEach(type=>document.addEventListener(type,()=>{lastActivityAt=Date.now();},{passive:true}));
- async function refreshFeed(){if(!currentRole||feedBusy||document.hidden)return;const now=Date.now(),priority=(currentRole==='driver'&&$('onlineSwitch').checked)||(currentRole==='passenger'&&$('passengerRideStatus').textContent.includes('Ombi #'));const minGap=(!priority&&now-lastActivityAt>18000)?12000:4000;if(now-lastFeedRequestAt<minGap)return;lastFeedRequestAt=now;feedBusy=true;try{const j=await api({action:'feed',role:currentRole,...(currentRole==='passenger'&&livePassengerCoords?{passenger_lat:livePassengerCoords.lat,passenger_lng:livePassengerCoords.lng}:{})});if(currentRole==='driver'){const fresh=j.requests.filter(x=>x.status==='pending'&&!knownRequestIds.has(String(x.id)));if(feedInitialized&&('Notification' in window)&&window.Notification.permission==='granted'&&fresh.length){navigator.serviceWorker.ready.then(reg=>{fresh.forEach(x=>reg.showNotification('Ombi jipya la BajajiConnect',{body:'Pickup: '+x.pickup_label+' · Kwenda: '+x.destination_label,tag:'bajajiconnect-ride-'+x.id,icon:'/favicon.ico',badge:'/favicon.ico',data:{url:'/?role=driver'}}));}).catch(()=>{});if(navigator.vibrate)navigator.vibrate([250,100,250]);}j.requests.forEach(x=>knownRequestIds.add(String(x.id)));feedInitialized=true;}driverLayer.clearLayers();requestLayer.clearLayers();
+ async function refreshFeed(){if(!currentRole||feedBusy||document.hidden)return;const now=Date.now(),priority=(currentRole==='driver'&&$('onlineSwitch').checked)||(currentRole==='passenger'&&$('passengerRideStatus').textContent.includes('Ombi #'));const minGap=(!priority&&now-lastActivityAt>18000)?12000:4000;if(now-lastFeedRequestAt<minGap)return;lastFeedRequestAt=now;feedBusy=true;try{const j=await api({action:'feed',role:currentRole,...(currentRole==='passenger'&&livePassengerCoords?{passenger_lat:livePassengerCoords.lat,passenger_lng:livePassengerCoords.lng}:{})});if(currentRole==='driver'){const fresh=j.requests.filter(x=>x.status==='pending'&&!knownRequestIds.has(String(x.id)));if(feedInitialized&&('Notification' in window)&&window.Notification.permission==='granted'&&fresh.length){navigator.serviceWorker.ready.then(reg=>{fresh.forEach(x=>reg.showNotification('Ombi jipya la PRIMONIZER BAJAJI',{body:'Pickup: '+x.pickup_label+' · Kwenda: '+x.destination_label,tag:'bajajiconnect-ride-'+x.id,icon:'/favicon.ico',badge:'/favicon.ico',data:{url:'/?role=driver'}}));}).catch(()=>{});if(navigator.vibrate)navigator.vibrate([250,100,250]);}j.requests.forEach(x=>knownRequestIds.add(String(x.id)));feedInitialized=true;}driverLayer.clearLayers();requestLayer.clearLayers();
  $('nearbyCount').textContent=j.drivers.length;$('matchingCount').textContent=j.requests.filter(x=>x.status==='pending').length;
  $('liveDrivers').textContent=Number(j.live_counts?.drivers||0).toLocaleString('en');
  $('livePassengers').textContent=Number(j.live_counts?.passengers||0).toLocaleString('en');
@@ -940,7 +940,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   }else if(passengerDriverMarker){map.removeLayer(passengerDriverMarker);passengerDriverMarker=null;}
  }
  if(j.mine){$('mapStatus').textContent=j.mine.status==='accepted'&&currentRole==='passenger'?'Dereva anakuelekea · eneo linasasishwa live':'Ombi lako #'+j.mine.id+': '+j.mine.status;}
- }catch(e){console.error('BajajiConnect dashboard feed error:',e);$('mapStatus').textContent='Dashboard haijapakia: '+(e&&e.message?String(e.message).slice(0,180):'Hitilafu isiyojulikana');}finally{feedBusy=false;}}
+ }catch(e){console.error('PRIMONIZER BAJAJI dashboard feed error:',e);$('mapStatus').textContent='Dashboard haijapakia: '+(e&&e.message?String(e.message).slice(0,180):'Hitilafu isiyojulikana');}finally{feedBusy=false;}}
  let routeFilterTimer=null;
  $('routeFilter').addEventListener('input',()=>{lastActivityAt=Date.now();clearTimeout(routeFilterTimer);routeFilterTimer=setTimeout(refreshFeed,350);});
  refreshFeed();setInterval(refreshFeed,4000);

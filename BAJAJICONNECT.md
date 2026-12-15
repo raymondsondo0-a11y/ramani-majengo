@@ -1,4 +1,4 @@
-# BajajiConnect — Phase 1
+# PRIMONIZER BAJAJI — Phase 1
 
 ## Phase 1 access
 - Abiria na madereva wanaingia bila kujisajili. Mfumo hutengeneza utambulisho wa kifaa (device token).
@@ -28,6 +28,6 @@
 Schema mpya iko `database/bajajiconnect.sql`. API pia hutengeneza tables za audit/payment/declines na kuongeza columns zinazokosekana kwa migration ya hatua kwa hatua.
 
 ## Deployment
-- PR changes must pass the Validate BajajiConnect workflow.
+- PR changes must pass the Validate PRIMONIZER BAJAJI workflow.
 - Deployment to InfinityFree is only triggered by pushes to `main`. Check the deployment workflow result before treating the live website as updated.
 - Configure database credentials and VAPID secrets on the hosting/GitHub Actions environment. Never commit `api/db-config.php`, private VAPID keys or FTP credentials.

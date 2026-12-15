@@ -2,7 +2,7 @@
 self.addEventListener('push', event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (_) {}
-  const title = data.title || 'BajajiConnect';
+  const title = data.title || 'PRIMONIZER BAJAJI';
   const options = {
     body: data.body || 'Una ombi jipya la safari.',
     icon: '/favicon.ico',

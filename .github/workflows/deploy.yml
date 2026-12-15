@@ -1,4 +1,4 @@
-name: Deploy Ramani Majengo to InfinityFree
+name: Deploy PRIMONIZER BAJAJI to InfinityFree
 
 on:
   push:
@@ -61,4 +61,4 @@ jobs:
             **/api/.db-setup-complete
             README.md
 
-# Deployment workflow retained to publish the latest validated GPS safeguards.
+# Deployment workflow for PRIMONIZER BAJAJI.

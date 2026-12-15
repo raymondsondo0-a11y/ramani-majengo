@@ -696,22 +696,41 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
     },8000);
     timer=setTimeout(()=>finish(best,3),45000);
    }
+  let passengerFallbackTimer=null,passengerPermissionDenied=false;
   function stopPassengerGPS(){
-   if(passengerWatch!==null){navigator.geolocation.clearWatch(passengerWatch);passengerWatch=null;}
+   if(passengerFallbackTimer){clearTimeout(passengerFallbackTimer);passengerFallbackTimer=null;}
+   if(Array.isArray(passengerWatch))passengerWatch.forEach(id=>navigator.geolocation.clearWatch(id));
+   else if(passengerWatch!==null)navigator.geolocation.clearWatch(passengerWatch);
+   passengerWatch=[];
   }
   function startPassengerGPS(){
    if(!navigator.geolocation){gpsError({code:2});return;}
-   stopPassengerGPS();
+   stopPassengerGPS();passengerPermissionDenied=false;
    $('mapStatus').textContent='Inatafuta location yako halisi kwa GPS live...';
-   passengerWatch=navigator.geolocation.watchPosition(pos=>{
-    if(currentRole!=='passenger')return;
+   const collect=pos=>{
+    if(currentRole!=='passenger'||!pos||!pos.coords)return;
     if(paintLocation(pos,'passenger')){
      $('mapStatus').textContent='Unafuatiliwa live · GPS ±'+Math.round(pos.coords.accuracy||0)+'m';
+    }else{
+     $('mapStatus').textContent='Location imepatikana; inatafuta usahihi wa mita 100 au chini...';
     }
-   },err=>{
-    if(err.code===1){stopPassengerGPS();gpsError(err);}
-    else $('mapStatus').textContent='Inaendelea kutafuta GPS live. Hakikisha Location ya simu imewashwa.';
-   },{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+   };
+   const failed=err=>{
+    if(currentRole!=='passenger')return;
+    if(err&&err.code===1){
+     if(!passengerPermissionDenied){passengerPermissionDenied=true;gpsError(err);}
+    }else $('mapStatus').textContent='GPS inaendelea kutafutwa. Inajaribu pia location kupitia mtandao wa simu...';
+   };
+   const high={enableHighAccuracy:true,maximumAge:10000,timeout:45000};
+   passengerWatch.push(navigator.geolocation.watchPosition(collect,failed,high));
+   navigator.geolocation.getCurrentPosition(collect,failed,high);
+   passengerFallbackTimer=setTimeout(()=>{
+    if(currentRole!=='passenger'||passengerPermissionDenied)return;
+    $('mapStatus').textContent='Inajaribu GPS na network-assisted location...';
+    const network={enableHighAccuracy:false,maximumAge:15000,timeout:45000};
+    passengerWatch.push(navigator.geolocation.watchPosition(collect,failed,network));
+    navigator.geolocation.getCurrentPosition(collect,failed,network);
+   },8000);
   }
   function locate(role){
    if(role==='passenger'){startPassengerGPS();return;}

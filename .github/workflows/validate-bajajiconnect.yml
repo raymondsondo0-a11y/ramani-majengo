@@ -14,6 +14,11 @@ jobs:
         with:
           php-version: '8.2'
           extensions: curl, openssl, mbstring, pdo_mysql
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate inline JavaScript
+        run: node tools/check-inline-js.cjs index.php admin.php
       - name: Validate PHP syntax
         run: |
           php -l index.php

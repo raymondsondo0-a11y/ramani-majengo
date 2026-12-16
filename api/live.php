@@ -68,6 +68,9 @@ $logEvent = static function(int $actor,string $role,string $action,string $type=
 
  // Give each driver a safe 120-second response window; the passenger request remains pending and rotates to another eligible driver.
  $allocatePendingRequests = static function(int $limit=30) use ($db): void {
+   // Serialize allocators so overlapping feed polls cannot offer several trips to one driver.
+   $lock=$db->query("SELECT GET_LOCK('primonizer_bajaji_offer_allocator',5)")->fetchColumn();
+   if((int)$lock!==1) return;
    $db->beginTransaction();
    try {
      $db->exec("UPDATE ride_requests SET offered_driver_id=NULL,offer_expires_at=NULL WHERE status='pending' AND offer_expires_at IS NOT NULL AND offer_expires_at<=UTC_TIMESTAMP()");
@@ -86,9 +89,11 @@ $logEvent = static function(int $actor,string $role,string $action,string $type=
        $assigned[]=$ride;
      }
      $db->commit();
+     $db->query("SELECT RELEASE_LOCK('primonizer_bajaji_offer_allocator')");
      foreach($assigned as $ride) send_driver_pushes($db,(int)$ride['id'],(string)$ride['pickup_label'],(string)$ride['destination_label'],(float)$ride['pickup_lat'],(float)$ride['pickup_lng']);
    } catch(Throwable $e) {
      if($db->inTransaction()) $db->rollBack();
+     try{$db->query("SELECT RELEASE_LOCK('primonizer_bajaji_offer_allocator')");}catch(Throwable $ignored){}
      throw $e;
    }
  };
@@ -226,6 +231,9 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
    $check=$db->prepare('SELECT passenger_id,status,offered_driver_id,offer_expires_at,pickup_lat,pickup_lng FROM ride_requests WHERE id=? FOR UPDATE'); $check->execute([$rid]); $rr=$check->fetch();
    if(!$rr || $rr['status']!=='pending') { $db->rollBack(); out(['ok'=>false,'error'=>'Ombi tayari limechukuliwa au halipo.'],409); }
    if((int)($rr['offered_driver_id']??0)!==$uid || empty($rr['offer_expires_at']) || strtotime((string)$rr['offer_expires_at'].' UTC')<=time()) { $db->rollBack(); out(['ok'=>false,'error'=>'Nafasi ya ombi hili si yako au muda wake umeisha. Subiri ombi jingine.'],409); }
+   // Serialize acceptance attempts for the same driver across different requests.
+   $driverLock=$db->prepare('SELECT user_id FROM driver_profiles WHERE user_id=? FOR UPDATE');$driverLock->execute([$uid]);
+   if(!$driverLock->fetch()){$db->rollBack();out(['ok'=>false,'error'=>'Wasifu wa dereva haujapatikana.'],404);}
    $online=$db->prepare("SELECT dp.is_online,dl.latitude,dl.longitude,dl.accuracy_m,dl.recorded_at FROM driver_profiles dp JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=dp.user_id) WHERE dp.user_id=?");
    $online->execute([$uid]);$dp=$online->fetch();
    if(!$dp || !(int)$dp['is_online'] || (float)$dp['accuracy_m']>100 || strtotime((string)$dp['recorded_at'].' UTC')<time()-180) { $db->rollBack(); out(['ok'=>false,'error'=>'Washa GPS sahihi na Work Mode kwanza.'],409); }

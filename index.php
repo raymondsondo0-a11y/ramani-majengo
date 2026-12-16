@@ -285,6 +285,14 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .h
 }
 </style>
 
+
+<style id="driver-top-welcome-navigation">
+.header-welcome{display:none;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font:700 .82rem 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.header-welcome:hover{background:rgba(255,255,255,.2)}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .header-welcome{display:inline-flex}
+@media(max-width:480px){.app-head-actions{gap:7px}.header-welcome{min-height:38px;padding:7px 10px;font-size:.76rem}.header-notify{width:38px;height:38px;min-width:38px}}
+</style>
+
 </head>
 <body class="welcome-active">
 <div id="welcomeGate" class="welcome-gate" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
@@ -616,7 +624,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   <div class="app-card">
    <div class="app-head">
     <div><div class="app-title">PRIMONIZER BAJAJI</div><div class="app-sub">Chagua Dereva au Abiria.</div></div>
-    <div class="app-head-actions"><span class="demo-badge">RAMANI YA DODOMA</span><button class="header-notify" id="enableDriverNotifications" type="button" aria-label="Washa arifa za safari" title="Washa arifa za safari"><span class="bell-motion" aria-hidden="true">🔔</span></button></div>
+    <div class="app-head-actions"><span class="demo-badge">RAMANI YA DODOMA</span><button class="header-welcome" id="driverBackWelcome" type="button" aria-label="Rudi Welcome Page">← Welcome</button><button class="header-notify" id="enableDriverNotifications" type="button" aria-label="Washa arifa za safari" title="Washa arifa za safari"><span class="bell-motion" aria-hidden="true">🔔</span></button></div>
    </div>
    <div class="workspace">
     <aside class="panel">
@@ -625,7 +633,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
       <button class="role-btn" id="passengerTab" type="button">👤 Abiria</button>
      </div>
      <div id="driverPanel">
-      <button class="btn-outlinex w-100 mb-3 back-welcome" id="driverBackWelcome" type="button">← Rudi ukurasa wa mwanzo</button>
+      
       <div class="driver-profile-box">
        <label class="field-label" for="driverDisplayName">JINA LAKO</label><input class="field" id="driverDisplayName" maxlength="120" placeholder="Mfano: Juma" autocomplete="name">
        <label class="field-label" for="driverContactPhone">NAMBA YA SIMU (HIARI)</label><input class="field" id="driverContactPhone" type="tel" maxlength="16" placeholder="Mfano: 07XXXXXXXX" autocomplete="tel">

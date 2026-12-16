@@ -97,6 +97,15 @@ body.sidebar-open .sidebar-drawer{transform:translateX(0)}
 @media(max-width:720px){.menu-toggle{width:42px;height:42px}.sidebar-drawer{padding:18px 15px}}
 
 
+/* Driver-only notification panel and clear return navigation */
+.driver-notifications{margin:14px 0 16px;padding:14px;border:1px solid #e0e9e2;border-radius:15px;background:#f8fbf8}
+.driver-notifications-heading{display:flex;align-items:center;gap:10px}
+.driver-notifications-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#e8f4ed;color:#176b4b;font-size:18px}
+.driver-notifications-heading strong{display:block;font-size:.82rem;color:#17231e}
+.driver-notifications-heading small{display:block;margin-top:2px;color:#718078;font-size:.68rem}
+.driver-notifications .helper{margin-top:8px}
+.back-welcome{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:42px;color:#176b4b;background:#f7faf7}
+@media(min-width:721px){.driver-notifications{padding:12px 14px}}
 /* Driver usability refinements */
 body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .header-notify{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:7px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.12);color:#fff;font-weight:750}
 body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .bell-motion{display:inline-block;font-size:18px;animation:bellWiggle 1.8s ease-in-out infinite;transform-origin:top center}
@@ -524,7 +533,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   <div class="app-card">
    <div class="app-head">
     <div><div class="app-title">PRIMONIZER BAJAJI</div><div class="app-sub">Chagua Dereva au Abiria.</div></div>
-    <div class="d-flex align-items-center gap-2"><button class="header-notify" id="enableDriverNotifications" type="button" aria-label="Washa notifications" title="Washa notifications"><span class="bell-motion">🔔</span><span class="notify-label">Arifa</span></button><span class="demo-badge">RAMANI YA DODOMA</span></div>
+    <span class="demo-badge">RAMANI YA DODOMA</span>
    </div>
    <div class="workspace">
     <aside class="panel">
@@ -533,6 +542,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
       <button class="role-btn" id="passengerTab" type="button">👤 Abiria</button>
      </div>
      <div id="driverPanel">
+      <button class="btn-outlinex w-100 mb-3 back-welcome" id="driverBackWelcome" type="button">← Rudi ukurasa wa mwanzo</button>
       <div class="driver-profile-box">
        <label class="field-label" for="driverDisplayName">JINA LAKO</label><input class="field" id="driverDisplayName" maxlength="120" placeholder="Mfano: Juma" autocomplete="name">
        <label class="field-label" for="driverContactPhone">NAMBA YA SIMU (HIARI)</label><input class="field" id="driverContactPhone" type="tel" maxlength="16" placeholder="Mfano: 07XXXXXXXX" autocomplete="tel">
@@ -545,8 +555,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
        <div><div class="online-label">GPS ya dereva</div><div class="online-sub">Washa GPS ili upokee safari.</div></div>
       </div>
       <button class="btn-soft w-100 mt-3" id="locateDriver">⌖ Washa location yangu</button>
-      <button class="btn-outlinex w-100 mt-2" id="enableDriverNotifications">🔔 Washa notifications za safari</button>
-      <div class="helper" id="notificationStatus">Ruhusu notifications ili upate taarifa za maombi mapya wakati PRIMONIZER BAJAJI iko wazi.</div>
+      <div class="driver-notifications"><div class="driver-notifications-heading"><span class="driver-notifications-icon">🔔</span><div><strong>Arifa za safari</strong><small>Arifa za moja kwa moja kwa dereva</small></div></div><button class="btn-outlinex w-100 mt-2" id="enableDriverNotifications" type="button">Washa Web Push</button><div class="helper" id="notificationStatus">Washa arifa ili upokee maombi mapya hata ukiwa nje ya ukurasa.</div></div>
       
       <div class="stats"><div class="stat"><strong id="matchingCount">0</strong><span>Maombi yaliyopokelewa</span></div><div class="stat"><strong id="nearbyCount">0</strong><span>Madereva/abiria wanaoonekana</span></div></div>
       <label class="field-label" for="routeFilter">CHUJA KWA UNAKOENDA</label>
@@ -556,6 +565,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
       <div class="request-list" id="driverRequests"><div class="request"><div class="request-name">Hakuna ombi bado</div><div class="request-route">Ombi halisi litaonekana hapa baada ya mteja kulituma.</div></div></div>
      </div>
      <div id="passengerPanel" hidden>
+      <button class="btn-outlinex w-100 mb-3 back-welcome" id="passengerBackWelcome" type="button">← Rudi ukurasa wa mwanzo</button>
       <div class="online-row"><div><div class="online-label">Tafuta bajaji iliyo karibu</div><div class="online-sub">Dodoma, Tanzania</div></div><span style="font-size:1.25rem">🛺</span></div>
       <div class="helper mt-2">Utambulisho wa browser hii: <b id="deviceIdentity" style="color:#63f2c8"></b>. Utabaki hata simu ikizimwa, mradi data za browser hazijafutwa.</div>
       <label class="field-label" for="pickup">ENEO ULIPO SASA · PICKUP</label>
@@ -645,6 +655,8 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  }
  let userMarker=null,userCircle=null,driverWatch=[],driverFallbackTimer=null,passengerWatch=[],destinationMarker=null,pickupMarker=null,passengerDriverMarker=null;
  let pickupCoords=null,destinationCoords=null,livePassengerCoords=null,currentRole=null,searchTimer=null;
+ const savedRole=localStorage.getItem('primo_bajaji_role');
+ const driverActiveKey='primo_bajaji_driver_active';
  const deviceToken=(()=>{let t=localStorage.getItem('bc_device_token');if(!t){const a=new Uint8Array(32);crypto.getRandomValues(a);t=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('bc_device_token',t);}return t;})();
  if($('deviceIdentity'))$('deviceIdentity').textContent='BC-'+deviceToken.slice(0,8).toUpperCase();
  const api=async(data)=>{const r=await fetch('api/live.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,device_token:deviceToken})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'Ombi halijafanikiwa');return j;};
@@ -918,12 +930,12 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   $('locatePassenger').addEventListener('click',()=>locate('passenger'));
   $('mapLocate').addEventListener('click',()=>locate(currentRole));
   $('onlineSwitch').addEventListener('change',async()=>{
-   if($('onlineSwitch').checked){startDriverGPS();return;}
-   stopDriverGPS();$('onlineText').textContent='Uko Offline';setDriverLiveState(false);
+   if($('onlineSwitch').checked){localStorage.setItem(driverActiveKey,'1');localStorage.setItem('primo_bajaji_role','driver');startDriverGPS();return;}
+   localStorage.removeItem(driverActiveKey);stopDriverGPS();$('onlineText').textContent='Uko Offline';setDriverLiveState(false);
    if(nativeLocationPlugin())try{await nativeLocationPlugin().stopWorkMode({deviceToken});}catch(e){}
    try{await api({action:'location',role:'driver',online:false});}catch(e){toast('Hali ya Offline haikuhifadhiwa: '+e.message);}
   });
- function setRole(role){const previous=currentRole;currentRole=role;ensureMapTiles();lastActivityAt=Date.now();const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;if(d){stopPassengerGPS();if(nativeLocationPlugin())nativeLocationPlugin().isWorkModeActive().then(r=>{$('onlineSwitch').checked=!!r.active;$('onlineText').textContent=r.active?'ACTIVE · Inaendelea hata app ikifungwa':'Uko Offline';setDriverLiveState(!!r.active);}).catch(()=>{});locate('driver');}else{stopDriverGPS();if(previous==='driver'&&$('onlineSwitch').checked){if(nativeLocationPlugin())nativeLocationPlugin().stopWorkMode({deviceToken}).catch(()=>{});api({action:'offline',role:'driver'}).catch(e=>toast(e.message));}$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';startPassengerGPS();}setTimeout(()=>map.invalidateSize(),100);refreshFeed();}
+ function setRole(role){const previous=currentRole;currentRole=role;localStorage.setItem('primo_bajaji_role',role);ensureMapTiles();lastActivityAt=Date.now();const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;if(d){stopPassengerGPS();if(localStorage.getItem(driverActiveKey)==='1'){$('onlineSwitch').checked=true;$('onlineText').textContent='ACTIVE · Inarejesha location...';startDriverGPS();}else{if(nativeLocationPlugin())nativeLocationPlugin().isWorkModeActive().then(r=>{if(r.active){localStorage.setItem(driverActiveKey,'1');$('onlineSwitch').checked=true;$('onlineText').textContent='ACTIVE · Inaendelea hata app ikifungwa';setDriverLiveState(true);}else{$('onlineSwitch').checked=false;setDriverLiveState(false);}}).catch(()=>{});locate('driver');}}else{if(previous==='driver'&&$('onlineSwitch').checked){localStorage.removeItem(driverActiveKey);stopDriverGPS();if(nativeLocationPlugin())nativeLocationPlugin().stopWorkMode({deviceToken}).catch(()=>{});api({action:'offline',role:'driver'}).catch(e=>toast(e.message));}$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';startPassengerGPS();}setTimeout(()=>map.invalidateSize(),100);refreshFeed();}
  $('driverTab').addEventListener('click',()=>setRole('driver'));$('passengerTab').addEventListener('click',()=>setRole('passenger'));
  async function reverseName(lat,lng){try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lng);const j=await r.json();return j.name||j.display_name?.split(',').slice(0,2).join(',')||'Destination iliyochaguliwa';}catch(e){return 'Destination iliyochaguliwa';}}
  function setPickup(lat,lng,label){
@@ -1000,15 +1012,19 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  $('routeFilter').addEventListener('input',()=>{lastActivityAt=Date.now();clearTimeout(routeFilterTimer);routeFilterTimer=setTimeout(refreshFeed,350);});
  refreshFeed();setInterval(refreshFeed,4000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastActivityAt=Date.now();refreshFeed();}});
- window.addEventListener('beforeunload',()=>{stopDriverGPS();stopPassengerGPS();});
+ window.addEventListener('beforeunload',()=>{stopPassengerGPS();});
 
 
  
-  // Phase 1 welcome gate: choose a role without registration.
+  // Welcome page and remembered role: returning drivers stay on their dashboard after refresh.
+  function showWelcome(){document.body.classList.add('welcome-active');$('welcomeGate').style.display='flex';window.scrollTo({top:0,behavior:'smooth'});}
+  $('driverBackWelcome').addEventListener('click',showWelcome);
+  $('passengerBackWelcome').addEventListener('click',showWelcome);
   document.querySelectorAll('[data-enter-role]').forEach(button=>button.addEventListener('click',()=>{
    const role=button.dataset.enterRole;
    document.body.classList.remove('welcome-active');
    $('welcomeGate').style.display='none';
+   localStorage.setItem('primo_bajaji_role',role);
    setRole(role);
    $('app').scrollIntoView({behavior:'smooth',block:'start'});
    toast(role==='driver'?'Karibu dereva. Washa Work Mode ukiwa tayari kufanya kazi.':'Karibu abiria. Washa GPS ili kuona eneo lako.');
@@ -1038,6 +1054,10 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
    setSidebar(false);
   }));
 
+  // Restore the last workspace after refresh. Driver Active is restored without switching it off.
+  if(savedRole==='driver'||savedRole==='passenger'){
+   document.body.classList.remove('welcome-active');$('welcomeGate').style.display='none';setRole(savedRole);
+  }
   window.addEventListener('resize',()=>map.invalidateSize());
  setTimeout(()=>map.invalidateSize(),300);
 })();

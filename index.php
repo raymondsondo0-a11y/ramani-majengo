@@ -264,6 +264,27 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .h
 @media(max-width:767px){.app-head-actions .demo-badge{display:none!important}.header-notify{width:40px;height:40px;min-width:40px}}
 </style>
 
+
+<style id="primonizer-welcome-brand-identity">
+/* Make the PRIMONIZER BAJAJI name the strongest brand element on Welcome */
+#welcomeGate .welcome-brand{gap:13px}
+#welcomeGate .welcome-brand-mark{width:54px;height:54px;min-width:54px;font-size:30px}
+#welcomeGate .welcome-brand-name{
+ font-size:clamp(1.55rem,3.6vw,2.45rem)!important;
+ font-weight:950!important;letter-spacing:.015em!important;line-height:1.05!important;gap:7px!important;
+ text-shadow:0 2px 18px rgba(0,0,0,.16)
+}
+#welcomeGate .welcome-brand-name em{font-style:normal}
+@media(max-width:650px){
+ #welcomeGate .welcome-brand{gap:9px;flex-wrap:wrap}
+ #welcomeGate .welcome-brand-mark{width:44px;height:44px;min-width:44px;font-size:25px}
+ #welcomeGate .welcome-brand-name{font-size:clamp(1.15rem,5.2vw,1.65rem)!important;letter-spacing:.005em!important;gap:5px!important}
+}
+@media(max-width:380px){
+ #welcomeGate .welcome-brand-name{font-size:1.08rem!important}
+}
+</style>
+
 </head>
 <body class="welcome-active">
 <div id="welcomeGate" class="welcome-gate" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">

@@ -290,6 +290,8 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .h
 .header-welcome{display:none;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font:700 .82rem 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer;transition:background .18s ease,transform .18s ease}
 .header-welcome:hover{background:rgba(255,255,255,.2)}
 body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .header-welcome{display:inline-flex}
+body:has(#passengerPanel:not([hidden])) .header-welcome#passengerBackWelcomeTop{display:inline-flex}
+body:has(#passengerPanel:not([hidden])) .header-welcome#driverBackWelcome{display:none!important}
 @media(max-width:480px){.app-head-actions{gap:7px}.header-welcome{min-height:38px;padding:7px 10px;font-size:.76rem}.header-notify{width:38px;height:38px;min-width:38px}}
 </style>
 

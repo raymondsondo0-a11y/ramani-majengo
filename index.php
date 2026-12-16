@@ -290,10 +290,51 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .h
 .header-welcome{display:none;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font:700 .82rem 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer;transition:background .18s ease,transform .18s ease}
 .header-welcome:hover{background:rgba(255,255,255,.2)}
 body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .header-welcome{display:inline-flex}
+body:has(#passengerPanel:not([hidden])) .header-welcome#passengerBackWelcomeTop{display:inline-flex}
+body:has(#passengerPanel:not([hidden])) .header-welcome#driverBackWelcome{display:none!important}
 @media(max-width:480px){.app-head-actions{gap:7px}.header-welcome{min-height:38px;padding:7px 10px;font-size:.76rem}.header-notify{width:38px;height:38px;min-width:38px}}
 </style>
 
 
+
+<style id="primonizer-welcome-fit-and-global-scrollbar">
+/* Hide scrollbars consistently without disabling normal scrolling inside work panels. */
+html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+body.welcome-active,html:has(body.welcome-active){width:100%;height:100%;overflow:hidden!important;overscroll-behavior:none!important}
+body.welcome-active #welcomeGate{height:100vh!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;padding:clamp(10px,2.2vh,24px) clamp(12px,3vw,42px)!important}
+body.welcome-active #welcomeGate .welcome-content{height:100%!important;min-height:0!important;max-height:100%!important;padding:clamp(4px,1vh,10px) 0!important;justify-content:space-between!important;gap:clamp(5px,1.4vh,14px)!important}
+body.welcome-active #welcomeGate .welcome-intro{margin:clamp(8px,2vh,22px) 0!important}
+body.welcome-active #welcomeGate .welcome-choices{gap:clamp(8px,1.5vh,14px)!important}
+body.welcome-active #welcomeGate .welcome-choice{min-height:0!important;padding:clamp(10px,2vh,19px) clamp(12px,2vw,22px)!important}
+body.welcome-active #welcomeGate .welcome-choice-top{margin-bottom:clamp(7px,1.2vh,13px)!important}
+body.welcome-active #welcomeGate .welcome-bottom{margin-top:clamp(7px,1.4vh,14px)!important}
+@media(max-width:650px){
+ body.welcome-active #welcomeGate{padding:10px 13px!important}
+ body.welcome-active #welcomeGate .welcome-content{min-height:0!important}
+ body.welcome-active #welcomeGate .welcome-brand{gap:7px!important;flex-wrap:nowrap!important}
+ body.welcome-active #welcomeGate .welcome-brand-name{font-size:clamp(1.15rem,5.4vw,1.55rem)!important}
+ body.welcome-active #welcomeGate .welcome-intro{margin:clamp(7px,1.8vh,17px) 0!important}
+ body.welcome-active #welcomeGate .welcome-intro h1{font-size:clamp(1.8rem,7vw,2.65rem)!important;line-height:1.02!important;margin:8px 0!important}
+ body.welcome-active #welcomeGate .welcome-intro p{font-size:clamp(.78rem,2.7vw,.95rem)!important;line-height:1.4!important;margin:0!important}
+ body.welcome-active #welcomeGate .welcome-choices{grid-template-columns:1fr!important;gap:9px!important}
+ body.welcome-active #welcomeGate .welcome-choice{padding:11px 13px!important;border-radius:16px!important}
+ body.welcome-active #welcomeGate .welcome-choice-top{margin-bottom:6px!important}
+ body.welcome-active #welcomeGate .welcome-choice-icon{width:36px!important;height:36px!important}
+ body.welcome-active #welcomeGate .welcome-choice strong{font-size:1.12rem!important}
+ body.welcome-active #welcomeGate .welcome-choice small{font-size:.76rem!important;line-height:1.3!important}
+ body.welcome-active #welcomeGate .welcome-arrow{padding-top:6px!important;font-size:.78rem!important}
+ body.welcome-active #welcomeGate .welcome-bottom{font-size:.62rem!important;gap:5px!important}
+}
+@media(max-height:740px) and (max-width:650px){
+ body.welcome-active #welcomeGate .welcome-intro{margin:5px 0!important}
+ body.welcome-active #welcomeGate .welcome-intro h1{font-size:1.72rem!important}
+ body.welcome-active #welcomeGate .welcome-choice{padding:8px 11px!important}
+ body.welcome-active #welcomeGate .welcome-choice-top{margin-bottom:4px!important}
+ body.welcome-active #welcomeGate .welcome-choice-icon{width:31px!important;height:31px!important;font-size:19px!important}
+ body.welcome-active #welcomeGate .welcome-bottom{margin-top:5px!important}
+}
+</style>
 </head>
 <body class="welcome-active">
 <div id="welcomeGate" class="welcome-gate" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
@@ -625,7 +666,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   <div class="app-card">
    <div class="app-head">
     <div><div class="app-title">PRIMONIZER BAJAJI</div><div class="app-sub">Chagua Dereva au Abiria.</div></div>
-    <div class="app-head-actions"><span class="demo-badge">RAMANI YA DODOMA</span><button class="header-welcome" id="driverBackWelcome" type="button" aria-label="Rudi Welcome Page">← Welcome</button><button class="header-notify" id="enableDriverNotifications" type="button" aria-label="Washa arifa za safari" title="Washa arifa za safari"><span class="bell-motion" aria-hidden="true">🔔</span></button></div>
+    <div class="app-head-actions"><span class="demo-badge">RAMANI YA DODOMA</span><button class="header-welcome" id="driverBackWelcome" type="button" aria-label="Rudi Welcome Page">← Mwanzo</button><button class="header-welcome" id="passengerBackWelcomeTop" type="button" aria-label="Rudi Welcome Page">← Mwanzo</button><button class="header-notify" id="enableDriverNotifications" type="button" aria-label="Washa arifa za safari" title="Washa arifa za safari"><span class="bell-motion" aria-hidden="true">🔔</span></button></div>
    </div>
    <div class="workspace">
     <aside class="panel">
@@ -657,7 +698,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
       <div class="request-list" id="driverRequests"><div class="request"><div class="request-name">Hakuna ombi bado</div><div class="request-route">Ombi halisi litaonekana hapa baada ya mteja kulituma.</div></div></div>
      </div>
      <div id="passengerPanel" hidden>
-      <button class="btn-outlinex w-100 mb-3 back-welcome" id="passengerBackWelcome" type="button">← Rudi ukurasa wa mwanzo</button>
+      <button class="btn-outlinex w-100 mb-3 back-welcome" id="passengerBackWelcome" type="button" hidden>← Rudi ukurasa wa mwanzo</button>
       <div class="online-row"><div><div class="online-label">Tafuta bajaji iliyo karibu</div><div class="online-sub">Dodoma, Tanzania</div></div><span style="font-size:1.25rem">🛺</span></div>
       <div class="helper mt-2">Utambulisho wa browser hii: <b id="deviceIdentity" style="color:#63f2c8"></b>. Utabaki hata simu ikizimwa, mradi data za browser hazijafutwa.</div>
       <label class="field-label" for="pickup">ENEO ULIPO SASA · PICKUP</label>
@@ -747,7 +788,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  }
  let userMarker=null,userCircle=null,driverWatch=[],driverFallbackTimer=null,passengerWatch=[],destinationMarker=null,pickupMarker=null,passengerDriverMarker=null;
  let pickupCoords=null,destinationCoords=null,livePassengerCoords=null,currentRole=null,searchTimer=null;
- const savedRole=localStorage.getItem('primo_bajaji_role');
+ const savedRole=sessionStorage.getItem('primo_bajaji_session_role');
  const driverActiveKey='primo_bajaji_driver_active';
  const deviceToken=(()=>{let t=localStorage.getItem('bc_device_token');if(!t){const a=new Uint8Array(32);crypto.getRandomValues(a);t=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('bc_device_token',t);}return t;})();
  if($('deviceIdentity'))$('deviceIdentity').textContent='BC-'+deviceToken.slice(0,8).toUpperCase();
@@ -1027,7 +1068,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
    if(nativeLocationPlugin())try{await nativeLocationPlugin().stopWorkMode({deviceToken});}catch(e){}
    try{await api({action:'location',role:'driver',online:false});}catch(e){toast('Hali ya Offline haikuhifadhiwa: '+e.message);}
   });
- function setRole(role){const previous=currentRole;currentRole=role;updateNotificationStatus();localStorage.setItem('primo_bajaji_role',role);ensureMapTiles();lastActivityAt=Date.now();const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;if(d){stopPassengerGPS();if(localStorage.getItem(driverActiveKey)==='1'){$('onlineSwitch').checked=true;$('onlineText').textContent='ACTIVE · Inarejesha location...';startDriverGPS();}else{if(nativeLocationPlugin())nativeLocationPlugin().isWorkModeActive().then(r=>{if(r.active){localStorage.setItem(driverActiveKey,'1');$('onlineSwitch').checked=true;$('onlineText').textContent='ACTIVE · Inaendelea hata app ikifungwa';setDriverLiveState(true);}else{$('onlineSwitch').checked=false;setDriverLiveState(false);}}).catch(()=>{});locate('driver');}}else{if(previous==='driver'&&$('onlineSwitch').checked){localStorage.removeItem(driverActiveKey);stopDriverGPS();if(nativeLocationPlugin())nativeLocationPlugin().stopWorkMode({deviceToken}).catch(()=>{});api({action:'offline',role:'driver'}).catch(e=>toast(e.message));}$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';startPassengerGPS();}setTimeout(()=>map.invalidateSize(),100);refreshFeed();}
+ function setRole(role){const previous=currentRole;currentRole=role;updateNotificationStatus();localStorage.setItem('primo_bajaji_role',role);sessionStorage.setItem('primo_bajaji_session_role',role);ensureMapTiles();lastActivityAt=Date.now();const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;if(d){stopPassengerGPS();if(localStorage.getItem(driverActiveKey)==='1'){$('onlineSwitch').checked=true;$('onlineText').textContent='ACTIVE · Inarejesha location...';startDriverGPS();}else{if(nativeLocationPlugin())nativeLocationPlugin().isWorkModeActive().then(r=>{if(r.active){localStorage.setItem(driverActiveKey,'1');$('onlineSwitch').checked=true;$('onlineText').textContent='ACTIVE · Inaendelea hata app ikifungwa';setDriverLiveState(true);}else{$('onlineSwitch').checked=false;setDriverLiveState(false);}}).catch(()=>{});locate('driver');}}else{if(previous==='driver'&&$('onlineSwitch').checked){localStorage.removeItem(driverActiveKey);stopDriverGPS();if(nativeLocationPlugin())nativeLocationPlugin().stopWorkMode({deviceToken}).catch(()=>{});api({action:'offline',role:'driver'}).catch(e=>toast(e.message));}$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';startPassengerGPS();}setTimeout(()=>map.invalidateSize(),100);refreshFeed();}
  $('driverTab').addEventListener('click',()=>setRole('driver'));$('passengerTab').addEventListener('click',()=>setRole('passenger'));
  async function reverseName(lat,lng){try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lng);const j=await r.json();return j.name||j.display_name?.split(',').slice(0,2).join(',')||'Destination iliyochaguliwa';}catch(e){return 'Destination iliyochaguliwa';}}
  function setPickup(lat,lng,label){
@@ -1109,8 +1150,9 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
 
  
   // Welcome page and remembered role: returning drivers stay on their dashboard after refresh.
-  function showWelcome(){document.body.classList.add('welcome-active');$('welcomeGate').style.display='flex';window.scrollTo({top:0,behavior:'smooth'});}
+  function showWelcome(){sessionStorage.removeItem('primo_bajaji_session_role');document.body.classList.add('welcome-active');$('welcomeGate').style.display='flex';window.scrollTo({top:0,behavior:'instant'});}
   $('driverBackWelcome').addEventListener('click',showWelcome);
+  $('passengerBackWelcomeTop').addEventListener('click',showWelcome);
   $('passengerBackWelcome').addEventListener('click',showWelcome);
   document.querySelectorAll('[data-enter-role]').forEach(button=>button.addEventListener('click',()=>{
    const role=button.dataset.enterRole;

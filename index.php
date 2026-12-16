@@ -248,6 +248,22 @@ body.welcome-active #welcomeGate .welcome-bottom{width:100%!important;max-width:
 }
 </style>
 
+
+<style id="driver-header-bell-only">
+.app-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.app-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:none}
+.header-notify{display:none;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;padding:0;border:1px solid rgba(255,255,255,.32);border-radius:13px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.16)}
+.header-notify[hidden]{display:none!important}
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .header-notify{display:inline-flex}
+.header-notify .bell-motion{display:inline-block;font-size:19px;line-height:1;transform-origin:top center;animation:bellWiggle 2.4s ease-in-out infinite}
+.header-notify.notify-enabled{border-color:rgba(184,255,66,.65);background:rgba(184,255,66,.16);box-shadow:0 0 0 3px rgba(184,255,66,.08)}
+.header-notify:disabled{opacity:.45;cursor:not-allowed}
+#driverPanel .back-welcome{display:flex!important;align-items:center;justify-content:center!important;width:100%;min-height:46px;margin:0 0 14px!important;padding:11px 16px!important;border:1px solid rgba(184,255,66,.48)!important;border-radius:13px!important;background:rgba(184,255,66,.13)!important;color:#e2ffb9!important;font-size:.86rem!important;font-weight:850!important;letter-spacing:.01em;box-shadow:0 5px 18px rgba(0,0,0,.12)}
+#driverPanel .back-welcome:before{content:"←";font-size:1.15rem;margin-right:9px}
+#driverPanel .driver-notifications{display:none!important}
+@media(max-width:767px){.app-head-actions .demo-badge{display:none!important}.header-notify{width:40px;height:40px;min-width:40px}}
+</style>
+
 </head>
 <body class="welcome-active">
 <div id="welcomeGate" class="welcome-gate" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
@@ -579,7 +595,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   <div class="app-card">
    <div class="app-head">
     <div><div class="app-title">PRIMONIZER BAJAJI</div><div class="app-sub">Chagua Dereva au Abiria.</div></div>
-    <span class="demo-badge">RAMANI YA DODOMA</span>
+    <div class="app-head-actions"><span class="demo-badge">RAMANI YA DODOMA</span><button class="header-notify" id="enableDriverNotifications" type="button" aria-label="Washa arifa za safari" title="Washa arifa za safari"><span class="bell-motion" aria-hidden="true">🔔</span></button></div>
    </div>
    <div class="workspace">
     <aside class="panel">
@@ -601,7 +617,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
        <div><div class="online-label">GPS ya dereva</div><div class="online-sub">Washa GPS ili upokee safari.</div></div>
       </div>
       <button class="btn-soft w-100 mt-3" id="locateDriver">⌖ Washa location yangu</button>
-      <div class="driver-notifications"><div class="driver-notifications-heading"><span class="driver-notifications-icon">🔔</span><div><strong>Arifa za safari</strong><small>Arifa za moja kwa moja kwa dereva</small></div></div><button class="btn-outlinex w-100 mt-2" id="enableDriverNotifications" type="button">Washa Web Push</button><div class="helper" id="notificationStatus">Washa arifa ili upokee maombi mapya hata ukiwa nje ya ukurasa.</div></div>
+
       
       <div class="stats"><div class="stat"><strong id="matchingCount">0</strong><span>Maombi yaliyopokelewa</span></div><div class="stat"><strong id="nearbyCount">0</strong><span>Madereva/abiria wanaoonekana</span></div></div>
       <label class="field-label" for="routeFilter">CHUJA KWA UNAKOENDA</label>
@@ -710,7 +726,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  let feedBusy=false;
  let knownRequestIds=new Set();
  let feedInitialized=false;
- function updateNotificationStatus(){const el=$('notificationStatus');const btn=$('enableDriverNotifications');if(!el||!btn)return;if(!('Notification' in window)){el.textContent='Browser hii haitumii notifications.';btn.disabled=true;return;}if(window.Notification.permission==='granted'){el.textContent='✓ Arifa zimewashwa kwenye simu.';btn.title='Arifa zimewashwa';btn.setAttribute('aria-label','Arifa zimewashwa');btn.classList.add('notify-enabled');}else if(window.Notification.permission==='denied'){el.textContent='Arifa zimezuiwa. Ruhusu kupitia mipangilio ya tovuti kwenye browser.';btn.title='Arifa zimezuiwa';}else{el.textContent='Gusa kengele juu na uruhusu arifa kwenye simu.';btn.title='Washa notifications za safari';btn.setAttribute('aria-label','Washa notifications za safari');btn.classList.remove('notify-enabled');}}
+ function updateNotificationStatus(){const btn=$('enableDriverNotifications');if(!btn)return;const supported=('Notification' in window)&&('serviceWorker' in navigator)&&('PushManager' in window);btn.hidden=currentRole!=='driver';btn.disabled=!supported;if(!supported){btn.title='Browser hii haitumii Web Push';btn.setAttribute('aria-label','Web Push haitumiki kwenye browser hii');return;}if(window.Notification.permission==='granted'){btn.title='Arifa zimewashwa';btn.setAttribute('aria-label','Arifa zimewashwa');btn.classList.add('notify-enabled');}else if(window.Notification.permission==='denied'){btn.title='Arifa zimezuiwa kwenye mipangilio ya browser';btn.setAttribute('aria-label','Arifa zimezuiwa');btn.classList.remove('notify-enabled');}else{btn.title='Washa arifa za safari';btn.setAttribute('aria-label','Washa arifa za safari');btn.classList.remove('notify-enabled');}}
 
  const VAPID_PUBLIC_KEY='BBuwvfqponDIKUzE9hagwCxjzbvWIepQ-kHLm3fewhN58b8-rkhQn8_exjeo7QnIjbTJ_BwvQWQjo0kP8zyhKNY';
  function urlBase64ToUint8Array(base64String){const padding='='.repeat((4-base64String.length%4)%4);const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(base64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));}
@@ -731,10 +747,10 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   try{await api({action:'driver_profile',role:'driver',display_name:name,contact_phone:phone});toast('Taarifa za dereva zimehifadhiwa.');}
   catch(e){toast(e.message);}finally{b.disabled=false;b.textContent='Hifadhi taarifa za dereva';}
  });
- $('enableDriverNotifications').addEventListener('click',async()=>{const btn=$('enableDriverNotifications');btn.disabled=true;btn.textContent='Inaunganisha...';try{await enableWebPush();const reg=await navigator.serviceWorker.ready;await reg.showNotification('PRIMONIZER BAJAJI',{body:'Push notifications zimeunganishwa kikamilifu.',icon:'/favicon.ico',badge:'/favicon.ico',tag:'bajajiconnect-test'});toast('Web Push imeunganishwa kwenye simu.');}catch(e){toast(e.message||'Imeshindikana kuunganisha Web Push.');}finally{btn.disabled=false;updateNotificationStatus();}});
+ $('enableDriverNotifications').addEventListener('click',async()=>{const btn=$('enableDriverNotifications');btn.disabled=true;try{await enableWebPush();toast('Arifa za safari zimewashwa.');}catch(e){toast(e.message||'Imeshindikana kuwasha arifa.');}finally{updateNotificationStatus();}});
 
  updateNotificationStatus();
- if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').then(async reg=>{const sub=await reg.pushManager.getSubscription();if(sub&&('Notification' in window)&&window.Notification.permission==='granted'){$('notificationStatus').textContent='✓ Simu hii imesajiliwa kupokea Web Push hata browser ikiwa imefungwa.';$('enableDriverNotifications').textContent='✓ Web Push imeunganishwa';}}).catch(()=>{});}
+ if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').then(async reg=>{const sub=await reg.pushManager.getSubscription();if(sub&&('Notification' in window)&&window.Notification.permission==='granted'){$('enableDriverNotifications').classList.add('notify-enabled');updateNotificationStatus();}}).catch(()=>{});}
  const blue=L.divIcon({className:'',html:'<div style="width:18px;height:18px;border:4px solid #fff;border-radius:50%;background:#35e0b1;box-shadow:0 0 0 8px #35e0b133,0 0 20px #35e0b1"></div>',iconSize:[18,18],iconAnchor:[9,9]});
   // Native Android Fused Location bridge (Capacitor APK); browser GPS remains the web fallback.
   let nativeLocationWatchId=null,nativeLocationListener=null;

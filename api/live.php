@@ -55,7 +55,9 @@ $db->exec("CREATE TABLE IF NOT EXISTS ride_request_offers (id BIGINT UNSIGNED NO
 foreach (['offered_driver_id'=>'BIGINT UNSIGNED NULL AFTER status','offer_expires_at'=>'DATETIME NULL AFTER offered_driver_id','offer_attempts'=>'INT UNSIGNED NOT NULL DEFAULT 0 AFTER offer_expires_at'] as $column=>$definition) {
  if(!$columnExists('ride_requests',$column)) $db->exec('ALTER TABLE ride_requests ADD COLUMN '.$column.' '.$definition);
 }
-$db->exec("CREATE INDEX idx_request_offer ON ride_requests(status,offered_driver_id,offer_expires_at)");
+$indexCheck=$db->prepare("SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='ride_requests' AND INDEX_NAME='idx_request_offer'");
+$indexCheck->execute();
+if((int)$indexCheck->fetchColumn()===0) $db->exec("CREATE INDEX idx_request_offer ON ride_requests(status,offered_driver_id,offer_expires_at)");
 $db->exec("CREATE TABLE IF NOT EXISTS audit_logs (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,actor_user_id BIGINT UNSIGNED NULL,actor_role VARCHAR(30) NOT NULL,action VARCHAR(100) NOT NULL,entity_type VARCHAR(60) NULL,entity_id BIGINT UNSIGNED NULL,details JSON NULL,ip_address VARCHAR(45) NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_audit_created(created_at),KEY idx_audit_actor(actor_user_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 $db->exec("CREATE TABLE IF NOT EXISTS driver_payments (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,driver_id BIGINT UNSIGNED NOT NULL,amount DECIMAL(12,2) NOT NULL,currency CHAR(3) NOT NULL DEFAULT 'TZS',payment_method VARCHAR(50) NOT NULL,payment_reference VARCHAR(120) NULL,period_start DATE NULL,period_end DATE NULL,status ENUM('pending','paid','cancelled') NOT NULL DEFAULT 'paid',notes VARCHAR(500) NULL,recorded_by BIGINT UNSIGNED NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_payment_driver(driver_id),KEY idx_payment_date(created_at),CONSTRAINT fk_payment_driver FOREIGN KEY(driver_id) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 $logEvent = static function(int $actor,string $role,string $action,string $type='',int $entity=0,array $details=[]) use ($db): void {
@@ -224,7 +226,7 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
    $online=$db->prepare("SELECT dp.is_online,dl.latitude,dl.longitude,dl.accuracy_m,dl.recorded_at FROM driver_profiles dp JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=dp.user_id) WHERE dp.user_id=?");
    $online->execute([$uid]);$dp=$online->fetch();
    if(!$dp || !(int)$dp['is_online'] || (float)$dp['accuracy_m']>100 || strtotime((string)$dp['recorded_at'].' UTC')<time()-180) { $db->rollBack(); out(['ok'=>false,'error'=>'Washa GPS sahihi na Work Mode kwanza.'],409); }
-   $distance=6371*acos(min(1,cos(deg2rad((float)$rr['pickup_lat']))*cos(deg2rad((float)$dp['latitude']))*cos(deg2rad((float)$dp['longitude'])-deg2rad((float)$rr['pickup_lng']))+sin(deg2rad((float)$rr['pickup_lat']))*sin(deg2rad((float)$dp['latitude']))));
+   $distance=6371*acos(max(-1,min(1,cos(deg2rad((float)$rr['pickup_lat']))*cos(deg2rad((float)$dp['latitude']))*cos(deg2rad((float)$dp['longitude'])-deg2rad((float)$rr['pickup_lng']))+sin(deg2rad((float)$rr['pickup_lat']))*sin(deg2rad((float)$dp['latitude'])))));
    if($distance>5.0) { $db->prepare("UPDATE ride_requests SET offered_driver_id=NULL,offer_expires_at=NULL WHERE id=? AND offered_driver_id=?")->execute([$rid,$uid]); $db->commit(); out(['ok'=>false,'error'=>'Uko mbali zaidi ya kilomita 5. Ombi litarudi kwa dereva mwingine.'],409); }
    $busy=$db->prepare("SELECT COUNT(*) FROM bookings WHERE driver_id=? AND status IN ('accepted','driver_arriving','in_progress')");$busy->execute([$uid]);
    if((int)$busy->fetchColumn()>0) { $db->rollBack(); out(['ok'=>false,'error'=>'Una safari nyingine inayoendelea. Kamilisha kwanza.'],409); }

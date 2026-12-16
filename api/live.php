@@ -18,13 +18,13 @@ function send_driver_pushes(PDO $db, int $requestId, string $pickup, string $des
  if($public==='' || $private==='' || !is_file(__DIR__.'/../vendor/autoload.php')) return;
  try {
   require_once __DIR__.'/../vendor/autoload.php';
-  $near=$db->prepare("SELECT s.id,s.endpoint,s.public_key,s.auth_token FROM driver_push_subscriptions s JOIN driver_profiles dp ON dp.user_id=s.user_id JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=s.user_id) WHERE dp.is_online=1 AND (dp.work_mode_until IS NULL OR dp.work_mode_until>UTC_TIMESTAMP()) AND dl.recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m<=100 AND (6371*ACOS(LEAST(1,COS(RADIANS(?))*COS(RADIANS(dl.latitude))*COS(RADIANS(dl.longitude)-RADIANS(?))+SIN(RADIANS(?))*SIN(RADIANS(dl.latitude)))))<=5");
-  $near->execute([$pickupLat,$pickupLng,$pickupLat]);$rows=$near->fetchAll();
+  $near=$db->prepare("SELECT s.id,s.endpoint,s.public_key,s.auth_token FROM driver_push_subscriptions s JOIN driver_profiles dp ON dp.user_id=s.user_id JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=s.user_id) JOIN ride_requests r ON r.id=? AND r.offered_driver_id=s.user_id AND r.offer_expires_at>UTC_TIMESTAMP() WHERE dp.is_online=1 AND (dp.work_mode_until IS NULL OR dp.work_mode_until>UTC_TIMESTAMP()) AND dl.recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m<=100");
+  $near->execute([$requestId]);$rows=$near->fetchAll();
   if(!$rows) return;
   $webPush=new \Minishlink\WebPush\WebPush(['VAPID'=>['subject'=>'mailto:admin@aicah.kesug.com','publicKey'=>$public,'privateKey'=>$private]],['TTL'=>90,'urgency'=>'high']);
   foreach($rows as $row) {
    $sub=\Minishlink\WebPush\Subscription::create(['endpoint'=>$row['endpoint'],'publicKey'=>$row['public_key'],'authToken'=>$row['auth_token']]);
-   $payload=json_encode(['title'=>'Ombi jipya la BajajiConnect','body'=>'Pickup: '.$pickup.' · Kwenda: '.$destination,'url'=>'/?ride_id='.$requestId,'request_id'=>$requestId],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+   $payload=json_encode(['title'=>'Ombi jipya la PRIMONIZER BAJAJI','body'=>'Pickup: '.$pickup.' · Kwenda: '.$destination,'url'=>'/?ride_id='.$requestId,'request_id'=>$requestId],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
    $webPush->queueNotification($sub,$payload);
   }
   foreach($webPush->flush() as $report) {
@@ -51,17 +51,51 @@ if(!$columnExists('driver_profiles','display_name')) $db->exec('ALTER TABLE driv
 if(!$columnExists('driver_profiles','contact_phone')) $db->exec('ALTER TABLE driver_profiles ADD COLUMN contact_phone VARCHAR(25) NULL AFTER display_name');
 if(!$columnExists('ride_requests','completed_at')) $db->exec('ALTER TABLE ride_requests ADD COLUMN completed_at DATETIME NULL AFTER expires_at');
 $db->exec("CREATE TABLE IF NOT EXISTS ride_request_declines (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,request_id BIGINT UNSIGNED NOT NULL,driver_id BIGINT UNSIGNED NOT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),UNIQUE KEY uq_decline_driver_request(request_id,driver_id),KEY idx_decline_driver(driver_id),CONSTRAINT fk_decline_request FOREIGN KEY(request_id) REFERENCES ride_requests(id) ON DELETE CASCADE,CONSTRAINT fk_decline_driver FOREIGN KEY(driver_id) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+$db->exec("CREATE TABLE IF NOT EXISTS ride_request_offers (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,request_id BIGINT UNSIGNED NOT NULL,driver_id BIGINT UNSIGNED NOT NULL,offered_at DATETIME NOT NULL,expires_at DATETIME NOT NULL,PRIMARY KEY(id),KEY idx_offer_request_time(request_id,offered_at),KEY idx_offer_driver_time(driver_id,offered_at),CONSTRAINT fk_offer_request FOREIGN KEY(request_id) REFERENCES ride_requests(id) ON DELETE CASCADE,CONSTRAINT fk_offer_driver FOREIGN KEY(driver_id) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+foreach (['offered_driver_id'=>'BIGINT UNSIGNED NULL AFTER status','offer_expires_at'=>'DATETIME NULL AFTER offered_driver_id','offer_attempts'=>'INT UNSIGNED NOT NULL DEFAULT 0 AFTER offer_expires_at'] as $column=>$definition) {
+ if(!$columnExists('ride_requests',$column)) $db->exec('ALTER TABLE ride_requests ADD COLUMN '.$column.' '.$definition);
+}
+$indexCheck=$db->prepare("SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='ride_requests' AND INDEX_NAME='idx_request_offer'");
+$indexCheck->execute();
+if((int)$indexCheck->fetchColumn()===0) $db->exec("CREATE INDEX idx_request_offer ON ride_requests(status,offered_driver_id,offer_expires_at)");
 $db->exec("CREATE TABLE IF NOT EXISTS audit_logs (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,actor_user_id BIGINT UNSIGNED NULL,actor_role VARCHAR(30) NOT NULL,action VARCHAR(100) NOT NULL,entity_type VARCHAR(60) NULL,entity_id BIGINT UNSIGNED NULL,details JSON NULL,ip_address VARCHAR(45) NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_audit_created(created_at),KEY idx_audit_actor(actor_user_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 $db->exec("CREATE TABLE IF NOT EXISTS driver_payments (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,driver_id BIGINT UNSIGNED NOT NULL,amount DECIMAL(12,2) NOT NULL,currency CHAR(3) NOT NULL DEFAULT 'TZS',payment_method VARCHAR(50) NOT NULL,payment_reference VARCHAR(120) NULL,period_start DATE NULL,period_end DATE NULL,status ENUM('pending','paid','cancelled') NOT NULL DEFAULT 'paid',notes VARCHAR(500) NULL,recorded_by BIGINT UNSIGNED NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_payment_driver(driver_id),KEY idx_payment_date(created_at),CONSTRAINT fk_payment_driver FOREIGN KEY(driver_id) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 $logEvent = static function(int $actor,string $role,string $action,string $type='',int $entity=0,array $details=[]) use ($db): void {
  $q=$db->prepare('INSERT INTO audit_logs(actor_user_id,actor_role,action,entity_type,entity_id,details,ip_address) VALUES(?,?,?,?,?,?,?)');
  $q->execute([$actor,$role,$action,$type!==''?$type:null,$entity?:null,json_encode($details,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),substr((string)($_SERVER['REMOTE_ADDR']??''),0,45)]);
 };
+
+ // Allocate each pending request to one nearest eligible driver for 20 seconds.
+ $allocatePendingRequests = static function(int $limit=30) use ($db): void {
+   $db->beginTransaction();
+   try {
+     $db->exec("UPDATE ride_requests SET offered_driver_id=NULL,offer_expires_at=NULL WHERE status='pending' AND offer_expires_at IS NOT NULL AND offer_expires_at<=UTC_TIMESTAMP()");
+     $limit=max(1,min(100,$limit));
+     $pending=$db->query("SELECT id,pickup_label,pickup_lat,pickup_lng,destination_label,destination_lat,destination_lng,passenger_count FROM ride_requests WHERE status='pending' AND (offered_driver_id IS NULL OR offer_expires_at IS NULL OR offer_expires_at<=UTC_TIMESTAMP()) ORDER BY created_at ASC,id ASC LIMIT ".$limit." FOR UPDATE")->fetchAll();
+     $candidate=$db->prepare("SELECT dp.user_id,(6371*ACOS(LEAST(1,COS(RADIANS(?))*COS(RADIANS(dl.latitude))*COS(RADIANS(dl.longitude)-RADIANS(?))+SIN(RADIANS(?))*SIN(RADIANS(dl.latitude))))) AS distance_km FROM driver_profiles dp JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=dp.user_id) WHERE dp.is_online=1 AND (dp.work_mode_until IS NULL OR dp.work_mode_until>UTC_TIMESTAMP()) AND dp.passenger_capacity>=? AND dl.accuracy_m<=100 AND dl.recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND NOT EXISTS(SELECT 1 FROM bookings b WHERE b.driver_id=dp.user_id AND b.status IN ('accepted','driver_arriving','in_progress')) AND NOT EXISTS(SELECT 1 FROM ride_requests active_offer WHERE active_offer.offered_driver_id=dp.user_id AND active_offer.status='pending' AND active_offer.offer_expires_at>UTC_TIMESTAMP()) AND NOT EXISTS(SELECT 1 FROM ride_request_declines d WHERE d.request_id=? AND d.driver_id=dp.user_id) AND NOT EXISTS(SELECT 1 FROM ride_request_offers o WHERE o.request_id=? AND o.driver_id=dp.user_id AND o.offered_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 5 MINUTE)) HAVING distance_km<=5 ORDER BY distance_km ASC,dp.user_id ASC LIMIT 1");
+     $assigned=[];
+     $offer=$db->prepare("INSERT INTO ride_request_offers(request_id,driver_id,offered_at,expires_at) VALUES(?,?,UTC_TIMESTAMP(),DATE_ADD(UTC_TIMESTAMP(),INTERVAL 20 SECOND))");
+     $assign=$db->prepare("UPDATE ride_requests SET offered_driver_id=?,offer_expires_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 20 SECOND),offer_attempts=offer_attempts+1 WHERE id=? AND status='pending'");
+     foreach($pending as $ride) {
+       $candidate->execute([(float)$ride['pickup_lat'],(float)$ride['pickup_lng'],(float)$ride['pickup_lat'],(int)$ride['passenger_count'],(int)$ride['id'],(int)$ride['id']]);
+       $driver=$candidate->fetch();
+       if(!$driver) continue;
+       $offer->execute([(int)$ride['id'],(int)$driver['user_id']]);
+       $assign->execute([(int)$driver['user_id'],(int)$ride['id']]);
+       $assigned[]=$ride;
+     }
+     $db->commit();
+     foreach($assigned as $ride) send_driver_pushes($db,(int)$ride['id'],(string)$ride['pickup_label'],(string)$ride['destination_label'],(float)$ride['pickup_lat'],(float)$ride['pickup_lng']);
+   } catch(Throwable $e) {
+     if($db->inTransaction()) $db->rollBack();
+     throw $e;
+   }
+ };
 // Automatically end a driver's daily Work Mode after 24 hours.
 $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mode_until IS NOT NULL AND work_mode_until<=UTC_TIMESTAMP()");
 
  // Mark expired pending requests without deleting trip records.
- $db->exec("UPDATE ride_requests SET status='expired' WHERE status='pending' AND expires_at IS NOT NULL AND expires_at <= UTC_TIMESTAMP()");
+ $db->exec("UPDATE ride_requests SET status='expired',offered_driver_id=NULL,offer_expires_at=NULL WHERE status='pending' AND expires_at IS NOT NULL AND expires_at <= UTC_TIMESTAMP()");
  // Keep GPS history bounded; only recent positions are useful for live matching.
  if (random_int(1,40) === 1) {
    $db->exec("DELETE FROM driver_locations WHERE recorded_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 24 HOUR)");
@@ -170,7 +204,7 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
    $st=$db->prepare("INSERT INTO ride_requests(passenger_id,pickup_label,pickup_lat,pickup_lng,destination_label,destination_lat,destination_lng,passenger_count,status,expires_at) VALUES(?,?,?,?,?,?,?,?, 'pending', DATE_ADD(UTC_TIMESTAMP(),INTERVAL 30 MINUTE))");
    $st->execute([$uid,mb_substr($pickup,0,180),$input['pickup_lat'],$input['pickup_lng'],mb_substr($dest,0,180),$input['destination_lat'],$input['destination_lng'],$count]);
    $newRequestId=(int)$db->lastInsertId();
-   send_driver_pushes($db,$newRequestId,$pickup,$dest,(float)$input['pickup_lat'],(float)$input['pickup_lng']);
+   $allocatePendingRequests(30);
    $logEvent($uid,'passenger','ride_requested','ride_request',$newRequestId,['pickup'=>$pickup,'destination'=>$dest]);
    out(['ok'=>true,'request_id'=>$newRequestId]);
  }
@@ -180,6 +214,7 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
    $check=$db->prepare("SELECT id,status FROM ride_requests WHERE id=?");$check->execute([$rid]);$r=$check->fetch();
    if(!$r || $r['status']!=='pending') out(['ok'=>false,'error'=>'Ombi halipo au tayari limechukuliwa.'],409);
    $q=$db->prepare('INSERT IGNORE INTO ride_request_declines(request_id,driver_id) VALUES(?,?)');$q->execute([$rid,$uid]);
+   $db->prepare("UPDATE ride_requests SET offered_driver_id=NULL,offer_expires_at=NULL WHERE id=? AND offered_driver_id=? AND status='pending'")->execute([$rid,$uid]);
    $logEvent($uid,'driver','ride_declined','ride_request',$rid);
    out(['ok'=>true,'declined'=>true]);
  }
@@ -187,11 +222,17 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
    if($role!=='driver') out(['ok'=>false,'error'=>'Dereva pekee anaweza kukubali safari.'],403);
    $rid=(int)($input['request_id']??0); if($rid<1) out(['ok'=>false,'error'=>'Ombi si sahihi.'],422);
    $db->beginTransaction();
-   $check=$db->prepare('SELECT passenger_id,status FROM ride_requests WHERE id=? FOR UPDATE'); $check->execute([$rid]); $rr=$check->fetch();
+   $check=$db->prepare('SELECT passenger_id,status,offered_driver_id,offer_expires_at,pickup_lat,pickup_lng FROM ride_requests WHERE id=? FOR UPDATE'); $check->execute([$rid]); $rr=$check->fetch();
    if(!$rr || $rr['status']!=='pending') { $db->rollBack(); out(['ok'=>false,'error'=>'Ombi tayari limechukuliwa au halipo.'],409); }
-   $online=$db->prepare('SELECT is_online FROM driver_profiles WHERE user_id=?');$online->execute([$uid]);$dp=$online->fetch();
-   if(!$dp || !(int)$dp['is_online']) { $db->rollBack(); out(['ok'=>false,'error'=>'Washa Work Mode kwanza.'],409); }
-   $db->prepare("UPDATE ride_requests SET status='accepted' WHERE id=? AND status='pending'")->execute([$rid]);
+   if((int)($rr['offered_driver_id']??0)!==$uid || empty($rr['offer_expires_at']) || strtotime((string)$rr['offer_expires_at'].' UTC')<=time()) { $db->rollBack(); out(['ok'=>false,'error'=>'Nafasi ya ombi hili si yako au muda wake umeisha. Subiri ombi jingine.'],409); }
+   $online=$db->prepare("SELECT dp.is_online,dl.latitude,dl.longitude,dl.accuracy_m,dl.recorded_at FROM driver_profiles dp JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=dp.user_id) WHERE dp.user_id=?");
+   $online->execute([$uid]);$dp=$online->fetch();
+   if(!$dp || !(int)$dp['is_online'] || (float)$dp['accuracy_m']>100 || strtotime((string)$dp['recorded_at'].' UTC')<time()-180) { $db->rollBack(); out(['ok'=>false,'error'=>'Washa GPS sahihi na Work Mode kwanza.'],409); }
+   $distance=6371*acos(max(-1,min(1,cos(deg2rad((float)$rr['pickup_lat']))*cos(deg2rad((float)$dp['latitude']))*cos(deg2rad((float)$dp['longitude'])-deg2rad((float)$rr['pickup_lng']))+sin(deg2rad((float)$rr['pickup_lat']))*sin(deg2rad((float)$dp['latitude'])))));
+   if($distance>5.0) { $db->prepare("UPDATE ride_requests SET offered_driver_id=NULL,offer_expires_at=NULL WHERE id=? AND offered_driver_id=?")->execute([$rid,$uid]); $db->commit(); out(['ok'=>false,'error'=>'Uko mbali zaidi ya kilomita 5. Ombi litarudi kwa dereva mwingine.'],409); }
+   $busy=$db->prepare("SELECT COUNT(*) FROM bookings WHERE driver_id=? AND status IN ('accepted','driver_arriving','in_progress')");$busy->execute([$uid]);
+   if((int)$busy->fetchColumn()>0) { $db->rollBack(); out(['ok'=>false,'error'=>'Una safari nyingine inayoendelea. Kamilisha kwanza.'],409); }
+   $db->prepare("UPDATE ride_requests SET status='accepted',offered_driver_id=NULL,offer_expires_at=NULL WHERE id=? AND status='pending' AND offered_driver_id=?")->execute([$rid,$uid]);
    $db->prepare('DELETE FROM ride_request_declines WHERE request_id=?')->execute([$rid]);
    $logEvent($uid,'driver','ride_accepted','ride_request',$rid,['passenger_id'=>(int)$rr['passenger_id']]);
    $db->prepare("INSERT INTO bookings(ride_request_id,driver_id,passenger_id,status,accepted_at) VALUES(?,?,?,'accepted',UTC_TIMESTAMP())")->execute([$rid,$uid,(int)$rr['passenger_id']]);
@@ -240,8 +281,9 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
    }else{$drivers=$db->query($driverSql)->fetchAll();}
    $requests=[];
    if($role==='driver') {
-     $q=$db->prepare("SELECT r.id,r.pickup_label,r.pickup_lat,r.pickup_lng,r.destination_label,r.destination_lat,r.destination_lng,r.passenger_count,r.status,r.created_at,(6371*ACOS(LEAST(1,COS(RADIANS(r.pickup_lat))*COS(RADIANS(dl.latitude))*COS(RADIANS(dl.longitude)-RADIANS(r.pickup_lng))+SIN(RADIANS(r.pickup_lat))*SIN(RADIANS(dl.latitude))))) AS distance_km FROM ride_requests r JOIN driver_profiles dp ON dp.user_id=? AND dp.is_online=1 JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=?) WHERE r.status='pending' AND (r.expires_at IS NULL OR r.expires_at>UTC_TIMESTAMP()) AND dl.recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m<=100 AND NOT EXISTS(SELECT 1 FROM ride_request_declines x WHERE x.request_id=r.id AND x.driver_id=?) HAVING distance_km<=5 ORDER BY distance_km ASC,r.created_at DESC LIMIT 100");
-     $q->execute([$uid,$uid,$uid]);$requests=$q->fetchAll();
+     $allocatePendingRequests(30);
+     $q=$db->prepare("SELECT r.id,r.pickup_label,r.pickup_lat,r.pickup_lng,r.destination_label,r.destination_lat,r.destination_lng,r.passenger_count,r.status,r.created_at,r.offer_expires_at,(6371*ACOS(LEAST(1,COS(RADIANS(r.pickup_lat))*COS(RADIANS(dl.latitude))*COS(RADIANS(dl.longitude)-RADIANS(r.pickup_lng))+SIN(RADIANS(r.pickup_lat))*SIN(RADIANS(dl.latitude))))) AS distance_km FROM ride_requests r JOIN driver_profiles dp ON dp.user_id=? AND dp.is_online=1 JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=?) WHERE r.status='pending' AND r.offered_driver_id=? AND r.offer_expires_at>UTC_TIMESTAMP() AND (r.expires_at IS NULL OR r.expires_at>UTC_TIMESTAMP()) AND dl.recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND dl.accuracy_m<=100 AND NOT EXISTS(SELECT 1 FROM bookings b WHERE b.driver_id=? AND b.status IN ('accepted','driver_arriving','in_progress')) HAVING distance_km<=5 ORDER BY r.created_at ASC LIMIT 30");
+     $q->execute([$uid,$uid,$uid,$uid]);$requests=$q->fetchAll();
    }
    $mine=$db->prepare("SELECT r.id,r.status,r.pickup_label,r.pickup_lat,r.pickup_lng,r.destination_label,r.destination_lat,r.destination_lng,r.passenger_count,b.driver_id,b.status AS booking_status FROM ride_requests r LEFT JOIN bookings b ON b.ride_request_id=r.id WHERE r.passenger_id=? ORDER BY r.id DESC LIMIT 1");$mine->execute([$uid]);
    $myRide=$mine->fetch()?:null;

@@ -1152,6 +1152,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
   // Welcome page and remembered role: returning drivers stay on their dashboard after refresh.
   function showWelcome(){sessionStorage.removeItem('primo_bajaji_session_role');document.body.classList.add('welcome-active');$('welcomeGate').style.display='flex';window.scrollTo({top:0,behavior:'instant'});}
   $('driverBackWelcome').addEventListener('click',showWelcome);
+  $('passengerBackWelcomeTop').addEventListener('click',showWelcome);
   $('passengerBackWelcome').addEventListener('click',showWelcome);
   document.querySelectorAll('[data-enter-role]').forEach(button=>button.addEventListener('click',()=>{
    const role=button.dataset.enterRole;

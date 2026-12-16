@@ -747,7 +747,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  }
  let userMarker=null,userCircle=null,driverWatch=[],driverFallbackTimer=null,passengerWatch=[],destinationMarker=null,pickupMarker=null,passengerDriverMarker=null;
  let pickupCoords=null,destinationCoords=null,livePassengerCoords=null,currentRole=null,searchTimer=null;
- const savedRole=localStorage.getItem('primo_bajaji_role');
+ const savedRole=sessionStorage.getItem('primo_bajaji_session_role');
  const driverActiveKey='primo_bajaji_driver_active';
  const deviceToken=(()=>{let t=localStorage.getItem('bc_device_token');if(!t){const a=new Uint8Array(32);crypto.getRandomValues(a);t=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('bc_device_token',t);}return t;})();
  if($('deviceIdentity'))$('deviceIdentity').textContent='BC-'+deviceToken.slice(0,8).toUpperCase();
@@ -820,7 +820,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
      $('mapStatus').textContent='GPS imerudisha coordinates zisizo sahihi';return false;
     }
     if(age< -5000||age>60000){$('mapStatus').textContent='Taarifa za GPS zimepitwa na wakati. Inatafuta eneo jipya...';return false;}
-    if(accuracy>100){$('mapStatus').textContent='GPS bado inaboresha usahihi · ±'+Math.round(accuracy)+'m. Tunahitaji mita 100 au chini.';return false;}
+    const maxAccuracy=role==='passenger'?1000:100;if(accuracy>maxAccuracy){$('mapStatus').textContent=role==='passenger'?'Location imepatikana lakini bado si sahihi vya kutosha · ±'+Math.round(accuracy)+'m. Subiri GPS iboreshe au sogea sehemu iliyo wazi.':'GPS ya dereva bado inaboresha usahihi · ±'+Math.round(accuracy)+'m. Dereva anahitaji mita 100 au chini kabla ya kupokea safari.';return false;}
     const p=[lat,lng],color=accuracy<=35?'#198754':'#d97706';
     if(userMarker)map.removeLayer(userMarker);if(userCircle)map.removeLayer(userCircle);
     userMarker=L.marker(p,{icon:blue}).addTo(map).bindPopup((role==='driver'?'GPS ya dereva':'Eneo lako halisi')+' · Usahihi unaokadiriwa ±'+Math.round(accuracy)+'m');
@@ -911,7 +911,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
    const collect=pos=>{
     if(currentRole!=='passenger'||!pos||!pos.coords)return;
     if(paintLocation(pos,'passenger'))$('mapStatus').textContent='Unafuatiliwa live · GPS ±'+Math.round(pos.coords.accuracy||0)+'m';
-    else $('mapStatus').textContent='Location imepatikana; inatafuta usahihi wa mita 100 au chini...';
+    else $('mapStatus').textContent='Location bado inaboreshwa. Abiria anaweza kutumia eneo la karibu hadi ±1000m; subiri GPS iwe sahihi zaidi au sogea sehemu ya wazi.';
    };
    const failed=err=>{
     if(currentRole!=='passenger')return;
@@ -924,7 +924,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
    passengerFallbackTimer=setTimeout(()=>{
     if(currentRole!=='passenger'||passengerPermissionDenied)return;
     $('mapStatus').textContent='Inajaribu GPS na network-assisted location...';
-    const network={enableHighAccuracy:false,maximumAge:15000,timeout:45000};
+    const network={enableHighAccuracy:false,maximumAge:30000,timeout:60000};
     passengerWatch.push(navigator.geolocation.watchPosition(collect,failed,network));
     navigator.geolocation.getCurrentPosition(collect,failed,network);
    },5000);
@@ -1027,7 +1027,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
    if(nativeLocationPlugin())try{await nativeLocationPlugin().stopWorkMode({deviceToken});}catch(e){}
    try{await api({action:'location',role:'driver',online:false});}catch(e){toast('Hali ya Offline haikuhifadhiwa: '+e.message);}
   });
- function setRole(role){const previous=currentRole;currentRole=role;updateNotificationStatus();localStorage.setItem('primo_bajaji_role',role);ensureMapTiles();lastActivityAt=Date.now();const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;if(d){stopPassengerGPS();if(localStorage.getItem(driverActiveKey)==='1'){$('onlineSwitch').checked=true;$('onlineText').textContent='ACTIVE · Inarejesha location...';startDriverGPS();}else{if(nativeLocationPlugin())nativeLocationPlugin().isWorkModeActive().then(r=>{if(r.active){localStorage.setItem(driverActiveKey,'1');$('onlineSwitch').checked=true;$('onlineText').textContent='ACTIVE · Inaendelea hata app ikifungwa';setDriverLiveState(true);}else{$('onlineSwitch').checked=false;setDriverLiveState(false);}}).catch(()=>{});locate('driver');}}else{if(previous==='driver'&&$('onlineSwitch').checked){localStorage.removeItem(driverActiveKey);stopDriverGPS();if(nativeLocationPlugin())nativeLocationPlugin().stopWorkMode({deviceToken}).catch(()=>{});api({action:'offline',role:'driver'}).catch(e=>toast(e.message));}$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';startPassengerGPS();}setTimeout(()=>map.invalidateSize(),100);refreshFeed();}
+ function setRole(role){const previous=currentRole;currentRole=role;updateNotificationStatus();localStorage.setItem('primo_bajaji_role',role);sessionStorage.setItem('primo_bajaji_session_role',role);ensureMapTiles();lastActivityAt=Date.now();const d=role==='driver';$('driverTab').classList.toggle('active',d);$('passengerTab').classList.toggle('active',!d);$('driverPanel').hidden=!d;$('passengerPanel').hidden=d;if(d){stopPassengerGPS();if(localStorage.getItem(driverActiveKey)==='1'){$('onlineSwitch').checked=true;$('onlineText').textContent='ACTIVE · Inarejesha location...';startDriverGPS();}else{if(nativeLocationPlugin())nativeLocationPlugin().isWorkModeActive().then(r=>{if(r.active){localStorage.setItem(driverActiveKey,'1');$('onlineSwitch').checked=true;$('onlineText').textContent='ACTIVE · Inaendelea hata app ikifungwa';setDriverLiveState(true);}else{$('onlineSwitch').checked=false;setDriverLiveState(false);}}).catch(()=>{});locate('driver');}}else{if(previous==='driver'&&$('onlineSwitch').checked){localStorage.removeItem(driverActiveKey);stopDriverGPS();if(nativeLocationPlugin())nativeLocationPlugin().stopWorkMode({deviceToken}).catch(()=>{});api({action:'offline',role:'driver'}).catch(e=>toast(e.message));}$('onlineSwitch').checked=false;$('onlineText').textContent='Uko Offline';startPassengerGPS();}setTimeout(()=>map.invalidateSize(),100);refreshFeed();}
  $('driverTab').addEventListener('click',()=>setRole('driver'));$('passengerTab').addEventListener('click',()=>setRole('passenger'));
  async function reverseName(lat,lng){try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lng);const j=await r.json();return j.name||j.display_name?.split(',').slice(0,2).join(',')||'Destination iliyochaguliwa';}catch(e){return 'Destination iliyochaguliwa';}}
  function setPickup(lat,lng,label){
@@ -1109,7 +1109,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
 
  
   // Welcome page and remembered role: returning drivers stay on their dashboard after refresh.
-  function showWelcome(){document.body.classList.add('welcome-active');$('welcomeGate').style.display='flex';window.scrollTo({top:0,behavior:'smooth'});}
+  function showWelcome(){sessionStorage.removeItem('primo_bajaji_session_role');document.body.classList.add('welcome-active');$('welcomeGate').style.display='flex';window.scrollTo({top:0,behavior:'smooth'});}
   $('driverBackWelcome').addEventListener('click',showWelcome);
   $('passengerBackWelcome').addEventListener('click',showWelcome);
   document.querySelectorAll('[data-enter-role]').forEach(button=>button.addEventListener('click',()=>{

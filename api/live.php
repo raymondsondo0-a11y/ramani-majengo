@@ -62,6 +62,30 @@ $logEvent = static function(int $actor,string $role,string $action,string $type=
  $q=$db->prepare('INSERT INTO audit_logs(actor_user_id,actor_role,action,entity_type,entity_id,details,ip_address) VALUES(?,?,?,?,?,?,?)');
  $q->execute([$actor,$role,$action,$type!==''?$type:null,$entity?:null,json_encode($details,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),substr((string)($_SERVER['REMOTE_ADDR']??''),0,45)]);
 };
+
+ // Allocate each pending request to one nearest eligible driver for 20 seconds.
+ $allocatePendingRequests = static function(int $limit=30) use ($db): void {
+   $db->beginTransaction();
+   try {
+     $db->exec("UPDATE ride_requests SET offered_driver_id=NULL,offer_expires_at=NULL WHERE status='pending' AND offer_expires_at IS NOT NULL AND offer_expires_at<=UTC_TIMESTAMP()");
+     $limit=max(1,min(100,$limit));
+     $pending=$db->query("SELECT id,pickup_lat,pickup_lng,passenger_count FROM ride_requests WHERE status='pending' AND (offered_driver_id IS NULL OR offer_expires_at IS NULL OR offer_expires_at<=UTC_TIMESTAMP()) ORDER BY created_at ASC,id ASC LIMIT ".$limit." FOR UPDATE")->fetchAll();
+     $candidate=$db->prepare("SELECT dp.user_id,(6371*ACOS(LEAST(1,COS(RADIANS(?))*COS(RADIANS(dl.latitude))*COS(RADIANS(dl.longitude)-RADIANS(?))+SIN(RADIANS(?))*SIN(RADIANS(dl.latitude))))) AS distance_km FROM driver_profiles dp JOIN driver_locations dl ON dl.id=(SELECT MAX(d2.id) FROM driver_locations d2 WHERE d2.driver_id=dp.user_id) WHERE dp.is_online=1 AND (dp.work_mode_until IS NULL OR dp.work_mode_until>UTC_TIMESTAMP()) AND dp.passenger_capacity>=? AND dl.accuracy_m<=100 AND dl.recorded_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MINUTE) AND NOT EXISTS(SELECT 1 FROM bookings b WHERE b.driver_id=dp.user_id AND b.status IN ('accepted','driver_arriving','in_progress')) AND NOT EXISTS(SELECT 1 FROM ride_request_declines d WHERE d.request_id=? AND d.driver_id=dp.user_id) AND NOT EXISTS(SELECT 1 FROM ride_request_offers o WHERE o.request_id=? AND o.driver_id=dp.user_id AND o.offered_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 5 MINUTE)) HAVING distance_km<=5 ORDER BY distance_km ASC,dp.user_id ASC LIMIT 1");
+     $offer=$db->prepare("INSERT INTO ride_request_offers(request_id,driver_id,offered_at,expires_at) VALUES(?,?,UTC_TIMESTAMP(),DATE_ADD(UTC_TIMESTAMP(),INTERVAL 20 SECOND))");
+     $assign=$db->prepare("UPDATE ride_requests SET offered_driver_id=?,offer_expires_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 20 SECOND),offer_attempts=offer_attempts+1 WHERE id=? AND status='pending'");
+     foreach($pending as $ride) {
+       $candidate->execute([(float)$ride['pickup_lat'],(float)$ride['pickup_lng'],(float)$ride['pickup_lat'],(int)$ride['passenger_count'],(int)$ride['id'],(int)$ride['id']]);
+       $driver=$candidate->fetch();
+       if(!$driver) continue;
+       $offer->execute([(int)$ride['id'],(int)$driver['user_id']]);
+       $assign->execute([(int)$driver['user_id'],(int)$ride['id']]);
+     }
+     $db->commit();
+   } catch(Throwable $e) {
+     if($db->inTransaction()) $db->rollBack();
+     throw $e;
+   }
+ };
 // Automatically end a driver's daily Work Mode after 24 hours.
 $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mode_until IS NOT NULL AND work_mode_until<=UTC_TIMESTAMP()");
 

@@ -202,6 +202,52 @@ body:has(#onlineSwitch:checked) .demo-badge{background:#e7fff9;color:#087b83;bor
 @keyframes driverPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.07);filter:brightness(1.25)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
+
+<style id="welcome-fullscreen-layout-fix">
+/* Full-viewport Welcome Page: remove the compact centered content effect */
+html:has(body.welcome-active),body.welcome-active{width:100%;height:100%;margin:0!important;overflow:hidden!important}
+body.welcome-active #welcomeGate{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ min-height:100vh!important;min-height:100dvh!important;padding:clamp(20px,4vh,52px) clamp(18px,5vw,76px)!important;
+ box-sizing:border-box!important;display:flex!important;align-items:stretch!important;justify-content:center!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+}
+body.welcome-active #welcomeGate .welcome-content{
+ width:min(100%,1280px)!important;max-width:1280px!important;height:100%!important;min-height:100%!important;
+ max-height:none!important;box-sizing:border-box!important;margin:0 auto!important;padding:clamp(8px,1.5vh,18px) 0!important;
+ display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:stretch!important;
+}
+body.welcome-active #welcomeGate .welcome-intro{margin:clamp(24px,5vh,62px) 0 clamp(20px,4vh,42px)!important;max-width:850px!important}
+body.welcome-active #welcomeGate .welcome-choices{width:100%!important;max-width:1080px!important;margin:0!important}
+body.welcome-active #welcomeGate .welcome-bottom{width:100%!important;max-width:1080px!important;margin:clamp(18px,3vh,30px) 0 0!important}
+@media(max-width:650px){
+ body.welcome-active #welcomeGate{
+  min-height:100vh!important;min-height:100dvh!important;height:100vh!important;height:100dvh!important;
+  padding:16px 16px!important;align-items:stretch!important;justify-content:flex-start!important;
+ }
+ body.welcome-active #welcomeGate .welcome-content{
+  width:100%!important;height:auto!important;min-height:calc(100dvh - 32px)!important;max-height:none!important;
+  padding:5px 0 8px!important;justify-content:space-between!important;gap:0!important;
+ }
+ body.welcome-active #welcomeGate .welcome-intro{margin:clamp(20px,4vh,34px) 0 18px!important}
+ body.welcome-active #welcomeGate .welcome-choices{width:100%!important;grid-template-columns:1fr!important;gap:12px!important}
+ body.welcome-active #welcomeGate .welcome-choice{min-height:0!important;padding:16px 17px!important}
+ body.welcome-active #welcomeGate .welcome-choice-top{margin-bottom:10px!important}
+ body.welcome-active #welcomeGate .welcome-arrow{padding-top:12px!important}
+ body.welcome-active #welcomeGate .welcome-bottom{margin-top:18px!important}
+}
+@media(max-width:380px){
+ body.welcome-active #welcomeGate{padding:12px 12px!important}
+ body.welcome-active #welcomeGate .welcome-content{min-height:calc(100dvh - 24px)!important}
+}
+@media(max-height:650px) and (min-width:651px){
+ body.welcome-active #welcomeGate{padding-top:12px!important;padding-bottom:12px!important}
+ body.welcome-active #welcomeGate .welcome-intro{margin:14px 0!important}
+ body.welcome-active #welcomeGate .welcome-choice{min-height:170px!important;padding:18px 22px!important}
+ body.welcome-active #welcomeGate .welcome-choice-top{margin-bottom:12px!important}
+}
+</style>
+
 </head>
 <body class="welcome-active">
 <div id="welcomeGate" class="welcome-gate" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">

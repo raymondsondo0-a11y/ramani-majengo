@@ -293,6 +293,18 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .h
 @media(max-width:480px){.app-head-actions{gap:7px}.header-welcome{min-height:38px;padding:7px 10px;font-size:.76rem}.header-notify{width:38px;height:38px;min-width:38px}}
 </style>
 
+
+<style id="welcome-brand-title-mobile-emphasis">
+/* The product name is the primary identity on the welcome screen. */
+#welcomeGate .welcome-brand-name{font-size:clamp(1.75rem,3.9vw,2.55rem)!important;font-weight:950!important;letter-spacing:.012em!important;line-height:1.02!important;gap:7px!important}
+@media(max-width:650px){
+ #welcomeGate .welcome-brand{gap:8px!important;align-items:center!important}
+ #welcomeGate .welcome-brand-mark{width:48px!important;height:48px!important;min-width:48px!important;font-size:27px!important}
+ #welcomeGate .welcome-brand-name{font-size:clamp(1.5rem,6.5vw,1.85rem)!important;letter-spacing:0!important;gap:5px!important}
+ #welcomeGate .welcome-brand i{font-size:.55rem!important;letter-spacing:.1em!important}
+}
+@media(max-width:380px){#welcomeGate .welcome-brand-name{font-size:1.42rem!important}}
+</style>
 </head>
 <body class="welcome-active">
 <div id="welcomeGate" class="welcome-gate" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">

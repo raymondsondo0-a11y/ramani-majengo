@@ -60,12 +60,13 @@ $indexCheck->execute();
 if((int)$indexCheck->fetchColumn()===0) $db->exec("CREATE INDEX idx_request_offer ON ride_requests(status,offered_driver_id,offer_expires_at)");
 $db->exec("CREATE TABLE IF NOT EXISTS audit_logs (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,actor_user_id BIGINT UNSIGNED NULL,actor_role VARCHAR(30) NOT NULL,action VARCHAR(100) NOT NULL,entity_type VARCHAR(60) NULL,entity_id BIGINT UNSIGNED NULL,details JSON NULL,ip_address VARCHAR(45) NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_audit_created(created_at),KEY idx_audit_actor(actor_user_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 $db->exec("CREATE TABLE IF NOT EXISTS driver_payments (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,driver_id BIGINT UNSIGNED NOT NULL,amount DECIMAL(12,2) NOT NULL,currency CHAR(3) NOT NULL DEFAULT 'TZS',payment_method VARCHAR(50) NOT NULL,payment_reference VARCHAR(120) NULL,period_start DATE NULL,period_end DATE NULL,status ENUM('pending','paid','cancelled') NOT NULL DEFAULT 'paid',notes VARCHAR(500) NULL,recorded_by BIGINT UNSIGNED NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_payment_driver(driver_id),KEY idx_payment_date(created_at),CONSTRAINT fk_payment_driver FOREIGN KEY(driver_id) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+$db->exec("CREATE TABLE IF NOT EXISTS driver_ratings (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,ride_request_id BIGINT UNSIGNED NOT NULL,driver_id BIGINT UNSIGNED NOT NULL,passenger_id BIGINT UNSIGNED NOT NULL,rating TINYINT UNSIGNED NOT NULL,comment VARCHAR(500) NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),UNIQUE KEY uq_rating_ride(ride_request_id),KEY idx_rating_driver(driver_id,created_at),CONSTRAINT fk_rating_driver FOREIGN KEY(driver_id) REFERENCES users(id) ON DELETE CASCADE,CONSTRAINT fk_rating_passenger FOREIGN KEY(passenger_id) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 $logEvent = static function(int $actor,string $role,string $action,string $type='',int $entity=0,array $details=[]) use ($db): void {
  $q=$db->prepare('INSERT INTO audit_logs(actor_user_id,actor_role,action,entity_type,entity_id,details,ip_address) VALUES(?,?,?,?,?,?,?)');
  $q->execute([$actor,$role,$action,$type!==''?$type:null,$entity?:null,json_encode($details,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),substr((string)($_SERVER['REMOTE_ADDR']??''),0,45)]);
 };
 
- // Allocate each pending request to one nearest eligible driver for 20 seconds.
+ // Give each driver a safe 120-second response window; the passenger request remains pending and rotates to another eligible driver.
  $allocatePendingRequests = static function(int $limit=30) use ($db): void {
    $db->beginTransaction();
    try {
@@ -239,19 +240,34 @@ $db->exec("UPDATE driver_profiles SET is_online=0 WHERE is_online=1 AND work_mod
    $db->commit(); out(['ok'=>true]);
  }
  if($action==='complete') {
-   if($role!=='passenger') out(['ok'=>false,'error'=>'Abiria ndiye anayethibitisha kupanda.'],403);
-   $rid=(int)($input['request_id']??0); if($rid<1) out(['ok'=>false,'error'=>'Ombi si sahihi.'],422);
-   $db->beginTransaction();
-   $check=$db->prepare("SELECT id,status FROM ride_requests WHERE id=? AND passenger_id=? FOR UPDATE");
-   $check->execute([$rid,$uid]); $rr=$check->fetch();
-   if(!$rr || !in_array($rr['status'],['pending','accepted'],true)) { $db->rollBack(); out(['ok'=>false,'error'=>'Ombi halipo au tayari limekamilika.'],409); }
-   if($rr['status']!=='accepted') { $db->rollBack(); out(['ok'=>false,'error'=>'Dereva lazima awe amekubali ombi kwanza.'],409); }
-   $db->prepare("UPDATE ride_requests SET status='completed',completed_at=UTC_TIMESTAMP() WHERE id=? AND passenger_id=?")->execute([$rid,$uid]);
-   $db->prepare("UPDATE bookings SET status='completed',completed_at=UTC_TIMESTAMP() WHERE ride_request_id=? AND passenger_id=?")->execute([$rid,$uid]);
-   $logEvent($uid,'passenger','ride_confirmed','ride_request',$rid);
-   $db->commit(); out(['ok'=>true,'status'=>'completed']);
- }
- if($action==='feed') {
+    if($role!=='passenger') out(['ok'=>false,'error'=>'Abiria ndiye anayethibitisha safari.'],403);
+    $rid=(int)($input['request_id']??0); if($rid<1) out(['ok'=>false,'error'=>'Ombi si sahihi.'],422);
+    $rating=(int)($input['rating']??0);$comment=trim((string)($input['comment']??''));
+    if($rating!==0&&($rating<1||$rating>5)) out(['ok'=>false,'error'=>'Tathmini iwe kati ya nyota 1 hadi 5.'],422);
+    $db->beginTransaction();
+    $check=$db->prepare("SELECT r.id,r.status,b.driver_id FROM ride_requests r JOIN bookings b ON b.ride_request_id=r.id WHERE r.id=? AND r.passenger_id=? FOR UPDATE");
+    $check->execute([$rid,$uid]); $rr=$check->fetch();
+    if(!$rr || $rr['status']!=='accepted') { $db->rollBack(); out(['ok'=>false,'error'=>'Safari haipo au dereva hajakubali bado.'],409); }
+    if($rating>0){
+      $save=$db->prepare('INSERT INTO driver_ratings(ride_request_id,driver_id,passenger_id,rating,comment) VALUES(?,?,?,?,?)');
+      $save->execute([$rid,(int)$rr['driver_id'],$uid,$rating,$comment!==''?mb_substr($comment,0,500):null]);
+    }
+    $logEvent($uid,'passenger','ride_confirmed_and_records_cleared','ride_request',$rid,['driver_id'=>(int)$rr['driver_id'],'rating'=>$rating?:null]);
+    $db->prepare('DELETE FROM ride_requests WHERE id=? AND passenger_id=?')->execute([$rid,$uid]);
+    $db->commit(); out(['ok'=>true,'status'=>'completed','records_cleared'=>true]);
+  }
+  if($action==='cancel') {
+    if($role!=='passenger') out(['ok'=>false,'error'=>'Abiria ndiye anayeweza kughairi ombi lake.'],403);
+    $rid=(int)($input['request_id']??0);if($rid<1)out(['ok'=>false,'error'=>'Ombi si sahihi.'],422);
+    $db->beginTransaction();
+    $check=$db->prepare("SELECT id,status FROM ride_requests WHERE id=? AND passenger_id=? FOR UPDATE");$check->execute([$rid,$uid]);$rr=$check->fetch();
+    if(!$rr||!in_array($rr['status'],['pending','accepted'],true)){$db->rollBack();out(['ok'=>false,'error'=>'Ombi haliwezi kughairiwa tena.'],409);}
+    $db->prepare("UPDATE ride_requests SET status='cancelled',offered_driver_id=NULL,offer_expires_at=NULL WHERE id=? AND passenger_id=?")->execute([$rid,$uid]);
+    $db->prepare("UPDATE bookings SET status='cancelled' WHERE ride_request_id=? AND passenger_id=? AND status IN ('accepted','driver_arriving','in_progress')")->execute([$rid,$uid]);
+    $logEvent($uid,'passenger','ride_cancelled','ride_request',$rid);
+    $db->commit();out(['ok'=>true,'status'=>'cancelled']);
+  }
+  if($action==='feed') {
    // Record a new visit once per 30-minute inactive period; feed polling must not flood the audit trail.
    $seen=$db->prepare('SELECT last_seen FROM user_presence WHERE user_id=? LIMIT 1');
    $seen->execute([$uid]);$previousSeen=$seen->fetchColumn();

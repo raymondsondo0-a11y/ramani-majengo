@@ -747,7 +747,6 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
  }
  let userMarker=null,userCircle=null,driverWatch=[],driverFallbackTimer=null,passengerWatch=[],destinationMarker=null,pickupMarker=null,passengerDriverMarker=null;
  let pickupCoords=null,destinationCoords=null,livePassengerCoords=null,currentRole=null,searchTimer=null;
- const savedRole=sessionStorage.getItem('primo_bajaji_session_role');
  const driverActiveKey='primo_bajaji_driver_active';
  const deviceToken=(()=>{let t=localStorage.getItem('bc_device_token');if(!t){const a=new Uint8Array(32);crypto.getRandomValues(a);t=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('bc_device_token',t);}return t;})();
  if($('deviceIdentity'))$('deviceIdentity').textContent='BC-'+deviceToken.slice(0,8).toUpperCase();
@@ -1146,10 +1145,7 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .m
    setSidebar(false);
   }));
 
-  // Restore the last workspace after refresh. Driver Active is restored without switching it off.
-  if(savedRole==='driver'||savedRole==='passenger'){
-   document.body.classList.remove('welcome-active');$('welcomeGate').style.display='none';setRole(savedRole);
-  }
+  // Always show Welcome first. Driver Active state remains saved and resumes when the driver enters the dashboard.
   window.addEventListener('resize',()=>map.invalidateSize());
  setTimeout(()=>map.invalidateSize(),300);
 })();

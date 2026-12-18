@@ -186,6 +186,8 @@ body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) #d
  .welcome-choice-top{margin-bottom:15px}
 }
 
+/* Driver dashboard: role switching is removed; passenger entry remains on Welcome Page. */
+body:has(#driverPanel:not([hidden])):not(:has(#passengerPanel:not([hidden]))) .role-switch{display:none!important}
 </style>
 <style id="bajajiconnect-gaming-mode">
 :root{--game-cyan:#35e0ff;--game-lime:#b8ff42;--game-violet:#a879ff}
